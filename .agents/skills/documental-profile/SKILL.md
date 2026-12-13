@@ -10,3 +10,4 @@ Lee las [instrucciones del ámbito](../../../backend/ProfileServices/AGENTS.md) 
 1. Mantén perfil propio, GET con versión y PUT con expected_version al modificar escrituras.
 2. Comprueba vigencia con profile_identity_is_current y preserva el avatar JPEG privado.
 3. Prueba conflictos y refresh con el editor web, incluida la conservación de borradores.
+4. Contrasta métodos y respuestas con el [registro de auditoría](../../../backend/ProfileServices/docs/AUDIT.md). Ejecuta los escenarios de recuperación móvil y borrador al quitar la foto en frontend/tests/browser/profile.spec.js.

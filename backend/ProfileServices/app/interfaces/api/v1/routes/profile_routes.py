@@ -9,11 +9,28 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.application.use_cases.manage_profile import ManageProfile
 from app.config.security import ProfileUser, require_authenticated_user
 from app.interfaces.api.v1.dependencies import get_profile_use_case
-from app.interfaces.api.v1.schemas.profile_schema import AvatarDeleteRequest, ProfileResponse, ProfileUpdateRequest
+from app.interfaces.api.v1.schemas.profile_schema import (
+    AvatarDeleteRequest,
+    ProfileResponse,
+    ProfileUpdateRequest,
+)
 from app.domain.avatars import MAX_UPLOAD_BYTES, normalize_avatar
 
 
 router = APIRouter()
+PROFILE_ERRORS = {
+    401: {"description": "Authentication required or identity expired"},
+    503: {"description": "Service temporarily unavailable"},
+}
+
+
+WRITE_ERRORS = {
+    **PROFILE_ERRORS,
+    400: {"description": "Invalid request"},
+    409: {"description": "Reload current profile before retrying"},
+    413: {"description": "Payload too large"},
+    422: {"description": "Invalid fields or version"},
+}
 
 
 def _build_response(profile, current_user: ProfileUser) -> ProfileResponse:
@@ -32,7 +49,12 @@ def _build_response(profile, current_user: ProfileUser) -> ProfileResponse:
     )
 
 
-@router.get("/profile", response_model=ProfileResponse)
+@router.get(
+    "/profile",
+    summary="Read own profile or an empty version zero",
+    responses=PROFILE_ERRORS,
+    response_model=ProfileResponse,
+)
 def get_own_profile(
     current_user: ProfileUser = Depends(require_authenticated_user),
     use_case: ManageProfile = Depends(get_profile_use_case),
@@ -41,7 +63,12 @@ def get_own_profile(
     return _build_response(profile, current_user)
 
 
-@router.put("/profile", response_model=ProfileResponse)
+@router.put(
+    "/profile",
+    summary="Update supplied contact fields at the expected version",
+    responses=WRITE_ERRORS,
+    response_model=ProfileResponse,
+)
 def update_own_profile(
     payload: ProfileUpdateRequest,
     current_user: ProfileUser = Depends(require_authenticated_user),
@@ -54,17 +81,33 @@ def update_own_profile(
     return _build_response(profile, current_user)
 
 
-
 avatar_slots = BoundedSemaphore(2)
 
 
-@router.post("/profile/upload", response_model=ProfileResponse, openapi_extra={
-    "requestBody": {"required": True, "content": {"multipart/form-data": {"schema": {
-        "type": "object", "required": ["file", "expected_version"], "additionalProperties": False,
-        "properties": {"file": {"type": "string", "format": "binary"},
-                       "expected_version": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"}},
-    }}}},
-})
+@router.post(
+    "/profile/upload",
+    summary="Replace own avatar with a normalized private JPEG",
+    responses=WRITE_ERRORS,
+    response_model=ProfileResponse,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {
+                "multipart/form-data": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["file", "expected_version"],
+                        "additionalProperties": False,
+                        "properties": {
+                            "file": {"type": "string", "format": "binary"},
+                            "expected_version": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                        },
+                    }
+                }
+            },
+        },
+    },
+)
 async def upload_profile_picture(
     request: Request,
     current_user: ProfileUser = Depends(require_authenticated_user),
@@ -83,9 +126,17 @@ async def upload_profile_picture(
             if len(form.multi_items()) != 2 or set(form) != {"file", "expected_version"}:
                 raise HTTPException(status_code=422, detail="File and expected_version are required.")
             file, expected = form["file"], form["expected_version"]
-            if (not isinstance(file, UploadFile) or not file.filename or len(file.filename) > 256
-                    or type(expected) is not str or not expected.isascii() or not expected.isdecimal()
-                    or len(expected) > 19 or str(int(expected)) != expected or int(expected) > 2**63 - 2):
+            if (
+                not isinstance(file, UploadFile)
+                or not file.filename
+                or len(file.filename) > 256
+                or type(expected) is not str
+                or not expected.isascii()
+                or not expected.isdecimal()
+                or len(expected) > 19
+                or str(int(expected)) != expected
+                or int(expected) > 2**63 - 2
+            ):
                 raise HTTPException(status_code=422, detail="Invalid avatar form values.")
             try:
                 content = await file.read(MAX_UPLOAD_BYTES + 1)
@@ -105,7 +156,17 @@ async def upload_profile_picture(
         avatar_slots.release()
 
 
-@router.get("/profile/avatar", response_class=Response, responses={200: {"content": {"image/jpeg": {}}}})
+@router.get(
+    "/profile/avatar",
+    response_class=Response,
+    summary="Read own private JPEG at the requested version",
+    responses={
+        200: {"content": {"image/jpeg": {}}},
+        **PROFILE_ERRORS,
+        404: {"description": "Avatar absent or version changed"},
+        422: {"description": "Invalid version"},
+    },
+)
 def get_profile_avatar(
     version: int | None = Query(default=None, ge=1, le=2**63 - 1),
     current_user: ProfileUser = Depends(require_authenticated_user),
@@ -114,13 +175,23 @@ def get_profile_avatar(
     content = use_case.read_avatar(version)
     if content is None:
         raise HTTPException(status_code=404, detail="Avatar not found.")
-    return Response(content=content, media_type="image/jpeg", headers={
-        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": 'inline; filename="avatar.jpg"',
-    })
+    return Response(
+        content=content,
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": 'inline; filename="avatar.jpg"',
+        },
+    )
 
 
-@router.delete("/profile/avatar", response_model=ProfileResponse)
+@router.delete(
+    "/profile/avatar",
+    summary="Remove own avatar at the expected version",
+    responses=WRITE_ERRORS,
+    response_model=ProfileResponse,
+)
 def delete_profile_avatar(
     payload: AvatarDeleteRequest,
     current_user: ProfileUser = Depends(require_authenticated_user),

@@ -12,8 +12,12 @@ from app.main import create_app
 def test_startup_health_and_shutdown(settings):
     app = create_app(settings)
     with TestClient(app) as client:
-        assert client.get("/api/v1/health").json() == {"status": "ok"}
-        assert client.get("/api/v1/health/db").json() == {"status": "ok"}
+        live = client.get("/api/v1/health")
+        assert live.status_code == 200 and live.json() == {"status": "ok"}
+        assert live.headers["cache-control"] == "no-store"
+        ready = client.get("/api/v1/health/db")
+        assert ready.headers["cache-control"] == "no-store"
+        assert ready.json() == {"status": "ok"}
         with app.state.database.session() as session:
             assert session.scalar(text("SHOW statement_timeout")) == "1s"
             assert session.scalar(text("SELECT 1")) == 1
@@ -69,6 +73,7 @@ def test_readiness_after_dependency_loss(settings, dependency):
                         yield session
                 app.dependency_overrides[get_session] = failed_session
             response = client.get("/api/v1/health/db")
+            assert response.headers["cache-control"] == "no-store"
             assert response.status_code == 503
             assert response.json() == {"detail": "Profile dependencies are unavailable."}
             assert client.get("/api/v1/health").status_code == 200
