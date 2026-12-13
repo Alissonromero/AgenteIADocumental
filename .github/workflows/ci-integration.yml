@@ -180,7 +180,8 @@ jobs:
           compose=(docker compose --env-file "$VERIFICATION_ENV_FILE" -f docker/docker-compose.yml)
           "${compose[@]}" exec -T postgres psql -U postgres -d documents_db -v ON_ERROR_STOP=1 < scripts/database/transfer/audit_owners.sql
           "${compose[@]}" exec -T postgres psql -U postgres -d documents_db -v ON_ERROR_STOP=1 < scripts/database/export/audit_owners.sql
-          "${compose[@]}" exec -T profile-service python -c 'import subprocess; version=subprocess.check_output(["dpkg-query","-W","-f=${Version}","zlib1g"],text=True); subprocess.check_call(["dpkg","--compare-versions",version,"ge","1:1.3.dfsg+really1.3.1-1+deb13u1"])'
+          "${compose[@]}" exec -T profile-service apk info -e 'zlib>=1.4'
+          "${compose[@]}" exec -T profile-service python -c 'import zlib; assert tuple(map(int, zlib.ZLIB_RUNTIME_VERSION.split(".")[:2])) >= (1, 4)'
           "${compose[@]}" exec -T google-drive-import-service python -c 'import importlib.util, os, tempfile; assert os.geteuid() == 10010; assert all(importlib.util.find_spec(name) is None for name in ("pytest", "ruff", "pip_audit", "pip")); f=tempfile.TemporaryFile(); f.write(b"x" * 20971520); f.close(); assert os.stat("/tmp").st_mode & 0o777 == 0o700'
 
           for svc in document-transfer-service profile-service document-export-service google-drive-import-service; do

@@ -26,7 +26,7 @@ La configuración de logs usa fecha, nivel, nombre y mensaje en texto. No ofrece
 
 No se modificaron variables, permisos, migraciones ni datos de producción. Para revertir basta con restaurar las imágenes previas de web y Profile. La [referencia](REFERENCE.md) conserva procedimientos y resultados históricos. Esta revisión defensiva no incluye pruebas ofensivas ni certificación de producción.
 
-## Imagen y pendientes de entrega
+## Historial de imágenes Debian
 
 Comparación local del 13 de diciembre con la misma base de Trivy 0.76.2, paquetes HIGH y CRITICAL de la imagen runtime exportada por Docker. Se mantuvieron las comprobaciones de dependencias y los permisos mínimos.
 
@@ -37,6 +37,24 @@ Comparación local del 13 de diciembre con la misma base de Trivy 0.76.2, paquet
 
 La base actualizada mantiene Python 3.12 y Debian trixie. En la segunda imagen todos los avisos altos corresponden a Debian y ninguno indica versión corregida. El recuento describe coincidencias de paquetes, sin demostrar explotabilidad. Trivy advierte que la información de inventario de terceros puede afectar la precisión. Los informes locales se conservan fuera de Git en .release-reports/profile-image/trivy.json y final.json.
 
-P0 pendiente de distribución. Revisar actualizaciones de Debian y reconstruir antes de promover. El criterio de cero avisos altos sigue abierto. Para reproducir la comparación usar la [guía de imagen](REFERENCE.md) y registrar el nuevo digest y la fecha de la base de avisos. No extrapolar estos resultados a futuras reconstrucciones.
+P0 en la primera ronda de Debian. Revisar actualizaciones de Debian y reconstruir antes de promover. El criterio de cero avisos altos sigue abierto. Para reproducir la comparación usar la [guía de imagen](REFERENCE.md) y registrar el nuevo digest y la fecha de la base de avisos. No extrapolar estos resultados a futuras reconstrucciones.
 
-P1 pendiente transversal. En la suite final Chromium pasaron 49 de 50 casos, incluidos los cinco de profile.spec.js y las verificaciones de perfil en ambos temas. En krondocs-design-system.spec.js, línea 158, la página de chat mostró contraste 1,59 frente al mínimo 4,5 en el selector de tema al pasar de Claro a Sistema. El caso pasó aislado con los de perfil y volvió a fallar en la suite completa con Docker detenido. Se mantuvo la aserción intacta. No se atribuye el origen a ProfileServices. Evidencia local en .release-reports/profile-browser-serial.log y profile-focused.log.
+P1 en la primera ronda web. En la suite final Chromium pasaron 49 de 50 casos, incluidos los cinco de profile.spec.js y las verificaciones de perfil en ambos temas. En krondocs-design-system.spec.js, línea 158, la página de chat mostró contraste 1,59 frente al mínimo 4,5 en el selector de tema al pasar de Claro a Sistema. El caso pasó aislado con los de perfil y volvió a fallar en la suite completa con Docker detenido. Se mantuvo la aserción intacta. No se atribuye el origen a ProfileServices. Evidencia local en .release-reports/profile-browser-serial.log y profile-focused.log.
+
+## Seguimiento del 13 de diciembre de 2026
+
+### P0 · Imagen de ProfileServices
+
+Se sustituyó Debian por la imagen oficial Python 3.12 Alpine fijada por digest en el Dockerfile. El cambio afecta a runtime, pruebas, auditoría y mantenimiento. Se mantiene la actualización de paquetes al construir y la eliminación de pip y ensurepip en runtime. CI exige zlib ≥ 1.4 tanto en apk como en Python. El inventario de entrega fue probado en ambos formatos, con 38 paquetes Alpine y 88 en el contenedor Debian de Auth. El usuario de Profile sigue siendo 10008. No se modificaron esquema, permisos de PostgreSQL ni configuración de los consumidores.
+
+La imagen local sha256:7f1b30569cc41c4f2b494e5048c1158d42bc0e7a7a04bf92393c6a36d5c5be0b pasó de 47 avisos altos de Debian a cero altos y cero críticos con Trivy 0.76.2 sobre paquetes de Alpine y Python. No se añadieron exclusiones. El cambio retira los componentes de Debian de esta imagen. Las imágenes anteriores conservan sus avisos. Informe local en .release-reports/profile-image/alpine.json.
+
+Trivy reconoció Alpine 3.25.0 y advirtió que esta versión aún no figuraba en su lista de fin de soporte. Se contrastaron los 38 registros instalados con [Alpine SecDB 3.25](https://secdb.alpinelinux.org/v3.25/) de main y community por paquete de origen. En 216 comparaciones con apk version -t ninguna versión instalada resultó anterior a la corrección publicada. Esta verificación depende de la cobertura de los catálogos. Revisar [soporte de Alpine](https://alpinelinux.org/releases/) y repetir con la imagen de cada entrega.
+
+La suite sobre musl pasó los 217 casos de PostgreSQL, imágenes, mantenimiento y concurrencia. También pasaron el contrato HTTP real con Auth, pip-audit, Ruff y Compose. Para volver a Debian, revertir conjuntamente Dockerfile y la comprobación de zlib de CI, reconstruir y reevaluar los avisos antes de desplegar.
+
+### P1 · Selector de tema
+
+El fondo del grupo cambiaba de inmediato mientras los botones heredaban la interpolación global del texto y del relleno. Se conservaron las transiciones de borde, sombra y movimiento. El escenario de lectura editorial comprueba que ninguna regla vuelva a interpolar texto o fondo y mantiene la evaluación axe sin excluir elementos ni alterar la espera.
+
+Resultado local de cierre. Pasaron formato, lint, tipos, comprobación de formato, 148 pruebas de Node, compilación y los 50 escenarios Chromium. El caso de contraste pasó otras tres ejecuciones con --repeat-each=3. Tras reiniciar el contenedor, la sonda de disponibilidad respondió 200 con UID 10008 y sin herramientas de prueba ni pip en runtime. Se cierran P0 y P1 para este artefacto local. Las dos advertencias de deprecación de la suite Python siguen registradas.

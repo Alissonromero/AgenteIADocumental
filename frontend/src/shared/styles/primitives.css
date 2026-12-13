@@ -277,6 +277,8 @@
 }
 
 .theme-switcher-btn {
+  /* El contenedor cambia de fondo al instante. Sincronizar el texto y el relleno. */
+  transition-property: border-color, box-shadow, transform;
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -187,6 +187,16 @@ test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, 
     "data-theme-preference",
     "system",
   );
+  // The group background changes immediately, so its controls must not fade across palettes.
+  const transitions = await page.locator(".theme-switcher-btn").evaluateAll(
+    (buttons) => buttons.map((button) => getComputedStyle(button).transitionProperty.split(/,\s*/)),
+  );
+  expect(transitions.length).toBeGreaterThanOrEqual(3);
+  for (const properties of transitions) {
+    for (const property of ["all", "color", "background", "background-color"]) {
+      expect(properties).not.toContain(property);
+    }
+  }
   // Allow 180ms theme color transitions to settle before axe-core contrast scan.
   await page.waitForTimeout(260);
 

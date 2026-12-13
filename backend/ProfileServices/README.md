@@ -28,3 +28,5 @@ Puerto local **8015**.
 - [Mapa del backend](../README.md) y [verificación de entrega](../../docs/release/README.md).
 
 Consulta la [auditoría por operación](docs/AUDIT.md) para ver contratos, evidencias y límites de la verificación.
+
+La imagen usa Python 3.12 sobre Alpine. La [referencia operativa](docs/REFERENCE.md) detalla el inventario de paquetes y la verificación de zlib.
