@@ -9,6 +9,10 @@ docker compose -f docker/docker-compose.yml up -d --build --wait auth-service
 
 ## Suite de Auth
 
+En la base sintética de la guía de entrega, ejecuta `python manage.py test users core --noinput -v 2` con el operador de prueba y `python manage.py spectacular --validate --fail-on-warn --file /tmp/auth-schema.yml` en la imagen reconstruida. Comprueba migraciones con el rol de migración. El usuario runtime carece de lectura en django_migrations.
+
+Para verificar los listados usa `users.tests.TenantIdentityBoundaryTests.test_list_query_budget`. Para la descarga usa `users.test_ollama_integrations` y el caso de Ollama de `tests/browser/agents.spec.js` en el frontend. Estos casos emplean respuestas sintéticas. El [registro de auditoría](AUDIT.md) describe el alcance de cada prueba.
+
 ```powershell
 # Para regresiones con operador DB y credenciales sintéticas, sigue docs/release/README.md.
 # El runner verify.mjs ejecuta users/core, incluido bootstrap concurrente, en PostgreSQL.
@@ -23,7 +27,7 @@ docker compose -f docker/docker-compose.yml exec -T auth-service python manage.p
 Get-Content -Raw scripts/database/auth/verify_roles.sql | docker compose -f docker/docker-compose.yml exec -T postgres psql -U postgres -d documents_db -v ON_ERROR_STOP=1
 ```
 
-La prueba SQL revierte la tabla de verificación del rol de migración y comprueba que el rol web carece de DDL permanente y de acceso directo a documentos. CI también ejecuta la prueba sobre una instalación nueva. La validación final de OpenAPI terminó sin errores ni avisos; `makemigrations --check --dry-run`, ejecutado como `auth_migrate`, no detectó cambios pendientes. La suite Auth (`users core`) suma 75 pruebas, incluidas las 11 de `users/test_cookie_authentication.py` para el modo cookie: `/me` y logout con cookie, CSRF ausente, incorrecto o de otro origen, cookie inválida, refresh sin CSRF y flujo Bearer sin cambios.
+La prueba SQL revierte la tabla de verificación del rol de migración y comprueba que el rol web carece de DDL permanente y de acceso directo a documentos. CI también ejecuta la prueba sobre una instalación nueva. La validación final de OpenAPI terminó sin errores ni avisos; `makemigrations --check --dry-run`, ejecutado como `auth_migrate`, no detectó cambios pendientes. La suite Auth (`users core`) suma 99 pruebas en la ronda del 13 de diciembre de 2026, incluidos los casos de `users/test_cookie_authentication.py` para el modo cookie: `/me` y logout con cookie, CSRF ausente, incorrecto o de otro origen, cookie inválida, refresh sin CSRF y flujo Bearer sin cambios.
 
 ## Dependencias e imagen
 

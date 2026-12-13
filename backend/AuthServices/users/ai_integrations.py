@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from time import time
 
 from django.db import transaction
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied, Throttled
@@ -160,7 +162,7 @@ def _groq_http_request(method: str, path: str, api_key: str, payload: dict | Non
         return exc.code, parsed
     except TimeoutError:
         return 504, {"error": {"message": "Timeout contacting Groq."}}
-    except urllib.error.URLError:
+    except (OSError, json.JSONDecodeError):
         return 502, {"error": {"message": "Network error contacting Groq."}}
 
 
@@ -178,7 +180,9 @@ def fetch_groq_chat_models(api_key: str) -> tuple[str, list[str], str | None]:
     """Returns (result_code, model_ids, reason)."""
     code, body = _groq_http_request("GET", "/models", api_key)
     if code == 200:
-        raw_models = body.get("data") if isinstance(body, dict) else []
+        raw_models = body.get("data") if isinstance(body, dict) else None
+        if not isinstance(raw_models, list):
+            return "provider_error", [], "Respuesta de modelos no válida."
         models = sorted({
             str(item["id"]).strip()
             for item in (raw_models or [])
@@ -275,6 +279,7 @@ class GroqTestResponseSerializer(serializers.Serializer):
 
 # --- Views ---
 
+@method_decorator(never_cache, name="dispatch")
 class GroqSettingsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -303,7 +308,7 @@ class GroqSettingsView(APIView):
         validated = serializer.validated_data
 
         with transaction.atomic():
-            integration, _ = TenantIntegration.objects.get_or_create(
+            integration, _ = TenantIntegration.objects.select_for_update().get_or_create(
                 tenant=tenant,
                 provider=GROQ_PROVIDER,
                 defaults={"status": "DISABLED", "config": {}},
@@ -316,6 +321,7 @@ class GroqSettingsView(APIView):
                     if key in validated["params"]:
                         config[key] = validated["params"][key]
             integration.config = config
+            integration.updated_at = datetime.now(timezone.utc)
             integration.updated_by_user_id = str(request.user.id)
             integration.save(update_fields=["config", "updated_by_user_id", "updated_at"])
 
@@ -337,7 +343,7 @@ class GroqSettingsView(APIView):
                 metadata={"provider": GROQ_PROVIDER, "sub_action": "patch_config", "model": config.get("model")},
             )
         except Exception:
-            pass
+            audit_auth_event("audit_write_failed", provider=GROQ_PROVIDER, actor_id=request.user.pk)
         try:
             cipher = _get_cipher()
         except ValueError:
@@ -345,6 +351,7 @@ class GroqSettingsView(APIView):
         return Response(_serialize_groq_settings(integration, cipher), status=status.HTTP_200_OK)
 
 
+@method_decorator(never_cache, name="dispatch")
 class GroqCredentialsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -379,7 +386,7 @@ class GroqCredentialsView(APIView):
         fingerprint = SecretsCipher.fingerprint(api_key)
 
         with transaction.atomic():
-            integration, _ = TenantIntegration.objects.get_or_create(
+            integration, _ = TenantIntegration.objects.select_for_update().get_or_create(
                 tenant=tenant,
                 provider=GROQ_PROVIDER,
                 defaults={"status": "ENABLED", "config": {}},
@@ -390,6 +397,7 @@ class GroqCredentialsView(APIView):
             integration.config = config
             integration.secrets_encrypted = encrypted
             integration.status = "ENABLED"
+            integration.updated_at = datetime.now(timezone.utc)
             integration.updated_by_user_id = str(request.user.id)
             integration.save(
                 update_fields=["config", "secrets_encrypted", "status", "updated_by_user_id", "updated_at"]
@@ -414,7 +422,7 @@ class GroqCredentialsView(APIView):
                 metadata={"provider": GROQ_PROVIDER, "sub_action": "put_credentials", "key_fingerprint": fingerprint},
             )
         except Exception:
-            pass
+            audit_auth_event("audit_write_failed", provider=GROQ_PROVIDER, actor_id=request.user.pk)
         return Response(_serialize_groq_settings(integration, cipher), status=status.HTTP_200_OK)
 
     @extend_schema(
@@ -424,7 +432,7 @@ class GroqCredentialsView(APIView):
     def delete(self, request):
         tenant = _resolve_target_tenant(request.user)
         with transaction.atomic():
-            integration = TenantIntegration.objects.filter(tenant=tenant, provider=GROQ_PROVIDER).first()
+            integration = TenantIntegration.objects.select_for_update().filter(tenant=tenant, provider=GROQ_PROVIDER).first()
             if integration is not None:
                 config = dict(integration.config or {})
                 config.pop("key_fingerprint", None)
@@ -432,6 +440,7 @@ class GroqCredentialsView(APIView):
                 integration.config = config
                 integration.secrets_encrypted = None
                 integration.status = "DISABLED"
+                integration.updated_at = datetime.now(timezone.utc)
                 integration.updated_by_user_id = str(request.user.id)
                 integration.save(
                     update_fields=["config", "secrets_encrypted", "status", "updated_by_user_id", "updated_at"]
@@ -455,7 +464,7 @@ class GroqCredentialsView(APIView):
                 metadata={"provider": GROQ_PROVIDER, "sub_action": "delete_credentials"},
             )
         except Exception:
-            pass
+            audit_auth_event("audit_write_failed", provider=GROQ_PROVIDER, actor_id=request.user.pk)
         try:
             cipher = _get_cipher()
         except ValueError:
@@ -463,6 +472,7 @@ class GroqCredentialsView(APIView):
         return Response(_serialize_groq_settings(integration, cipher), status=status.HTTP_200_OK)
 
 
+@method_decorator(never_cache, name="dispatch")
 class GroqModelsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -487,13 +497,14 @@ class GroqModelsView(APIView):
         return Response({"result": result_code, "models": models, "reason": reason}, status=status.HTTP_200_OK)
 
 
+@method_decorator(never_cache, name="dispatch")
 class GroqTestConnectionView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         tags=["Integraciones IA"],
         request=GroqTestRequestSerializer,
-        responses={200: GroqTestResponseSerializer},
+        responses={200: GroqTestResponseSerializer, 429: OpenApiResponse(description="Límite de pruebas")},
     )
     def post(self, request):
         tenant = _resolve_target_tenant(request.user)
@@ -543,9 +554,10 @@ class GroqTestConnectionView(APIView):
         if integration is not None:
             config = dict(integration.config or {})
             config["last_check"] = {"at": checked_at, "result": final_result, "reason": final_reason}
-            integration.config = config
-            integration.updated_by_user_id = str(request.user.id)
-            integration.save(update_fields=["config", "updated_by_user_id", "updated_at"])
+            # Do not overwrite a configuration changed during the provider request.
+            TenantIntegration.objects.filter(pk=integration.pk, updated_at=integration.updated_at).update(
+                config=config, updated_by_user_id=str(request.user.id), updated_at=datetime.now(timezone.utc)
+            )
 
         audit_auth_event(
             "ai_settings_test",
@@ -565,7 +577,7 @@ class GroqTestConnectionView(APIView):
                 metadata={"provider": GROQ_PROVIDER, "model": model, "result": final_result},
             )
         except Exception:
-            pass
+            audit_auth_event("audit_write_failed", provider=GROQ_PROVIDER, actor_id=request.user.pk)
         return Response(
             {
                 "result": final_result,

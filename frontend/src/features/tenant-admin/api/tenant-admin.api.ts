@@ -48,6 +48,7 @@ interface TenantGroupDto {
   permissions?: string[];
 }
 interface TenantUserGroupDto {
+  user_group_id?: string;
   tenant?: string;
   tenant_id?: string;
   user_id?: string;
@@ -133,6 +134,7 @@ export function normalizeTenantGroup(group: TenantGroupDto = {}) {
 
 export function normalizeTenantUserGroup(row: TenantUserGroupDto = {}) {
   return {
+    assignmentId: row.user_group_id,
     tenantId: row.tenant || row.tenant_id || "",
     userId: String(row.user_id || ""),
     groupId: row.group || row.group_id || "",

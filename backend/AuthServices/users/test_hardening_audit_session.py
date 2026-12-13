@@ -73,6 +73,10 @@ class HardeningSessionAndAuditTests(APITestCase):
         resp = self.client.get("/api/audit-logs/?action=ai_settings_write")
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data["total"], 1)
+        self.assertIn("no-store", resp["Cache-Control"])
+        empty = self.client.get("/api/audit-logs/?offset=99999999999999999999&limit=200")
+        self.assertEqual(empty.data["items"], [])
+        self.assertEqual(empty.data["limit"], 100)
         item = resp.data["items"][0]
         self.assertEqual(item["tenant_id"], self.tenant_a.tenant_id)
         self.assertNotIn("api_key", item["metadata"])

@@ -31,4 +31,4 @@ RUN python -m pip check && python -m pip uninstall -y pip && rm -rf /usr/local/l
 EXPOSE 8001
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["gunicorn", "core.wsgi:application", "--bind", "0.0.0.0:8001", "--workers", "2", "--timeout", "60"]
+CMD ["gunicorn", "core.wsgi:application", "--config", "core/gunicorn_config.py", "--bind", "0.0.0.0:8001", "--workers", "2", "--timeout", "60"]

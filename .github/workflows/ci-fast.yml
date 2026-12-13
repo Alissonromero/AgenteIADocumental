@@ -95,6 +95,9 @@ jobs:
 
           services = json.loads(Path("/tmp/blandskron-compose.json").read_text())["services"]
           assert services["auth-service"]["depends_on"]["auth-bootstrap"]["condition"] == "service_completed_successfully"
+          auth_env = services["auth-service"]["environment"]
+          assert {"EMAIL_HOST", "EMAIL_PORT", "EMAIL_USE_TLS", "EMAIL_HOST_USER", "EMAIL_HOST_PASSWORD",
+                  "DEFAULT_FROM_EMAIL", "PASSWORD_RESET_ORIGIN", "GOOGLE_OIDC_CLIENT_ID"} <= set(auth_env)
           assert services["tenant-integrity"]["depends_on"]["auth-migrate"]["condition"] == "service_completed_successfully"
           frontend = services["blandskron-frontend"]
           assert frontend["read_only"] is True and frontend["cap_drop"] == ["ALL"]

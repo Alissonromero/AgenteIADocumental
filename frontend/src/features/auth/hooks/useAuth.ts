@@ -39,9 +39,6 @@ import {
 // clientes HTTP que la renovación funcionó y pueden reintentar.
 export const COOKIE_SESSION_REFRESHED = "cookie-session-refreshed";
 
-const COOKIE_GOOGLE_UNAVAILABLE =
-  "El inicio con Google todavía no está disponible en el modo de sesión cookie.";
-
 export function useAuth() {
   const [auth, setAuth] = useState<AuthSession | null>(() =>
     restoreAuthSession(loadAuthSession(), env.authSessionMode),
@@ -329,16 +326,32 @@ export function useAuth() {
       idToken: string,
       options: { nonce?: string; redirectUri?: string } = {},
     ) => {
-      if (env.authSessionMode === "cookie") {
-        setLoginError(COOKIE_GOOGLE_UNAVAILABLE);
-        return false;
-      }
       const operation = ++generation.current;
       setIsAuthenticating(true);
       setLoginError("");
       try {
         const response = await googleOidcLoginRequest(idToken, options);
         if (!mounted.current || operation !== generation.current) return false;
+        if ("authenticated" in response) {
+          if (
+            env.authSessionMode !== "cookie" ||
+            !response.authenticated ||
+            !response.user
+          ) {
+            throw new Error("No se pudo abrir la sesión de Google.");
+          }
+          const next = createCookieSession(response, "google-user");
+          authRef.current = next;
+          setAuth(next);
+          return true;
+        }
+        if (
+          env.authSessionMode !== "bearer" ||
+          !response.access ||
+          !response.refresh
+        ) {
+          throw new Error("No se pudo abrir la sesión de Google.");
+        }
         const user = normalizeAuthUser(response, "google-user");
         const next: BearerAuthSession = {
           sessionId: crypto.randomUUID(),

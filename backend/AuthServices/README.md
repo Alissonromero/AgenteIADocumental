@@ -26,6 +26,10 @@ Si no defines `INITIAL_ADMIN_USERNAME`/`INITIAL_ADMIN_PASSWORD`, `ALLOW_WEB_SETU
 
 ## Guías
 
+La [guía de operación](docs/OPERATIONS.md) describe SMTP, enlaces de recuperación y Google OIDC en ambos modos de sesión. La actualización incluye la migración 0005 de identidades de Google.
+
+- [Inventario y seguimiento por operación](docs/AUDIT.md).
+
 - [Contrato de API y JWT](docs/API.md).
 - [Operación, claves y migraciones](docs/OPERATIONS.md).
 - [Pruebas de Auth y PostgreSQL](docs/TESTS.md).
