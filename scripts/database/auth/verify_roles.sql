@@ -6,6 +6,9 @@ DO $$
 BEGIN
     IF NOT has_table_privilege(current_user, 'public.auth_user', 'SELECT')
        OR NOT has_table_privilege(current_user, 'public.users_loginattemptbudget', 'INSERT')
+       OR NOT has_table_privilege(current_user, 'public.users_googleidentity', 'SELECT')
+       OR NOT has_table_privilege(current_user, 'public.users_googleidentity', 'INSERT')
+       OR NOT has_table_privilege(current_user, 'public.users_googleidentity', 'DELETE')
        OR NOT has_table_privilege(current_user, 'public.tenant_memberships', 'UPDATE')
        OR NOT has_table_privilege(current_user, 'public.tenant_integrations', 'SELECT')
        OR NOT has_table_privilege(current_user, 'public.tenant_integrations', 'INSERT')

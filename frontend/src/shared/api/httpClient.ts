@@ -59,7 +59,7 @@ export async function parseResponse<T = unknown>(
 ): Promise<T> {
   const contentType = response.headers.get("content-type") || "";
   const payload: unknown =
-    response.status === 204
+    response.status === 204 || response.status === 205
       ? null
       : contentType.includes("application/json")
         ? await response.json()

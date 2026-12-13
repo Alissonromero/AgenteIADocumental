@@ -160,6 +160,10 @@ class UserProfileSerializer(serializers.Serializer):
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["password"].trim_whitespace = False
+
     @classmethod
     def get_token(cls, user):
         return cls.add_current_claims(super().get_token(user), user)
@@ -278,14 +282,15 @@ class UserSerializer(serializers.ModelSerializer):
         return attrs
 
     def get_group_names(self, user) -> list[str]:
-        return list(user.groups.values_list("name", flat=True))
+        return [group.name for group in user.groups.all()]
 
     def get_permission_names(self, user) -> list[str]:
-        return list(user.user_permissions.values_list("codename", flat=True))
+        return [permission.codename for permission in user.user_permissions.all()]
 
     def get_permission_ids(self, user) -> list[int]:
-        return list(user.user_permissions.values_list("id", flat=True))
+        return [permission.pk for permission in user.user_permissions.all()]
 
+    @transaction.atomic
     def create(self, validated_data):
         groups = validated_data.pop("groups", [])
         permissions = validated_data.pop("user_permissions", [])
@@ -351,17 +356,19 @@ class GroupSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "permissions", "permission_ids", "permission_names")
 
     def get_permission_names(self, group) -> list[str]:
-        return list(group.permissions.values_list("codename", flat=True))
+        return [permission.codename for permission in group.permissions.all()]
 
     def get_permission_ids(self, group) -> list[int]:
-        return list(group.permissions.values_list("id", flat=True))
+        return [permission.pk for permission in group.permissions.all()]
 
+    @transaction.atomic
     def create(self, validated_data):
         permission_codenames = validated_data.pop("permissions", [])
         group = Group.objects.create(**validated_data)
         self._set_permissions(group, permission_codenames)
         return group
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         permission_codenames = validated_data.pop("permissions", None)
         group = super().update(instance, validated_data)
@@ -375,6 +382,8 @@ class GroupSerializer(serializers.ModelSerializer):
 
 
 class TenantSerializer(serializers.ModelSerializer):
+    status = serializers.ChoiceField(choices=("ACTIVE", "SUSPENDED", "DISABLED"), required=False)
+
     class Meta:
         model = Tenant
         fields = ("tenant_id", "name", "tax_id", "status", "created_by_user_id", "metadata", "created_at", "updated_at")
@@ -405,6 +414,8 @@ class TenantAreaSerializer(TenantScopedSerializer):
 
 
 class TenantMembershipSerializer(TenantScopedSerializer):
+    status = serializers.ChoiceField(choices=("ACTIVE", "PENDING", "DISABLED"), required=False)
+    role = serializers.ChoiceField(choices=tuple(TENANT_ROLE_PERMISSIONS))
     tenant_relation = "area"
     user_id = serializers.CharField(max_length=10, trim_whitespace=False)
     tenant_name = serializers.CharField(source="tenant.name", read_only=True)
@@ -504,7 +515,12 @@ class TenantGroupSerializer(TenantScopedSerializer):
         read_only_fields = ("group_id", "permission_codes", "created_at", "updated_at")
 
     def get_permission_codes(self, group) -> list[str]:
-        return list(TenantGroupPermission.objects.filter(group=group).values_list("permission_code", flat=True))
+        return [item.permission_code for item in group.tenantgrouppermission_set.all()]
+
+    def validate_permissions(self, values):
+        if len(values) != len(set(values)):
+            raise serializers.ValidationError("Los permisos no se pueden repetir.")
+        return values
 
     @transaction.atomic
     def create(self, validated_data):
@@ -533,8 +549,8 @@ class TenantUserGroupSerializer(TenantScopedSerializer):
 
     class Meta:
         model = TenantUserGroup
-        fields = ("tenant", "user_id", "group", "group_name", "created_at")
-        read_only_fields = ("created_at",)
+        fields = ("user_group_id", "tenant", "user_id", "group", "group_name", "created_at")
+        read_only_fields = ("user_group_id", "created_at")
 
     def validate(self, attrs):
         attrs = super().validate(attrs)

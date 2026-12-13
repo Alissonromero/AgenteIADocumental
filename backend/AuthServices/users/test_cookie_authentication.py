@@ -57,6 +57,7 @@ class CookieJWTAuthenticationTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 200)
+        self.assertIn("no-store", response["Cache-Control"])
         return response
 
     def csrf_cookie(self):
@@ -69,6 +70,7 @@ class CookieJWTAuthenticationTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["username"], "cookie_user")
+        self.assertIn("no-store", response["Cache-Control"])
 
     def test_unsafe_method_with_cookie_requires_csrf_header(self):
         self.cookie_login()
@@ -110,6 +112,7 @@ class CookieJWTAuthenticationTests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.cookies[ACCESS_COOKIE_NAME].value, "")
+        self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(response.cookies[REFRESH_COOKIE_NAME].value, "")
         self.assertEqual(self.client.get("/api/users/me/").status_code, 401)
         refresh = self.client.post("/api/users/session/refresh/", {}, format="json")
@@ -134,6 +137,12 @@ class CookieJWTAuthenticationTests(APITestCase):
         self.cookie_login()
         self.assertEqual(self.client.get("/api/users/me/").status_code, 200)
 
+    def test_invalid_refresh_cookie_requires_new_session(self):
+        self.client.cookies[REFRESH_COOKIE_NAME] = "invalid"
+        response = self.client.post("/api/users/session/refresh/", {}, format="json")
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("no-store", response["Cache-Control"])
+
     def test_refresh_with_valid_access_cookie_does_not_require_csrf(self):
         self.cookie_login()
 
@@ -148,6 +157,7 @@ class CookieJWTAuthenticationTests(APITestCase):
             "/api/users/login/", {"username": "cookie_user", "password": PASSWORD}, format="json"
         )
         self.assertEqual(login.status_code, 200)
+        self.assertIn("no-store", login["Cache-Control"])
         bearer_client.credentials(HTTP_AUTHORIZATION=f"Bearer {login.data['access']}")
 
         self.assertEqual(bearer_client.get("/api/users/me/").status_code, 200)

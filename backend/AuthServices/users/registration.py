@@ -9,7 +9,9 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import connection, transaction
-from drf_spectacular.utils import extend_schema
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -17,18 +19,18 @@ from rest_framework.views import APIView
 
 from .audit_logs import record_audit_log
 from .models import Tenant, TenantMembership
+from .password_reset import is_smtp_configured
 from .serializers import MyTokenObtainPairSerializer, serialize_user_profile
 
 
 USERNAME_CLEAN_RE = re.compile(r"[^a-zA-Z0-9._-]+")
 
 
-def is_smtp_configured() -> bool:
-    return bool((os.environ.get("EMAIL_HOST") or "").strip())
-
-
-def is_google_oidc_enabled() -> bool:
-    return bool((os.environ.get("GOOGLE_OIDC_CLIENT_ID") or "").strip())
+def lock_account_creation():
+    """Coordinate first registration and first Google login across workers."""
+    if connection.vendor == "postgresql":
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ["blandskron.auth.bootstrap"])
 
 
 def _issue_tokens_for_user(user: User) -> dict:
@@ -62,8 +64,8 @@ class SetupStatusResponseSerializer(serializers.Serializer):
 
 
 class RegisterRequestSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, min_length=8)
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, min_length=8, max_length=128, trim_whitespace=False)
     username = serializers.CharField(required=False, allow_blank=True, max_length=150)
     first_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
     last_name = serializers.CharField(required=False, allow_blank=True, max_length=150)
@@ -77,11 +79,9 @@ class RegisterResponseSerializer(serializers.Serializer):
     is_initial_admin = serializers.BooleanField()
 
 
-class PasswordResetRequestSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-
-
+@method_decorator(never_cache, name="dispatch")
 class SetupStatusView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(tags=["Autenticación"], responses={200: SetupStatusResponseSerializer})
@@ -89,7 +89,7 @@ class SetupStatusView(APIView):
         google_client_id = (os.environ.get("GOOGLE_OIDC_CLIENT_ID") or "").strip() or None
         return Response(
             {
-                "needs_setup": not User.objects.filter(is_superuser=True).exists(),
+                "needs_setup": not User.objects.exists(),
                 "google_login_enabled": bool(google_client_id),
                 "google_client_id": google_client_id,
                 "smtp_configured": is_smtp_configured(),
@@ -98,13 +98,19 @@ class SetupStatusView(APIView):
         )
 
 
+@method_decorator(never_cache, name="dispatch")
 class RegisterView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
         tags=["Autenticación"],
         request=RegisterRequestSerializer,
-        responses={201: RegisterResponseSerializer},
+        responses={
+            201: RegisterResponseSerializer,
+            400: OpenApiResponse(description="Campos o contraseña no válidos."),
+            409: OpenApiResponse(description="Correo o usuario ya registrado."),
+        },
     )
     @transaction.atomic
     def post(self, request):
@@ -119,10 +125,7 @@ class RegisterView(APIView):
         last_name = (data.get("last_name") or "").strip()
         workspace_name = (data.get("workspace_name") or "").strip() or "Espacio principal"
 
-        # Serialize concurrent bootstrap registrations across workers/requests.
-        if connection.vendor == "postgresql":
-            with connection.cursor() as cursor:
-                cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", ["blandskron.auth.bootstrap"])
+        lock_account_creation()
 
         if User.objects.filter(email__iexact=email).exists():
             return Response(
@@ -182,35 +185,3 @@ class RegisterView(APIView):
         payload = _issue_tokens_for_user(user)
         payload["is_initial_admin"] = is_first_account
         return Response(payload, status=status.HTTP_201_CREATED)
-
-
-class PasswordResetRequestView(APIView):
-    permission_classes = [AllowAny]
-
-    @extend_schema(tags=["Autenticación"], request=PasswordResetRequestSerializer)
-    def post(self, request):
-        serializer = PasswordResetRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        if not is_smtp_configured():
-            return Response(
-                {
-                    "code": "SMTP_NOT_CONFIGURED",
-                    "detail": (
-                        "La recuperación automática por correo requiere configurar un servidor SMTP (EMAIL_HOST). "
-                        "Por seguridad no se permite restablecer contraseñas sin verificación; solicita a un "
-                        "administrador del espacio que restablezca tu acceso."
-                    ),
-                },
-                status=status.HTTP_503_SERVICE_UNAVAILABLE,
-            )
-
-        # Generic non-enumerating response when SMTP is configured.
-        return Response(
-            {
-                "status": "accepted",
-                "detail": "Si el correo existe en la plataforma, recibirás instrucciones para restablecer tu acceso.",
-            },
-            status=status.HTTP_200_OK,
-        )
-

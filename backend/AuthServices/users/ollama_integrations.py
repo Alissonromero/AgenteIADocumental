@@ -8,12 +8,15 @@ import threading
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
-from time import time
+from time import monotonic, time
+from uuid import uuid4
 from urllib.parse import urlsplit
 
+from django.contrib.auth.models import User
+from django.db import connection, connections, transaction
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
-from rest_framework.exceptions import Throttled
+from rest_framework.exceptions import PermissionDenied, Throttled
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -74,8 +77,7 @@ APPROVED_OLLAMA_MODELS = (
 APPROVED_MODEL_IDS = frozenset(item["id"] for item in APPROVED_OLLAMA_MODELS)
 ALLOWED_OLLAMA_HOSTS = frozenset({"ollama", "127.0.0.1", "localhost", "host.docker.internal"})
 
-_PULL_LOCK = threading.Lock()
-_PULL_STATES: dict[str, dict] = {}
+PULL_TIMEOUT = 1800
 
 
 def validate_ollama_base_url(base_url: str) -> str:
@@ -114,70 +116,117 @@ def _ollama_http_json(method: str, base_url: str, path: str, payload: dict | Non
         return exc.code, parsed
 
 
-def _run_ollama_pull(base_url: str, model_id: str) -> None:
-    req = urllib.request.Request(
+def _public_progress(state):
+    result = {key: state[key] for key in PullProgressSerializer().fields}
+    elapsed = time() - datetime.fromisoformat(state["updated_at"]).timestamp()
+    if state["status"] == "downloading" and elapsed > PULL_TIMEOUT:
+        result.update(status="error", detail="Descarga interrumpida. Vuelve a intentarlo.")
+    return result
+
+
+@transaction.atomic
+def _save_progress(row_id, state):
+    row = TenantIntegration.objects.select_for_update().filter(pk=row_id).first()
+    if not row:
+        return False
+    downloads = row.config.get("downloads", {})
+    current = downloads.get(state["model"], {})
+    if current.get("job") != state["job"]:
+        return False
+    downloads[state["model"]] = {**state, "updated_at": datetime.now(timezone.utc).isoformat()}
+    row.config["downloads"] = downloads
+    row.save(update_fields=["config"])
+    return True
+
+
+def _run_ollama_pull(row_id, base_url, state):
+    # Session locks are released by PostgreSQL when a worker exits. No open
+    # transaction or row lock is held during the HTTP stream.
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_try_advisory_lock(hashtextextended(%s, 0))", [state["job"]])
+            if not cursor.fetchone()[0]:
+                return
+        try:
+            row = TenantIntegration.objects.filter(pk=row_id, provider=OLLAMA_PROVIDER).first()
+            if not row:
+                return
+            current = row.config.get("downloads", {}).get(state["model"], {})
+            if current.get("job") != state["job"] or current.get("status") != "downloading":
+                return
+            if base_url is None:
+                if current.get("resumed") or _public_progress(current)["status"] == "error":
+                    state.update(status="error", detail="Descarga interrumpida. Vuelve a intentarlo.")
+                    _save_progress(row_id, state)
+                    return
+                actor = User.objects.filter(pk=current["actor"], is_active=True).first()
+                try:
+                    base_url = validate_ollama_base_url(row.config.get("base_url") or DEFAULT_OLLAMA_BASE_URL)
+                    if (not actor or base_url != current.get("destination")
+                            or _resolve_target_tenant(actor).pk != row.tenant_id):
+                        raise PermissionDenied()
+                except (PermissionDenied, ValueError):
+                    state.update(status="error", detail="Revisa el acceso y el servidor antes de reintentar.")
+                    _save_progress(row_id, state)
+                    return
+                state.update(resumed=True, detail="Reanudando descarga…")
+                if not _save_progress(row_id, state):
+                    return
+            _stream_pull(row_id, base_url, state)
+        finally:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", [state["job"]])
+    finally:
+        connections.close_all()
+
+
+def resume_interrupted_pulls():
+    """One bounded startup pass per worker. Never start an unsolicited model."""
+    try:
+        rows = TenantIntegration.objects.filter(provider=OLLAMA_PROVIDER, config__has_key="downloads")
+        for row in rows.only("integration_id", "config"):
+            for model, state in row.config["downloads"].items():
+                if (model in APPROVED_MODEL_IDS and state.get("model") == model
+                        and state.get("status") == "downloading" and state.get("actor") and state.get("job")):
+                    _run_ollama_pull(row.pk, None, state.copy())
+    finally:
+        connections.close_all()
+
+
+def _stream_pull(row_id, base_url, state):
+    request = urllib.request.Request(
         f"{base_url}/api/pull",
-        data=json.dumps({"name": model_id, "stream": True}).encode("utf-8"),
+        data=json.dumps({"name": state["model"], "stream": True}).encode("utf-8"),
         headers={"Content-Type": "application/json", "Accept": "application/x-ndjson"},
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=1800) as resp:
-            for raw_line in resp:
-                line = raw_line.decode("utf-8", errors="ignore").strip()
-                if not line:
+        next_write = 0
+        with urllib.request.urlopen(request, timeout=PULL_TIMEOUT) as response:
+            for line in response:
+                if not line.strip():
                     continue
-                try:
-                    event = json.loads(line)
-                except ValueError:
-                    continue
-                if event.get("error"):
-                    with _PULL_LOCK:
-                        _PULL_STATES[model_id] = {
-                            "model": model_id,
-                            "status": "error",
-                            "percent": 0,
-                            "completed_bytes": 0,
-                            "total_bytes": 0,
-                            "detail": str(event["error"])[:240],
-                            "updated_at": datetime.now(timezone.utc).isoformat(),
-                        }
+                event = json.loads(line)
+                if not isinstance(event, dict) or event.get("error"):
+                    break
+                if event.get("status") == "success":
+                    state.update(status="completed", percent=100, detail="Modelo descargado y listo.")
+                    _save_progress(row_id, state)
                     return
-                total = int(event.get("total") or 0)
-                completed = int(event.get("completed") or 0)
-                percent = int(round((completed / total) * 100)) if total > 0 else (100 if event.get("status") == "success" else 0)
-                with _PULL_LOCK:
-                    _PULL_STATES[model_id] = {
-                        "model": model_id,
-                        "status": "completed" if event.get("status") == "success" else "downloading",
-                        "percent": min(100, max(0, percent)),
-                        "completed_bytes": completed,
-                        "total_bytes": total,
-                        "detail": str(event.get("status") or "downloading")[:120],
-                        "updated_at": datetime.now(timezone.utc).isoformat(),
-                    }
-        with _PULL_LOCK:
-            current = _PULL_STATES.get(model_id, {})
-            if current.get("status") != "error":
-                _PULL_STATES[model_id] = {
-                    **current,
-                    "model": model_id,
-                    "status": "completed",
-                    "percent": 100,
-                    "detail": "Modelo descargado y listo.",
-                    "updated_at": datetime.now(timezone.utc).isoformat(),
-                }
-    except Exception as exc:
-        with _PULL_LOCK:
-            _PULL_STATES[model_id] = {
-                "model": model_id,
-                "status": "error",
-                "percent": 0,
-                "completed_bytes": 0,
-                "total_bytes": 0,
-                "detail": f"Error al descargar el modelo desde Ollama: {exc}"[:240],
-                "updated_at": datetime.now(timezone.utc).isoformat(),
-            }
+                if monotonic() < next_write:
+                    continue
+                total = max(0, int(event.get("total") or 0))
+                done = max(0, int(event.get("completed") or 0))
+                state.update(total_bytes=total, completed_bytes=done,
+                             percent=min(99, done * 100 // total) if total else 0,
+                             detail="Descargando modelo…")
+                if not _save_progress(row_id, state):
+                    return
+                next_write = monotonic() + 2
+        raise ValueError("Incomplete download")
+    except (OSError, ValueError, TypeError, OverflowError):
+        state.update(status="error", detail="No se completó la descarga. Vuelve a intentarlo.")
+        _save_progress(row_id, state)
 
 
 def _serialize_ollama_settings(integration: TenantIntegration | None) -> dict:
@@ -194,14 +243,41 @@ def _serialize_ollama_settings(integration: TenantIntegration | None) -> dict:
     }
 
 
+class ActiveProviderResponseSerializer(serializers.Serializer):
+    active_provider = serializers.CharField()
+    available_providers = serializers.ListField(child=serializers.CharField())
+
+
 class ActiveProviderPatchSerializer(serializers.Serializer):
     active_provider = serializers.ChoiceField(choices=["groq", "ollama"])
+
+
+class OllamaParamsSerializer(serializers.Serializer):
+    max_tokens = serializers.IntegerField(required=False, min_value=64, max_value=8192)
+    temperature = serializers.FloatField(required=False, min_value=0, max_value=1.5)
+    timeout_seconds = serializers.IntegerField(required=False, min_value=10, max_value=300)
+
+
+class OllamaSettingsResponseSerializer(serializers.Serializer):
+    provider = serializers.CharField()
+    enabled = serializers.BooleanField()
+    base_url = serializers.CharField()
+    model = serializers.CharField()
+    params = OllamaParamsSerializer()
+    last_check = serializers.DictField(allow_null=True)
+    updated_at = serializers.DateTimeField(allow_null=True)
 
 
 class OllamaSettingsPatchSerializer(serializers.Serializer):
     base_url = serializers.CharField(required=False, max_length=256)
     model = serializers.CharField(required=False, max_length=128)
-    params = serializers.DictField(required=False)
+    params = OllamaParamsSerializer(required=False)
+
+    def validate_base_url(self, value):
+        try:
+            return validate_ollama_base_url(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
 
 
 class OllamaPullRequestSerializer(serializers.Serializer):
@@ -215,21 +291,23 @@ class OllamaTestRequestSerializer(serializers.Serializer):
 class ActiveAIProviderView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"])
+    @extend_schema(tags=["Integraciones IA"], responses={200: ActiveProviderResponseSerializer})
     def get(self, request):
         tenant = _resolve_target_tenant(request.user)
         row = TenantIntegration.objects.filter(tenant=tenant, provider=AI_ROUTER_PROVIDER).first()
         active = ((row.config or {}).get("active_provider") if row else None) or "groq"
         return Response({"active_provider": active, "available_providers": ["groq", "ollama"]}, status=status.HTTP_200_OK)
 
-    @extend_schema(tags=["Integraciones IA"], request=ActiveProviderPatchSerializer)
+    @extend_schema(tags=["Integraciones IA"], request=ActiveProviderPatchSerializer,
+                   responses={200: ActiveProviderResponseSerializer})
+    @transaction.atomic
     def patch(self, request):
         tenant = _resolve_target_tenant(request.user)
         serializer = ActiveProviderPatchSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         chosen = serializer.validated_data["active_provider"]
 
-        row, _ = TenantIntegration.objects.get_or_create(
+        row, _ = TenantIntegration.objects.select_for_update().get_or_create(
             tenant=tenant,
             provider=AI_ROUTER_PROVIDER,
             defaults={"status": "ENABLED", "config": {"active_provider": chosen}},
@@ -241,7 +319,7 @@ class ActiveAIProviderView(APIView):
         row.save()
 
         if chosen == OLLAMA_PROVIDER:
-            ollama_row, _ = TenantIntegration.objects.get_or_create(
+            ollama_row, _ = TenantIntegration.objects.select_for_update().get_or_create(
                 tenant=tenant,
                 provider=OLLAMA_PROVIDER,
                 defaults={
@@ -273,20 +351,22 @@ class ActiveAIProviderView(APIView):
 class OllamaSettingsView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"])
+    @extend_schema(tags=["Integraciones IA"], responses={200: OllamaSettingsResponseSerializer})
     def get(self, request):
         tenant = _resolve_target_tenant(request.user)
         row = TenantIntegration.objects.filter(tenant=tenant, provider=OLLAMA_PROVIDER).first()
         return Response(_serialize_ollama_settings(row), status=status.HTTP_200_OK)
 
-    @extend_schema(tags=["Integraciones IA"], request=OllamaSettingsPatchSerializer)
+    @extend_schema(tags=["Integraciones IA"], request=OllamaSettingsPatchSerializer,
+                   responses={200: OllamaSettingsResponseSerializer})
+    @transaction.atomic
     def patch(self, request):
         tenant = _resolve_target_tenant(request.user)
         serializer = OllamaSettingsPatchSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        row, _ = TenantIntegration.objects.get_or_create(
+        row, _ = TenantIntegration.objects.select_for_update().get_or_create(
             tenant=tenant,
             provider=OLLAMA_PROVIDER,
             defaults={
@@ -299,25 +379,11 @@ class OllamaSettingsView(APIView):
             },
         )
         cfg = dict(row.config or {})
-        if "base_url" in data:
-            try:
-                cfg["base_url"] = validate_ollama_base_url(data["base_url"])
-            except ValueError as exc:
-                return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        if "model" in data:
-            model = data["model"].strip()
-            if not model:
-                return Response({"detail": "Debes indicar un modelo de Ollama."}, status=status.HTTP_400_BAD_REQUEST)
-            cfg["model"] = model
-        if "params" in data and isinstance(data["params"], dict):
-            params = {**DEFAULT_OLLAMA_PARAMS, **(cfg.get("params") or {})}
-            if "max_tokens" in data["params"]:
-                params["max_tokens"] = max(64, min(8192, int(data["params"]["max_tokens"])))
-            if "temperature" in data["params"]:
-                params["temperature"] = max(0.0, min(1.5, float(data["params"]["temperature"])))
-            if "timeout_seconds" in data["params"]:
-                params["timeout_seconds"] = max(10, min(300, int(data["params"]["timeout_seconds"])))
-            cfg["params"] = params
+        for key in ("base_url", "model"):
+            if key in data:
+                cfg[key] = data[key]
+        if "params" in data:
+            cfg["params"] = {**DEFAULT_OLLAMA_PARAMS, **(cfg.get("params") or {}), **data["params"]}
 
         row.status = "ENABLED"
         row.config = cfg
@@ -336,10 +402,17 @@ class OllamaSettingsView(APIView):
         return Response(_serialize_ollama_settings(row), status=status.HTTP_200_OK)
 
 
+class OllamaModelsResponseSerializer(serializers.Serializer):
+    reachable = serializers.BooleanField()
+    installed = serializers.ListField(child=serializers.DictField())
+    catalog = serializers.ListField(child=serializers.DictField())
+    reason = serializers.CharField(allow_null=True)
+
+
 class OllamaModelsView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"])
+    @extend_schema(tags=["Integraciones IA"], responses={200: OllamaModelsResponseSerializer})
     def get(self, request):
         tenant = _resolve_target_tenant(request.user)
         row = TenantIntegration.objects.filter(tenant=tenant, provider=OLLAMA_PROVIDER).first()
@@ -389,73 +462,87 @@ class OllamaModelsView(APIView):
             )
 
 
+class PullProgressSerializer(serializers.Serializer):
+    model = serializers.CharField()
+    status = serializers.ChoiceField(choices=("downloading", "completed", "error"))
+    percent = serializers.IntegerField()
+    completed_bytes = serializers.IntegerField()
+    total_bytes = serializers.IntegerField()
+    detail = serializers.CharField()
+    updated_at = serializers.DateTimeField()
+
+
+class PullListSerializer(serializers.Serializer):
+    downloads = PullProgressSerializer(many=True)
+
+
 class OllamaPullView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"], request=OllamaPullRequestSerializer)
+    @extend_schema(tags=["Integraciones IA"], request=OllamaPullRequestSerializer,
+                   responses={202: PullProgressSerializer})
     def post(self, request):
         tenant = _resolve_target_tenant(request.user)
         now = int(time())
         if not _consume("ai-ollama-pull", str(request.user.id), now // WINDOW_SECONDS, 5):
             raise Throttled(wait=WINDOW_SECONDS - now % WINDOW_SECONDS)
-
         serializer = OllamaPullRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        model_id = serializer.validated_data["model"].strip()
+        model_id = serializer.validated_data["model"]
         if model_id not in APPROVED_MODEL_IDS:
-            return Response(
-                {
-                    "code": "MODEL_NOT_APPROVED",
-                    "detail": f"Modelo no autorizado para descarga automática. Permitidos: {sorted(APPROVED_MODEL_IDS)}",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+            return Response({"code": "MODEL_NOT_APPROVED", "detail": "Modelo no autorizado."}, status=400)
+
+        with transaction.atomic():
+            row, _ = TenantIntegration.objects.select_for_update().get_or_create(
+                tenant=tenant, provider=OLLAMA_PROVIDER
             )
-
-        row = TenantIntegration.objects.filter(tenant=tenant, provider=OLLAMA_PROVIDER).first()
-        base_url = validate_ollama_base_url(((row.config or {}).get("base_url") if row else None) or DEFAULT_OLLAMA_BASE_URL)
-
-        with _PULL_LOCK:
-            current = _PULL_STATES.get(model_id)
-            if current and current.get("status") == "downloading":
-                return Response(current, status=status.HTTP_202_ACCEPTED)
-            initial_state = {
-                "model": model_id,
-                "status": "downloading",
-                "percent": 0,
-                "completed_bytes": 0,
-                "total_bytes": 0,
+            base_url = validate_ollama_base_url(row.config.get("base_url") or DEFAULT_OLLAMA_BASE_URL)
+            downloads = row.config.setdefault("downloads", {})
+            current = downloads.get(model_id)
+            if current and _public_progress(current)["status"] == "downloading":
+                return Response(_public_progress(current), status=202)
+            state = {
+                "job": str(uuid4()), "model": model_id, "status": "downloading",
+                "actor": request.user.pk, "destination": base_url,
+                "percent": 0, "completed_bytes": 0, "total_bytes": 0,
                 "detail": "Iniciando descarga desde Ollama...",
                 "updated_at": datetime.now(timezone.utc).isoformat(),
             }
-            _PULL_STATES[model_id] = initial_state
-
-        record_audit_log(
-            action="ai_ollama_pull",
-            resource_type="tenant_integration",
-            actor_user_id=request.user.id,
-            tenant_id=tenant.tenant_id,
-            metadata={"model": model_id},
-        )
-        worker = threading.Thread(target=_run_ollama_pull, args=(base_url, model_id), daemon=True)
-        worker.start()
-        return Response(initial_state, status=status.HTTP_202_ACCEPTED)
+            downloads[model_id] = state
+            row.save(update_fields=["config"])
+            record_audit_log(
+                action="ai_ollama_pull", resource_type="tenant_integration",
+                actor_user_id=request.user.id, tenant_id=tenant.tenant_id,
+                metadata={"model": model_id},
+            )
+            worker = threading.Thread(target=_run_ollama_pull, args=(row.pk, base_url, state.copy()), daemon=True)
+            transaction.on_commit(worker.start)
+        return Response(_public_progress(state), status=202)
 
 
 class OllamaPullStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"])
+    @extend_schema(tags=["Integraciones IA"], responses={200: PullListSerializer})
     def get(self, request):
-        _resolve_target_tenant(request.user)
-        with _PULL_LOCK:
-            items = list(_PULL_STATES.values())
-        return Response({"downloads": items}, status=status.HTTP_200_OK)
+        tenant = _resolve_target_tenant(request.user)
+        row = TenantIntegration.objects.filter(tenant=tenant, provider=OLLAMA_PROVIDER).first()
+        downloads = row.config.get("downloads", {}) if row else {}
+        return Response({"downloads": [_public_progress(item) for item in downloads.values()]})
+
+
+class OllamaTestResponseSerializer(serializers.Serializer):
+    result = serializers.CharField()
+    model = serializers.CharField()
+    reason = serializers.CharField(allow_null=True)
+    checked_at = serializers.DateTimeField()
 
 
 class OllamaTestConnectionView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(tags=["Integraciones IA"], request=OllamaTestRequestSerializer)
+    @extend_schema(tags=["Integraciones IA"], request=OllamaTestRequestSerializer,
+                   responses={200: OllamaTestResponseSerializer})
     def post(self, request):
         tenant = _resolve_target_tenant(request.user)
         serializer = OllamaTestRequestSerializer(data=request.data)
@@ -495,15 +582,20 @@ class OllamaTestConnectionView(APIView):
             )
             if code != 200:
                 result_code = "model" if code == 404 else "provider_error"
-                reason = str(body.get("error") or f"Ollama respondió HTTP {code}")[:240]
+                reason = f"Ollama respondió HTTP {code}."
+            elif not isinstance(body, dict) or not body.get("choices"):
+                result_code = "provider_error"
+                reason = "El modelo no devolvió una respuesta."
         except Exception:
             result_code = "network"
             reason = "No se pudo conectar con el servidor local de Ollama."
 
-        cfg["last_check"] = {"at": checked_at, "result": result_code, "reason": reason}
-        row.config = cfg
-        row.updated_at = datetime.now(timezone.utc)
-        row.save()
+        with transaction.atomic():
+            current = TenantIntegration.objects.select_for_update().filter(pk=row.pk).first()
+            if current and current.updated_at == row.updated_at:
+                current.config["last_check"] = {"at": checked_at, "result": result_code, "reason": reason}
+                current.updated_at = datetime.now(timezone.utc)
+                current.save(update_fields=["config", "updated_at"])
 
         record_audit_log(
             action="ai_ollama_test",

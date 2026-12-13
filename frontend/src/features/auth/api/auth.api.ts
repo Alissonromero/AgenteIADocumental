@@ -162,21 +162,38 @@ export function passwordResetRequest(email: string) {
   );
 }
 
+export function confirmPasswordReset(
+  uid: string,
+  token: string,
+  password: string,
+) {
+  return httpRequest<{ detail: string }>(
+    env.authBaseUrl,
+    "/api/users/password-reset/confirm/",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uid, token, new_password: password }),
+    },
+  );
+}
+
 export function googleOidcLoginRequest(
   idToken: string,
   options: { nonce?: string; redirectUri?: string } = {},
 ) {
-  return httpRequest<TokenPayload & { created?: boolean }>(
-    env.authBaseUrl,
-    "/api/users/google/login/",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id_token: idToken,
-        nonce: options.nonce || "",
-        redirect_uri: options.redirectUri || "",
-      }),
-    },
-  );
+  const cookie = env.authSessionMode === "cookie";
+  return httpRequest<
+    (TokenPayload & { created?: boolean }) | CookieSessionPayload
+  >(env.authBaseUrl, "/api/users/google/login/", {
+    method: "POST",
+    credentials: cookie ? "include" : "omit",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id_token: idToken,
+      session_mode: env.authSessionMode,
+      nonce: options.nonce || "",
+      redirect_uri: options.redirectUri || "",
+    }),
+  });
 }

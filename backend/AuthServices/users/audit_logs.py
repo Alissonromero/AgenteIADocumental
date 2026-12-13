@@ -1,4 +1,6 @@
-from drf_spectacular.utils import extend_schema
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -68,21 +70,31 @@ class AuditLogListResponseSerializer(serializers.Serializer):
     items = AuditLogItemSerializer(many=True)
 
 
+@method_decorator(never_cache, name="dispatch")
 class AuditLogListView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         tags=["Auditoría"],
-        responses={200: AuditLogListResponseSerializer},
+        parameters=[
+            OpenApiParameter("action", str),
+            OpenApiParameter("resource_type", str),
+            OpenApiParameter("limit", int, default=25, description="Entre 1 y 100"),
+            OpenApiParameter("offset", int, default=0),
+        ],
+        responses={
+            200: AuditLogListResponseSerializer,
+            401: OpenApiResponse(description="Sesión requerida"),
+            403: OpenApiResponse(description="Se requiere administración del espacio"),
+        },
     )
     def get(self, request):
         user = request.user
-        admin_tenants = tenant_admin_ids(user)
-        if not user.is_superuser and not admin_tenants:
-            raise PermissionDenied("Solo administradores pueden consultar los registros de auditoría.")
-
-        qs = AuditLog.objects.all().order_by("-created_at")
+        qs = AuditLog.objects.order_by("-created_at", "-audit_id")
         if not user.is_superuser:
+            admin_tenants = tenant_admin_ids(user)
+            if not admin_tenants:
+                raise PermissionDenied("Solo administradores pueden consultar los registros de auditoría.")
             qs = qs.filter(tenant_id__in=admin_tenants)
 
         action_filter = (request.query_params.get("action") or "").strip()
@@ -99,7 +111,7 @@ class AuditLogListView(APIView):
             limit, offset = 25, 0
 
         total = qs.count()
-        rows = list(qs[offset : offset + limit])
+        rows = list(qs[offset : offset + limit]) if offset < total else []
         items = [
             {
                 "audit_id": row.audit_id,

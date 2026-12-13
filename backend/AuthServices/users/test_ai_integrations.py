@@ -74,6 +74,7 @@ class GroqIntegrationApiTests(APITestCase):
         # Initially not configured
         initial = self.client.get("/api/integrations/groq/")
         self.assertEqual(initial.status_code, 200)
+        self.assertIn("no-store", initial["Cache-Control"])
         self.assertFalse(initial.data["configured"])
         self.assertEqual(initial.data["status"], "not_configured")
         self.assertIsNone(initial.data["key_fingerprint"])
@@ -107,6 +108,7 @@ class GroqIntegrationApiTests(APITestCase):
         self.assertEqual(patch_resp.data["model"], "llama-3.1-8b-instant")
         self.assertEqual(patch_resp.data["params"]["max_tokens"], 1024)
         self.assertEqual(patch_resp.data["params"]["temperature"], 0.2)
+        self.assertGreater(patch_resp.data["updated_at"], put_resp.data["updated_at"])
 
         # Cross-tenant isolation: admin_b cannot see tenant_a's configuration
         self.client.force_authenticate(self.admin_b)
@@ -124,6 +126,13 @@ class GroqIntegrationApiTests(APITestCase):
         row.refresh_from_db()
         self.assertIsNone(row.secrets_encrypted)
         self.assertEqual(row.status, "DISABLED")
+        self.assertGreater(del_resp.data["updated_at"], patch_resp.data["updated_at"])
+
+    @patch("users.ai_integrations._groq_http_request", return_value=(200, {"data": 7}))
+    def test_malformed_model_catalog(self, mock_http):
+        from users.ai_integrations import fetch_groq_chat_models
+        result, models, _ = fetch_groq_chat_models("synthetic")
+        self.assertEqual((result, models), ("provider_error", []))
 
     @patch.dict(os.environ, {"SECRETS_ENCRYPTION_KEY_FILE": ""}, clear=False)
     def test_put_credentials_returns_503_when_encryption_key_missing(self):

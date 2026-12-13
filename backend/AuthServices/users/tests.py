@@ -4,6 +4,7 @@ from unittest.mock import patch
 from django.contrib.auth.models import Group, Permission, User
 from django.db import connection, connections
 from django.test import TransactionTestCase
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APITestCase
 from rest_framework_simplejwt.tokens import AccessToken
 
@@ -41,6 +42,99 @@ class TenantIdentityBoundaryTests(APITestCase):
         )
         TenantMembership.objects.create(tenant=self.tenant, user_id=str(self.member.pk), role="USER")
         self.client.force_authenticate(self.admin)
+
+    def check_resource(self, resource, key, payload, changes):
+        """Run the six DRF operations in order, stopping on the first failed contract."""
+        base = f"/api/users/{resource}/"
+
+        def check(method, path, expected, body=None):
+            send = getattr(self.client, method)
+            self.client.force_authenticate(self.member)
+            self.assertEqual(send(path, body, format="json").status_code, 403, (method, path))
+            self.client.force_authenticate(self.victim)
+            response = send(path, body, format="json")
+            self.assertEqual(response.status_code, expected, (method, path, response.data))
+            return response.data
+
+        self.assertIsInstance(check("get", base, 200), list)
+        created = check("post", base, 201, payload)
+        self.assertNotIn("password", created)
+        detail = f"{base}{created[key]}/"
+        self.assertEqual(check("get", detail, 200)[key], created[key])
+        updated = check("put", detail, 200, payload)
+        self.assertEqual(updated[key], created[key])
+        changed = check("patch", detail, 200, changes)
+        for field, value in changes.items():
+            self.assertEqual(changed[field], value)
+        check("delete", detail, 204)
+        self.assertEqual(self.client.get(detail).status_code, 404)
+
+    def test_crud_contract(self):
+        self.check_resource("crud", "id", {"username": "synthetic-user"}, {"first_name": "Demo"})
+
+    def test_groups_contract(self):
+        self.check_resource("groups", "id", {"name": "Demo"}, {"name": "Synthetic"})
+
+    def test_permissions_contract(self):
+        base = "/api/users/permissions/"
+        self.assertEqual(self.client.get(base).status_code, 403)
+        self.client.force_authenticate(self.victim)
+        row = self.client.get(base).data[0]
+        self.assertEqual(self.client.get(f"{base}{row['id']}/").data, row)
+        self.assertEqual(self.client.post(base, {}).status_code, 405)
+
+    def test_tenants_contract(self):
+        self.check_resource("tenants", "tenant_id", {"name": "Demo"}, {"status": "SUSPENDED"})
+        self.assertEqual(self.client.post("/api/users/tenants/", {"name": "Bad", "status": "OTHER"}).status_code, 400)
+
+    def test_areas_contract(self):
+        self.check_resource("tenant-areas", "area_id", {"tenant": self.tenant.pk, "name": "A"}, {"name": "B"})
+
+    def test_memberships_contract(self):
+        data = {"tenant": self.other_tenant.pk, "user_id": str(self.member.pk), "role": "USER"}
+        self.check_resource("tenant-memberships", "membership_id", data, {"role": "LEADER"})
+        for invalid in ({"role": "OTHER"}, {"status": "OTHER"}):
+            response = self.client.post("/api/users/tenant-memberships/", {**data, **invalid})
+            self.assertEqual(response.status_code, 400)
+
+    def test_teams_contract(self):
+        data = {"tenant": self.tenant.pk, "name": "Equipo", "permissions": ["use_chat"]}
+        self.check_resource("tenant-groups", "group_id", data, {"name": "C"})
+        data["permissions"] *= 2
+        self.assertEqual(self.client.post("/api/users/tenant-groups/", data, format="json").status_code, 400)
+
+    def test_assignments_contract(self):
+        first = TenantGroup.objects.create(tenant=self.tenant, name="A")
+        second = TenantGroup.objects.create(tenant=self.tenant, name="B")
+        data = {"tenant": self.tenant.pk, "user_id": str(self.member.pk), "group": first.pk}
+        self.check_resource("tenant-user-groups", "user_group_id", data, {"group": second.pk})
+
+    def test_list_query_budget(self):
+        self.client.force_authenticate(self.victim)
+        for index in range(5):
+            group = Group.objects.create(name=f"synthetic-{index}")
+            group.permissions.add(Permission.objects.first())
+            self.member.groups.add(group)
+            self.member.user_permissions.add(Permission.objects.first())
+            team = TenantGroup.objects.create(tenant=self.tenant, name=group.name)
+            TenantGroupPermission.objects.create(group=team, permission_code="use_chat")
+        for resource in ("crud", "groups", "permissions", "tenant-groups"):
+            with CaptureQueriesContext(connection) as queries:
+                response = self.client.get(f"/api/users/{resource}/")
+            self.assertEqual(response.status_code, 200)
+            if resource == "tenant-groups":
+                self.assertEqual(len(queries), 2)
+                self.assertEqual(response.data[0]["permission_codes"], ["use_chat"])
+            if resource == "permissions":
+                self.assertEqual(len(queries), 1)
+            if resource == "groups":
+                self.assertEqual(len(queries), 2)
+                self.assertEqual(response.data[0]["permission_names"], [Permission.objects.first().codename])
+            if resource == "crud":
+                self.assertEqual(len(queries), 3)
+                member = next(row for row in response.data if row["id"] == self.member.pk)
+                self.assertEqual(len(member["group_names"]), 5)
+                self.assertEqual(member["permission_ids"], [Permission.objects.first().pk])
 
     def test_profile_matches_documented_fields(self):
         response = self.client.get("/api/users/me/")
@@ -315,6 +409,12 @@ class TenantIdentityBoundaryTests(APITestCase):
         self.admin.is_active = False
         self.admin.save(update_fields=["is_active"])
         self.assertEqual(self.refresh_session(token).status_code, 401)
+
+    def test_logout_requires_own_refresh(self):
+        other = MyTokenObtainPairSerializer.get_token(self.member)
+        for body in ({}, {"refresh": str(other)}, {"refresh": []}):
+            self.assertEqual(self.client.post("/api/users/logout/", body, format="json").status_code, 400)
+        self.assertEqual(self.refresh_session(other).status_code, 200)
 
     def test_refresh_rejects_logout_legacy_and_access_tokens(self):
         token = MyTokenObtainPairSerializer.get_token(self.admin)

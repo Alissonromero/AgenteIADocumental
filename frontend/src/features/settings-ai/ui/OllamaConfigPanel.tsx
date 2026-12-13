@@ -57,13 +57,38 @@ export function OllamaConfigPanel({
   useEffect(() => {
     const hasActive = downloads.some((d) => d.status === "downloading");
     if (!hasActive) return;
-    const timer = window.setInterval(() => {
-      void getOllamaPullStatus(authClient)
-        .then((res) => setDownloads(res.downloads || []))
-        .catch(() => {});
-    }, 2500);
-    return () => window.clearInterval(timer);
-  }, [authClient, downloads]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer: number;
+    async function poll() {
+      try {
+        const result = await getOllamaPullStatus(authClient, { signal });
+        if (signal.aborted) return;
+        const completed = result.downloads.some(
+          (item) =>
+            item.status === "completed" &&
+            downloads.some(
+              (old) => old.model === item.model && old.status === "downloading",
+            ),
+        );
+        if (completed) {
+          const models = await listOllamaModels(authClient, { signal });
+          if (signal.aborted) return;
+          setModelsData(models);
+        }
+        setDownloads(result.downloads);
+      } catch (caught) {
+        if (signal.aborted) return;
+        onError(toError(caught).message);
+        timer = window.setTimeout(poll, 5000);
+      }
+    }
+    timer = window.setTimeout(poll, 2500);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [authClient, downloads, onError]);
 
   async function handleSave(event: React.FormEvent) {
     event.preventDefault();
@@ -210,9 +235,16 @@ export function OllamaConfigPanel({
                     — {item.description}
                   </div>
                   {activeDl && (
-                    <div className="settings-ai-meta">
-                      Estado: <strong>{activeDl.status}</strong> (
-                      {activeDl.percent}%) — {activeDl.detail}
+                    <div className="settings-ai-meta" role="status">
+                      Estado:{" "}
+                      <strong>
+                        {activeDl.status === "completed"
+                          ? "Completada"
+                          : activeDl.status === "error"
+                            ? "Error"
+                            : "Descargando"}
+                      </strong>{" "}
+                      ({activeDl.percent}%) — {activeDl.detail}
                     </div>
                   )}
                 </div>

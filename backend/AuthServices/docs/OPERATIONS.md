@@ -1,5 +1,21 @@
 # Operación y configuración de AuthServices
 
+## Inicio con Google
+
+Configura `GOOGLE_OIDC_CLIENT_ID` con el identificador público de un cliente web de Google. Registra el origen exacto de la interfaz, por ejemplo `http://localhost:3000`, y comprueba que esté incluido en `DJANGO_CORS_ALLOWED_ORIGINS`. No se necesita un secreto de cliente en React. El botón del [SDK de Google Identity Services](https://developers.google.com/identity/gsi/web/reference/js-reference) solo se carga en el acceso cuando ya existe la primera cuenta y el cliente está configurado. El usuario puede reintentar si el SDK no carga. Vaciar el identificador y recrear Auth deshabilita el proveedor.
+
+Para actualizar una instalación, ejecuta `manage.py migrate --noinput` y `manage.py grant_auth_runtime` con el rol de migración antes de iniciar la API. Compose lo hace en auth-migrate. La migración 0005 crea users_googleidentity. El runtime puede consultar, insertar y retirar el vínculo al eliminar la cuenta. Un inicio previo a 0005 se reconoce solo si existe una cuenta inequívoca y su evento histórico contiene el mismo identificador de Google completo. Las demás coincidencias de correo se rechazan con 409. No se reasignan cuentas automáticamente.
+
+Para revertir la aplicación deshabilita primero Google y conserva la tabla de vínculos. Revertir 0005 elimina esos datos y requiere una copia verificada. La [validación de identidad](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) usa claves públicas de Google, sin almacenar el ID token.
+
+## Recuperación por correo
+
+Configura `EMAIL_HOST`, `EMAIL_PORT` (587 por defecto), `EMAIL_USE_TLS=true` para STARTTLS y `DEFAULT_FROM_EMAIL` con un remitente autorizado. Inyecta `EMAIL_HOST_USER` y `EMAIL_HOST_PASSWORD` desde el entorno privado si el servidor exige autenticación. El timeout SMTP es de ocho segundos. Usa un buzón sintético local en las pruebas y desactiva TLS solo para un receptor local aislado sin credenciales.
+
+`PASSWORD_RESET_ORIGIN` debe ser el origen exacto de la interfaz incluido en `DJANGO_CORS_ALLOWED_ORIGINS`. En desarrollo se utiliza `http://localhost:3000`. Producción exige HTTPS. La interfaz lee el enlace en la ruta de acceso y elimina el fragmento del historial actual. Nunca registres enlaces, tokens o mensajes de correo.
+
+El límite por origen es de diez solicitudes por minuto para cada operación y de tres envíos por dirección cada quince minutos. Si el usuario no recibe el correo, comprueba la configuración, el evento `password_reset_delivery` y el estado del servidor SMTP. Sin un host configurado se conserva la asistencia manual. Vaciar `EMAIL_HOST` y recrear Auth detiene nuevos envíos.
+
 Todos los comandos de Compose parten de la raíz. Para el arranque inicial y la creación automática del administrador, sigue el [README de AuthServices](../README.md).
 
 ## Flujo de arranque
@@ -59,3 +75,7 @@ docker compose -f docker/docker-compose.yml exec -T auth-service python manage.p
 ```
 
 Consulta las [pruebas y evidencia de auditoría](TESTS.md) y la [verificación de entrega](../../../docs/release/README.md) para integridad compartida y avisos de imagen.
+
+## Reanudación de descargas de Ollama
+
+Al iniciar cada proceso de Gunicorn, core/gunicorn_config.py busca trabajos interrumpidos. Un bloqueo de sesión PostgreSQL por trabajo coordina los procesos. Se permite un reintento automático dentro de los 30 minutos de vigencia, previa comprobación de cuenta, permisos, empresa, destino y modelo. Los trabajos antiguos sin actor o destino no se reproducen. Ante error, revisar la configuración y el estado en el panel antes de solicitar otra descarga. Mantener el archivo de configuración de Gunicorn en el comando de arranque. La ejecución depende del proceso web y no ofrece garantías de una cola duradera.

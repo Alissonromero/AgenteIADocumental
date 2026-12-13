@@ -231,6 +231,40 @@ test("Unified Chat/Agent/Code Mode renders selector when AGENTS_ENABLED=true", a
   await expect(page.getByRole("button", { name: "Code Mode" })).toBeVisible();
 });
 
+test("Ollama actualiza el catálogo al completar una descarga sin perder el formulario", async ({ page }) => {
+  await prepareAgentPage(page);
+  const model = "qwen2.5:3b";
+  let completed = false;
+  let started = false;
+  await page.route("**/api/integrations/ai/provider/", route =>
+    route.fulfill({ json: { active_provider: "ollama", available_providers: ["ollama", "groq"] } }));
+  await page.route("**/api/integrations/ollama/**", route => {
+    const path = new URL(route.request().url()).pathname;
+    const json = body => route.fulfill({ json: body });
+    if (path.endsWith("/models/")) return json({
+      reachable: true, installed: completed ? [{ name: model }] : [],
+      catalog: [{ id: model, label: "Demo", size_gb: 2, min_ram_gb: 4, description: "Demo local" }],
+    });
+    if (path.endsWith("/pull/")) {
+      started = true;
+      return route.fulfill({ status: 202, json: { model, status: "downloading", percent: 0 } });
+    }
+    if (path.endsWith("/pull/status/")) {
+      completed = started;
+      return json({ downloads: completed ? [{ model, status: "completed", percent: 100 }] : [] });
+    }
+    return json({ model, base_url: "http://ollama:11434", params: {} });
+  });
+  await page.goto("/settings/ai");
+  const input = page.getByLabel("Modelo activo", { exact: true });
+  await expect(input).toHaveValue(model);
+  await input.fill("draft-model");
+  await page.getByRole("button", { name: "Descargar", exact: true }).click();
+  await expect(page.getByText("Descargando", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Usar modelo" })).toBeVisible({ timeout: 10000 });
+  await expect(input).toHaveValue("draft-model");
+});
+
 for (const theme of ["light", "dark"]) {
   test(`New views (/settings/ai, /studio, /admin/audit, AgentRunPanel) pass WCAG axe checks in ${theme} theme`, async ({
     page,

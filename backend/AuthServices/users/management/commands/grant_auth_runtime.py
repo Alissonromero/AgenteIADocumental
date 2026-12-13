@@ -14,6 +14,7 @@ class Command(BaseCommand):
             "token_blacklist_outstandingtoken", "users_loginattemptbudget",
         )
         with connection.cursor() as cursor:
+            cursor.execute("GRANT SELECT, INSERT, DELETE ON public.users_googleidentity TO auth_runtime")
             for table in tables:
                 table_name = connection.ops.quote_name(table)
                 cursor.execute(

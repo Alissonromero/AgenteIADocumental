@@ -88,7 +88,7 @@ Con `VITE_AUTH_SESSION_MODE=cookie` (en `.env` o en el entorno del contenedor; e
 - Al cargar la página la sesión se valida con `/api/users/me/`. Si la cookie de acceso venció se renueva una vez; si la renovación falla, la sesión se cierra en la web.
 - Una sesión Bearer que ya estaba guardada sigue funcionando hasta que se cierra o vence; el siguiente login entra en modo cookie. Si la web vuelve a `bearer`, una sesión cookie guardada se descarta y se pide login otra vez.
 - El registro sigue usando `/api/users/register/`. En modo cookie los tokens del cuerpo se descartan sin guardarse y la sesión se abre con el login por cookie.
-- El inicio con Google todavía no tiene variante cookie en Auth; en este modo responde con un mensaje y no abre sesión.
+- Google usa el mismo gateway en modo cookie. El navegador genera un nonce, envía el ID token una vez y guarda solo el perfil y el identificador local de sesión. La configuración de Drive es independiente. Consulta la [guía de Auth](../../backend/AuthServices/docs/OPERATIONS.md).
 - Cambiar de cuenta es cerrar sesión y entrar con otra: la web descarta el estado de la sesión anterior por `sessionId`, usuario y tenant, igual que en Bearer.
 
 ```powershell

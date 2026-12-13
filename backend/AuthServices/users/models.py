@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.conf import settings
 from django.utils import timezone
 
 
@@ -128,6 +129,11 @@ class AuditLog(models.Model):
     class Meta:
         managed = False
         db_table = "audit_logs"
+
+
+class GoogleIdentity(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, primary_key=True, on_delete=models.CASCADE)
+    subject = models.CharField(max_length=255, unique=True)
 
 
 class LoginAttemptBudget(models.Model):

@@ -1,13 +1,13 @@
 import { useAuthContext } from "@/app/providers/AuthProvider.tsx";
 import {
-  passwordResetRequest,
   setupStatusRequest,
   type SetupStatusPayload,
 } from "@/features/auth/api/auth.api.ts";
 import { LoginForm } from "@/features/auth/ui/LoginForm.tsx";
+import { GoogleLogin } from "@/features/auth/ui/GoogleLogin.tsx";
+import { PasswordRecovery } from "@/features/auth/ui/PasswordRecovery.tsx";
 import { Brand } from "@/shared/components/Brand/Brand.tsx";
 import { Button } from "@/shared/components/Button/Button.tsx";
-import { toError } from "@/shared/lib/errors.ts";
 import { FileText, Layers3, Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
@@ -15,18 +15,34 @@ import { useEffect, useState } from "react";
 type AuthScreenMode = "login" | "register" | "reset";
 
 export function LoginPage() {
-  const { login, register, loginError, isAuthenticating } = useAuthContext();
-  const [mode, setMode] = useState<AuthScreenMode>("login");
+  const { login, register, loginWithGoogle, loginError, isAuthenticating } =
+    useAuthContext();
+  const [resetLink, setResetLink] = useState(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    return params.has("uid") && params.has("token") ? params : null;
+  });
+  const [selection, setMode] = useState<AuthScreenMode | null>(
+    resetLink ? "reset" : null,
+  );
+  useEffect(() => {
+    if (resetLink)
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname,
+      );
+    if (selection !== "reset") setResetLink(null);
+  }, [resetLink, selection]);
+  const [attempt, setAttempt] = useState(0);
+  const [setupFailed, setSetupFailed] = useState(false);
   const [setupStatus, setSetupStatus] = useState<SetupStatusPayload | null>(
     null,
   );
+  const mode = selection ?? (setupStatus?.needs_setup ? "register" : "login");
   const [regEmail, setRegEmail] = useState("");
   const [regUsername, setRegUsername] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [workspaceName, setWorkspaceName] = useState("Espacio principal");
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetFeedback, setResetFeedback] = useState<string | null>(null);
-  const [resetBusy, setResetBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -34,17 +50,14 @@ export function LoginPage() {
       .then((data) => {
         if (!active) return;
         setSetupStatus(data);
-        if (data.needs_setup) {
-          setMode("register");
-        }
       })
       .catch(() => {
-        // Conserva el formulario de inicio de sesión si setup-status no está disponible.
+        if (active) setSetupFailed(true);
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   async function handleRegisterSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,20 +69,6 @@ export function LoginPage() {
         ? workspaceName.trim() || "Espacio principal"
         : undefined,
     });
-  }
-
-  async function handleResetSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setResetBusy(true);
-    setResetFeedback(null);
-    try {
-      const resp = await passwordResetRequest(resetEmail.trim());
-      setResetFeedback(resp.detail);
-    } catch (caught) {
-      setResetFeedback(toError(caught).message);
-    } finally {
-      setResetBusy(false);
-    }
   }
 
   return (
@@ -100,7 +99,28 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="login-form-column">
+        <div className="login-form-column" onChange={() => setMode(mode)}>
+          {!setupStatus && (
+            <div className="login-oidc-note">
+              <span role="status">
+                {setupFailed
+                  ? "No se pudo comprobar la configuración."
+                  : "Comprobando configuración…"}
+              </span>
+              {setupFailed && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setSetupFailed(false);
+                    setAttempt((value) => value + 1);
+                  }}
+                >
+                  Reintentar
+                </Button>
+              )}
+            </div>
+          )}
           {mode === "login" && (
             <LoginForm
               error={loginError}
@@ -133,6 +153,7 @@ export function LoginPage() {
                   type="email"
                   required
                   value={regEmail}
+                  maxLength={254}
                   onChange={(e) => setRegEmail(e.target.value)}
                   autoComplete="email"
                 />
@@ -142,6 +163,7 @@ export function LoginPage() {
                 <input
                   type="text"
                   value={regUsername}
+                  maxLength={150}
                   onChange={(e) => setRegUsername(e.target.value)}
                   autoComplete="username"
                 />
@@ -152,16 +174,18 @@ export function LoginPage() {
                   <input
                     type="text"
                     value={workspaceName}
+                    maxLength={120}
                     onChange={(e) => setWorkspaceName(e.target.value)}
                   />
                 </label>
               )}
               <label>
-                Contraseña (mínimo 8 caracteres)
+                Contraseña (entre 8 y 128 caracteres)
                 <input
                   type="password"
                   required
                   minLength={8}
+                  maxLength={128}
                   value={regPassword}
                   onChange={(e) => setRegPassword(e.target.value)}
                   autoComplete="new-password"
@@ -186,38 +210,12 @@ export function LoginPage() {
           )}
 
           {mode === "reset" && (
-            <form className="login-card" onSubmit={handleResetSubmit}>
-              <div className="login-heading">
-                <h1>Recuperar acceso</h1>
-                <p>
-                  {setupStatus?.smtp_configured
-                    ? "Ingresa tu correo para solicitar instrucciones."
-                    : "Esta instalación no tiene servidor SMTP configurado; un administrador puede restablecer tu acceso de forma segura."}
-                </p>
-              </div>
-              <label>
-                Correo electrónico
-                <input
-                  type="email"
-                  required
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                />
-              </label>
-              {resetFeedback && (
-                <div className="login-error" role="status">
-                  {resetFeedback}
-                </div>
-              )}
-              <Button
-                type="submit"
-                variant="primary"
-                className="login-button"
-                busy={resetBusy}
-              >
-                Solicitar recuperación
-              </Button>
-            </form>
+            <PasswordRecovery
+              key={resetLink ? "confirm" : "request"}
+              link={resetLink}
+              available={setupStatus?.smtp_configured}
+              retry={() => setResetLink(null)}
+            />
           )}
 
           <div className="login-mode-actions">
@@ -244,7 +242,6 @@ export function LoginPage() {
                 type="button"
                 variant="ghost"
                 onClick={() => {
-                  setResetFeedback(null);
                   setMode("reset");
                 }}
               >
@@ -253,11 +250,16 @@ export function LoginPage() {
             )}
           </div>
 
-          {setupStatus?.google_login_enabled && (
-            <p className="login-oidc-note">
-              Inicio de sesión con Google OIDC habilitado (cliente configurado).
-            </p>
-          )}
+          {mode === "login" &&
+            !isAuthenticating &&
+            !setupStatus?.needs_setup &&
+            setupStatus?.google_login_enabled &&
+            setupStatus.google_client_id && (
+              <GoogleLogin
+                clientId={setupStatus.google_client_id}
+                onLogin={loginWithGoogle}
+              />
+            )}
         </div>
       </div>
     </main>

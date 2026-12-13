@@ -5,6 +5,8 @@ from django.contrib.auth import authenticate
 from django.db import transaction
 from django.db.models import F, Q
 from django.middleware.csrf import get_token
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 
 from rest_framework import viewsets, status, serializers
 from rest_framework.decorators import action
@@ -14,6 +16,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import BasePermission, IsAuthenticated, AllowAny, IsAdminUser, SAFE_METHODS
 
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.settings import api_settings
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
@@ -116,14 +120,16 @@ class UserViewSet(AuditedModelViewSet):
         return super().get_permissions()
 
     def get_queryset(self):
+        users = User.objects.order_by("username")
+        if self.action in {"list", "retrieve"}:
+            users = users.prefetch_related("groups", "user_permissions")
         if self.request.user.is_superuser:
-            queryset = User.objects.all().order_by("username")
             if self.action in {"update", "partial_update"}:
-                return queryset.select_for_update()
-            return queryset
+                return users.select_for_update()
+            return users
         tenant_ids = tenant_admin_ids(self.request.user)
         user_ids = TenantMembership.objects.filter(tenant_id__in=tenant_ids).values_list("user_id", flat=True)
-        return User.objects.filter(id__in=[int(user_id) for user_id in user_ids if str(user_id).isdigit()]).order_by("username")
+        return users.filter(id__in=[int(user_id) for user_id in user_ids if str(user_id).isdigit()])
 
     @extend_schema(summary="Listar usuarios", description="Obtiene la lista de todos los usuarios.")
     def list(self, request, *args, **kwargs): return super().list(request, *args, **kwargs)
@@ -148,7 +154,7 @@ class GroupViewSet(AuditedModelViewSet):
     Gestiona grupos de Django y sus permisos.
     Las mutaciones requieren superadministrador.
     """
-    queryset = Group.objects.all().order_by("name")
+    queryset = Group.objects.order_by("name").prefetch_related("permissions")
     serializer_class = GroupSerializer
     permission_classes = [IsAdminUser]
 
@@ -164,7 +170,7 @@ class PermissionViewSet(viewsets.ReadOnlyModelViewSet):
     Lista permisos disponibles para asignarlos a usuarios o grupos.
     Solo accesible para administradores.
     """
-    queryset = Permission.objects.all().order_by("content_type__app_label", "codename")
+    queryset = Permission.objects.select_related("content_type").order_by("content_type__app_label", "codename")
     serializer_class = PermissionSerializer
     permission_classes = [IsAdminUser]
 
@@ -267,6 +273,8 @@ class TenantGroupViewSet(AuditedModelViewSet):
 
     def get_queryset(self):
         queryset = TenantGroup.objects.select_related("tenant").order_by("tenant__name", "name")
+        if self.action in {"list", "retrieve"}:
+            queryset = queryset.prefetch_related("tenantgrouppermission_set")
         if self.request.user.is_superuser:
             return queryset
         return queryset.filter(tenant_id__in=tenant_admin_ids(self.request.user))
@@ -312,7 +320,9 @@ class TenantUserGroupViewSet(AuditedModelViewSet):
 
 # --- SECCIÓN: AUTENTICACIÓN ---
 
+@method_decorator(never_cache, name="dispatch")
 class LoginView(APIView):
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -379,26 +389,35 @@ class LogoutView(APIView):
             name='LogoutRequest',
             fields={'refresh': serializers.CharField()}
         ),
-        responses={205: OpenApiResponse(description="Sesión cerrada correctamente")},
+        responses={
+            205: OpenApiResponse(description="Sesión cerrada correctamente"),
+            400: OpenApiResponse(description="Refresh no válido"),
+            401: OpenApiResponse(description="Sesión no válida"),
+        },
         tags=['Autenticación']
     )
     def post(self, request):
+        refresh_token = request.data.get("refresh") if isinstance(request.data, Mapping) else None
+        if not isinstance(refresh_token, str) or not refresh_token:
+            return Response({"error": "Token inválido"}, status=400)
         try:
-            refresh_token = request.data.get("refresh")
             token = RefreshToken(refresh_token)
+            if str(token.get(api_settings.USER_ID_CLAIM)) != str(request.user.pk):
+                return Response({"error": "Token inválido"}, status=400)
             token.blacklist()
-            return Response({'mensaje': 'Logout exitoso'}, status=status.HTTP_205_RESET_CONTENT)
-        except Exception:
+            return Response(status=status.HTTP_205_RESET_CONTENT)
+        except TokenError:
             return Response({'error': 'Token inválido'}, status=status.HTTP_400_BAD_REQUEST)
 
 
+@method_decorator(never_cache, name="dispatch")
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
         summary="Perfil del usuario autenticado",
         description="Entrega identidad, grupos, roles y permisos del usuario actual.",
-        responses={200: UserProfileSerializer},
+        responses={200: UserProfileSerializer, 401: OpenApiResponse(description="Sesión no válida")},
         tags=['Autenticación']
     )
     def get(self, request):
@@ -408,9 +427,14 @@ class MeView(APIView):
 @extend_schema(
     summary="Refrescar Token de Acceso",
     description="Toma un Refresh Token válido y entrega un nuevo Access Token.",
-    responses={200: inline_serializer(name="AccessRefreshResponse", fields={"access": serializers.CharField()})},
+    responses={
+        200: inline_serializer(name="AccessRefreshResponse", fields={"access": serializers.CharField()}),
+        400: OpenApiResponse(description="Falta refresh"),
+        401: OpenApiResponse(description="Sesión no válida"),
+    },
     tags=['Autenticación']
 )
+@method_decorator(never_cache, name="dispatch")
 class DecoratedTokenRefreshView(TokenRefreshView):
     serializer_class = CurrentClaimsRefreshSerializer
 
@@ -423,7 +447,9 @@ class ChangePasswordView(APIView):
         description="Permite al usuario autenticado cambiar su contraseña validando la anterior.",
         request=ChangePasswordSerializer,
         responses={
-            200: OpenApiResponse(description="Contraseña cambiada exitosamente"),
+            200: inline_serializer(name="PasswordChanged", fields={"mensaje": serializers.CharField()}),
+            401: OpenApiResponse(description="Sesión no válida"),
+            403: OpenApiResponse(description="Cuenta inactiva o CSRF no válido"),
             400: OpenApiResponse(description="Datos incorrectos")
         },
         tags=['Autenticación']

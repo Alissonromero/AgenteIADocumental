@@ -868,7 +868,8 @@ export function AdminPage({ onNavigate }: PageProps) {
                           (row) => row.tenantId === selectedTenant?.tenantId,
                         )
                         .map((row) => ({
-                          id: `${row.userId}-${row.groupId}`,
+                          id:
+                            row.assignmentId || `${row.userId}-${row.groupId}`,
                           title:
                             usersById.get(row.userId)?.username || row.userId,
                           detail: row.groupName,
