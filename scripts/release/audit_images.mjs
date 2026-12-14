@@ -21,7 +21,7 @@ const services = {
   "document-search-service": ["DocSearch", 10005],
   "document-access-service": ["DocAccess", 10004],
   "document-library-service": ["DocLibrary", 10006],
-  "document-transfer-service": ["DocumentTransferServices", 10007], "profile-service": ["Profile", 10008],
+  "document-transfer-service": ["DocTransfer", 10007], "profile-service": ["Profile", 10008],
   "document-export-service": ["DocExport", 10009],
   "google-drive-import-service": ["GoogleDriveImportServices", 10010], "blandskron-frontend": [null, 101],
   "postgres": [null, 70],

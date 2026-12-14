@@ -1,4 +1,4 @@
-# DocumentTransferServices
+# DocTransfer
 
 > Evidencia transversal fechada: [verificación de entrega](../../../docs/release/README.md). Runtime Python sin pip/ensurepip; comprobación del grafo durante el build, herramientas en test/audit. Los escaneos fechados anteriores conservan su valor histórico y no describen esta imagen.
 
@@ -178,7 +178,7 @@ Los CVE distintos de Debian son CVE-2025-69720, CVE-2026-119373, CVE-2026-119374
 Para reproducir el escaneo sin montar el socket Docker, construye el runtime con --pull, expórtalo mediante docker save y ejecuta Trivy sobre ese archivo; por ejemplo desde la raíz en bash:
 
 ```sh
-docker build --pull -t blandskron-transfer-audit backend/DocumentTransferServices
+docker build --pull -t blandskron-transfer-audit backend/DocTransfer
 audit_dir="$(mktemp -d)"
 docker save -o "$audit_dir/runtime.tar" blandskron-transfer-audit
 docker run --rm -v "$audit_dir:/audit" -v blandskron-trivy-cache:/root/.cache/trivy aquasec/trivy:0.74.0 image --scanners vuln --severity HIGH,CRITICAL --format json --output /audit/trivy.json --input /audit/runtime.tar
