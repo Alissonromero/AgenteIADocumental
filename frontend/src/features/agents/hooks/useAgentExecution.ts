@@ -70,7 +70,7 @@ export function useAgentExecution(agentClient: MaybeClient) {
         });
       })
       .catch(() => {
-        // Optional AgentOrchestratorServices offline or disabled: keep Mode 1 intact.
+        // Optional AgentOrchestrator offline or disabled: keep Mode 1 intact.
       });
 
     return () => {

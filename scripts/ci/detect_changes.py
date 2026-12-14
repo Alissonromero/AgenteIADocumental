@@ -189,12 +189,12 @@ def compute_scopes(files: list[str], force_all: bool) -> dict[str, object]:
     rag_groq = global_infra or any_starts("backend/RagDocumentChatServices/")
     studio_eval = global_infra or any_starts(
         "backend/KnowledgeStudioServices/",
-        "backend/AgentOrchestratorServices/",
+        "backend/AgentOrchestrator/",
         "scripts/eval/",
         "tests/fixtures/eval_corpus/",
     )
     agents = global_infra or any_starts(
-        "backend/AgentOrchestratorServices/",
+        "backend/AgentOrchestrator/",
         "backend/CodeSandboxRunner/",
         "docker/compose/agents.yml",
         "docker/compose/code-mode.yml",

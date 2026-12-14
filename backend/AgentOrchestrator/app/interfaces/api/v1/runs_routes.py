@@ -1,4 +1,4 @@
-"""HTTP and SSE endpoints for AgentOrchestratorServices runs, HITL resume and cancel (AG-007..AG-012)."""
+"""HTTP and SSE endpoints for AgentOrchestrator runs, HITL resume and cancel (AG-007..AG-012)."""
 
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def _require_agents_enabled() -> None:
     if not enabled:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AgentOrchestratorServices está deshabilitado (AGENTS_ENABLED=false).",
+            detail="AgentOrchestrator está deshabilitado (AGENTS_ENABLED=false).",
         )
 
 

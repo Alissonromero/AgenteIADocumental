@@ -1,4 +1,4 @@
-"""JWT RS256 authentication for AgentOrchestratorServices (AG-004)."""
+"""JWT RS256 authentication for AgentOrchestrator (AG-004)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def require_agent_user(
     if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials.strip():
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Autenticación requerida para AgentOrchestratorServices.",
+            detail="Autenticación requerida para AgentOrchestrator.",
             headers={"WWW-Authenticate": "Bearer"},
         )
     key_path = Path(os.environ.get("AUTH_JWT_PUBLIC_KEY_PATH", "/app/auth_keys/public.pem"))

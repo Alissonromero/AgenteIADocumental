@@ -399,7 +399,7 @@ jobs:
           python3 scripts/eval/run_studio_eval_gate.py
           python -m pytest -q scripts/eval/test_run_eval_real.py
           PYTHONPATH=backend/KnowledgeStudioServices python -m pytest -q backend/KnowledgeStudioServices/tests
-          PYTHONPATH=backend/AgentOrchestratorServices python -m pytest -q backend/AgentOrchestratorServices/tests
+          PYTHONPATH=backend/AgentOrchestrator python -m pytest -q backend/AgentOrchestrator/tests
 
   agents-fast:
     name: Agentes opcionales y Code Mode Sandbox
@@ -413,14 +413,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/AgentOrchestratorServices/requirements.txt
+          cache-dependency-path: backend/AgentOrchestrator/requirements.txt
       - name: Instalar dependencias de agentes, validar lint y ejecutar pruebas de orquestación y sandbox
         run: |
-          python -m pip install -r backend/AgentOrchestratorServices/requirements.txt pytest httpx pyyaml ruff
-          python -m ruff check --select F,E721,W backend/AgentOrchestratorServices/app backend/AgentOrchestratorServices/tests backend/CodeSandboxRunner/tests scripts/ci/check_agents_contract.py scripts/eval/benchmark_agents_budget.py
+          python -m pip install -r backend/AgentOrchestrator/requirements.txt pytest httpx pyyaml ruff
+          python -m ruff check --select F,E721,W backend/AgentOrchestrator/app backend/AgentOrchestrator/tests backend/CodeSandboxRunner/tests scripts/ci/check_agents_contract.py scripts/eval/benchmark_agents_budget.py
           python3 scripts/ci/check_agents_contract.py
           python3 scripts/eval/benchmark_agents_budget.py
-          PYTHONPATH=backend/AgentOrchestratorServices python -m pytest -q backend/AgentOrchestratorServices/tests
+          PYTHONPATH=backend/AgentOrchestrator python -m pytest -q backend/AgentOrchestrator/tests
           python -m pytest -q backend/CodeSandboxRunner/tests
       - name: Validar overlays Docker Compose de agentes y Code Mode
         run: |

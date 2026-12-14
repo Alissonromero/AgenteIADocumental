@@ -1,4 +1,4 @@
--- Isolated schema for AgentOrchestratorServices (AG-003).
+-- Isolated schema for AgentOrchestrator (AG-003).
 -- Keeps agent state, runs, human approvals and daily quotas completely separate from public.documents.
 
 CREATE SCHEMA IF NOT EXISTS agents;

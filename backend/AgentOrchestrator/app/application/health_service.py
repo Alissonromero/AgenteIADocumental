@@ -1,4 +1,4 @@
-"""Deep dependency health probe for AgentOrchestratorServices (AG-035)."""
+"""Deep dependency health probe for AgentOrchestrator (AG-035)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# Optional Docker Compose overlay for AgentOrchestratorServices (AG-004).
+# Optional Docker Compose overlay for AgentOrchestrator (AG-004).
 # Base `docker compose up -d --build` remains 100% unaffected unless `--profile agents` is enabled.
 # Usage:
 #   AGENTS_ENABLED=true docker compose -f compose.yaml -f docker/compose/studio.yml -f docker/compose/agents.yml --profile studio --profile agents up -d --build
@@ -26,7 +26,7 @@ services:
 
   agent-orchestrator-service:
     build:
-      context: ../../backend/AgentOrchestratorServices
+      context: ../../backend/AgentOrchestrator
       dockerfile: Dockerfile
     profiles: ["agents"]
     container_name: agent-orchestrator-service

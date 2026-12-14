@@ -51,7 +51,7 @@ def test_sandbox_server_forbids_eval_exec_node_vm_and_uses_deno_deny_all() -> No
 def test_static_adversarial_escape_payloads_are_rejected_by_client_policy() -> None:
     import sys
 
-    sys.path.insert(0, str(REPO_ROOT / "backend" / "AgentOrchestratorServices"))
+    sys.path.insert(0, str(REPO_ROOT / "backend" / "AgentOrchestrator"))
     from app.infrastructure.sandbox.sandbox_client import (
         CodeSandboxValidationError,
         validate_sandbox_script,

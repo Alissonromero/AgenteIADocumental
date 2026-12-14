@@ -1,4 +1,4 @@
-"""Operational telemetry & non-sensitive metrics aggregator for AgentOrchestratorServices (AG-019)."""
+"""Operational telemetry & non-sensitive metrics aggregator for AgentOrchestrator (AG-019)."""
 
 from __future__ import annotations
 

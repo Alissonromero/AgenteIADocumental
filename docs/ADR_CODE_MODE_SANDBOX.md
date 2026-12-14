@@ -2,7 +2,7 @@
 
 **Estado:** Implementado (`CODE_MODE_ENABLED=false` por defecto)  
 **Fecha:** 2026-11-21  
-**Ámbito:** `backend/CodeSandboxRunner/`, `backend/AgentOrchestratorServices/`, `docker/compose/code-mode.yml`
+**Ámbito:** `backend/CodeSandboxRunner/`, `backend/AgentOrchestrator/`, `docker/compose/code-mode.yml`
 
 ---
 
@@ -13,7 +13,7 @@ El patrón **Code Mode** (divulgado por Cloudflare en `@cloudflare/codemode`) pe
 ## 2. Decisión
 
 1. **Adoptar el patrón arquitectónico Code Mode sin dependencia de Cloudflare Workers:**
-   - Exponer al agente descubrimiento progresivo de herramientas de solo lectura (`search`, `describe`) y un canal RPC tipado hacia el host (`AgentOrchestratorServices`).
+   - Exponer al agente descubrimiento progresivo de herramientas de solo lectura (`search`, `describe`) y un canal RPC tipado hacia el host (`AgentOrchestrator`).
 2. **Motor de aislamiento en sidecar dedicado (`code-sandbox-runner`, perfil `--profile code-mode`, `CODE_MODE_ENABLED=false` por defecto):**
    - Runtime consolidado sin permisos OS/red (**Deno `--deny-all`** o **Pyodide/WASM**) ejecutado dentro de un contenedor Docker endurecido (`--read-only`, `--cap-drop ALL`, `security_opt: no-new-privileges:true`, `mem_limit: 256m`, `cpus: 0.5`, `pids_limit: 64`, sin puertos publicados al host y sin acceso a internet).
    - Para despliegues multi-tenant en producción se recomienda añadir runtime de kernel en espacio de usuario (**gVisor / `runsc`**).

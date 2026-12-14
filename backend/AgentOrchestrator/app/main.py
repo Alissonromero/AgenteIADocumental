@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for optional AgentOrchestratorServices (AG-004 / AG-005), gated by AGENTS_ENABLED."""
+"""FastAPI entrypoint for optional AgentOrchestrator (AG-004 / AG-005), gated by AGENTS_ENABLED."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ def _require_agents_enabled() -> None:
     if not is_agents_enabled():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="AgentOrchestratorServices está deshabilitado (AGENTS_ENABLED=false).",
+            detail="AgentOrchestrator está deshabilitado (AGENTS_ENABLED=false).",
         )
 
 

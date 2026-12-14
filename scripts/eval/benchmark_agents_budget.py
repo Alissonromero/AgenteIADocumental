@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic local performance budget benchmark for AgentOrchestratorServices (AG-024).
+"""Deterministic local performance budget benchmark for AgentOrchestrator (AG-024).
 
 Measures orchestration overhead without external API keys:
 - Strict checkpoint compaction & serialization latency
@@ -17,7 +17,7 @@ import sys
 import time
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "backend" / "AgentOrchestratorServices"))
+sys.path.insert(0, str(REPO_ROOT / "backend" / "AgentOrchestrator"))
 
 from app.application.graph.research_graph import verify_and_prune_citations  # noqa: E402
 from app.application.templates.agent_templates import extract_deterministic_facts  # noqa: E402

@@ -24,7 +24,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | DocumentExportServices | [README](../backend/DocumentExportServices/README.md) | [documental-export](../.agents/skills/documental-export/SKILL.md) |
 | GoogleDriveImportServices | [README](../backend/GoogleDriveImportServices/README.md) | [documental-drive](../.agents/skills/documental-drive/SKILL.md) |
 | KnowledgeStudioServices (opcional) | [README](../backend/KnowledgeStudioServices/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
-| AgentOrchestratorServices (opcional) | [README](../backend/AgentOrchestratorServices/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
+| AgentOrchestrator (opcional) | [README](../backend/AgentOrchestrator/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
 | CodeSandboxRunner (opcional) | [README](../backend/CodeSandboxRunner/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
 
 Al cambiar una API, revisa el contrato y sus consumidores. Si cambias el despliegue, actualiza la guía operativa y su diagrama. Cita el commit o la imagen probada al registrar resultados.

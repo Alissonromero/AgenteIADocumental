@@ -1,8 +1,8 @@
-# ADR-006 — Orquestación Agéntica Opcional (`AgentOrchestratorServices` y Máquina de Estados con Checkpointing)
+# ADR-006 — Orquestación Agéntica Opcional (`AgentOrchestrator` y Máquina de Estados con Checkpointing)
 
 **Estado:** Implementado (`AGENTS_ENABLED=false` por defecto)  
 **Fecha:** 2026-11-21 (actualizado 2026-11-23 en `EVO-004`)  
-**Ámbito:** `backend/AgentOrchestratorServices/`, `scripts/database/schemas/014_agent_orchestrator.sql`, `docker/compose/agents.yml`, `frontend/`
+**Ámbito:** `backend/AgentOrchestrator/`, `scripts/database/schemas/014_agent_orchestrator.sql`, `docker/compose/agents.yml`, `frontend/`
 
 ---
 
@@ -12,7 +12,7 @@ El chat documental actual (`RagDocumentChatServices`) resuelve consultas *single
 
 ## 2. Decisión
 
-1. **Servicio opcional independiente (`backend/AgentOrchestratorServices/`, puerto `8019`):**
+1. **Servicio opcional independiente (`backend/AgentOrchestrator/`, puerto `8019`):**
    - Deshabilitado por defecto (`AGENTS_ENABLED=false`) y aislado en el overlay `docker/compose/agents.yml` (`--profile agents`).
    - El stack base (`docker compose up -d --build`) no construye, no instala ni arranca dependencias agénticas.
 2. **Máquina de estados determinista en Python puro con checkpointing PostgreSQL:**
