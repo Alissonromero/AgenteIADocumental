@@ -21,7 +21,7 @@ flowchart LR
 | --- | ---: | --- |
 | [Auth](Auth/README.md) | 8001 | Identidad, sesión JWT RS256, usuarios y administración de membresías de empresa. |
 | [RagDocumentEmbeddingServices](RagDocumentEmbeddingServices/README.md) | 8003 | Recibe archivos, conserva el original y genera fragmentos y embeddings locales para su recuperación. |
-| [RagDocumentChatServices](RagDocumentChatServices/README.md) | 8002 | Recupera fragmentos autorizados y devuelve respuestas con fuentes a partir del contexto documental. |
+| [RagDocChat](RagDocChat/README.md) | 8002 | Recupera fragmentos autorizados y devuelve respuestas con fuentes a partir del contexto documental. |
 | [DocSearch](DocSearch/README.md) | 8004 | Expone búsqueda, detalle y selección de documentos visibles para la identidad vigente. |
 | [DocAccess](DocAccess/README.md) | 8005 | Entrega contenido y originales autorizados y coordina el borrado documental. |
 | [DocLibrary](DocLibrary/README.md) | 8006 | Organiza carpetas, favoritos y documentos recientes dentro de la biblioteca autorizada. |

@@ -14,7 +14,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | Base de datos | [README](../scripts/database/README.md) | [documental-database](../.agents/skills/documental-database/SKILL.md) |
 | Auth | [README](../backend/Auth/README.md) | [documental-auth](../.agents/skills/documental-auth/SKILL.md) |
 | RagDocumentEmbeddingServices | [README](../backend/RagDocumentEmbeddingServices/README.md) | [documental-ingest](../.agents/skills/documental-ingest/SKILL.md) |
-| RagDocumentChatServices | [README](../backend/RagDocumentChatServices/README.md) | [documental-rag](../.agents/skills/documental-rag/SKILL.md) |
+| RagDocChat | [README](../backend/RagDocChat/README.md) | [documental-rag](../.agents/skills/documental-rag/SKILL.md) |
 | DocSearch | [README](../backend/DocSearch/README.md) | [documental-search](../.agents/skills/documental-search/SKILL.md) |
 | DocAccess | [README](../backend/DocAccess/README.md) | [documental-access](../.agents/skills/documental-access/SKILL.md) |
 | DocLibrary | [README](../backend/DocLibrary/README.md) | [documental-library](../.agents/skills/documental-library/SKILL.md) |

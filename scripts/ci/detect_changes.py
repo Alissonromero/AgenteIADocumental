@@ -23,7 +23,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "rag-chat",
-        "dir": "backend/RagDocumentChatServices",
+        "dir": "backend/RagDocChat",
         "test_service": "rag-chat-tests",
         "audit_service": "",
         "role_service": "rag-chat-db-role",
@@ -186,7 +186,7 @@ def compute_scopes(files: list[str], force_all: bool) -> dict[str, object]:
     auth = global_infra or sql_or_pg or any_starts("backend/Auth/")
     frontend = global_infra or any_starts("frontend/")
     postgres = sql_or_pg or any_starts("scripts/release/verify_postgres_upgrade.mjs")
-    rag_groq = global_infra or any_starts("backend/RagDocumentChatServices/")
+    rag_groq = global_infra or any_starts("backend/RagDocChat/")
     studio_eval = global_infra or any_starts(
         "backend/KnowledgeStudioServices/",
         "backend/AgentOrchestrator/",
