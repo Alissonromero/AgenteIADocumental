@@ -17,7 +17,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | RagDocumentChatServices | [README](../backend/RagDocumentChatServices/README.md) | [documental-rag](../.agents/skills/documental-rag/SKILL.md) |
 | DocumentSearchServices | [README](../backend/DocumentSearchServices/README.md) | [documental-search](../.agents/skills/documental-search/SKILL.md) |
 | DocAccess | [README](../backend/DocAccess/README.md) | [documental-access](../.agents/skills/documental-access/SKILL.md) |
-| DocumentLibraryServices | [README](../backend/DocumentLibraryServices/README.md) | [documental-library](../.agents/skills/documental-library/SKILL.md) |
+| DocLibrary | [README](../backend/DocLibrary/README.md) | [documental-library](../.agents/skills/documental-library/SKILL.md) |
 | DocumentTransferServices | [README](../backend/DocumentTransferServices/README.md) | [documental-transfer](../.agents/skills/documental-transfer/SKILL.md) |
 | ConversationServices | [README](../backend/ConversationServices/README.md) | [documental-conversations](../.agents/skills/documental-conversations/SKILL.md) |
 | Profile | [README](../backend/Profile/README.md) | [documental-profile](../.agents/skills/documental-profile/SKILL.md) |

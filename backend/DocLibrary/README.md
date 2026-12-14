@@ -1,4 +1,4 @@
-# DocumentLibraryServices
+# DocLibrary
 
 Gestiona carpetas, favoritos, marcadores, documentos recientes, versiones y etiquetas de la biblioteca autorizada. Consulta la [auditoría de las 24 operaciones](docs/AUDIT.md) para conocer consumidores, pruebas y límites.
 

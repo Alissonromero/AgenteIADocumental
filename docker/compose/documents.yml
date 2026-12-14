@@ -312,7 +312,7 @@ services:
 
   document-library-service:
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       dockerfile: Dockerfile
     container_name: document-library-service
     cap_drop: [ALL]
@@ -352,13 +352,13 @@ services:
   library-audit:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       target: audit
 
   library-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://document_library_runtime@postgres:5432/documents_db
