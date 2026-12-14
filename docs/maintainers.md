@@ -20,7 +20,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | DocumentLibraryServices | [README](../backend/DocumentLibraryServices/README.md) | [documental-library](../.agents/skills/documental-library/SKILL.md) |
 | DocumentTransferServices | [README](../backend/DocumentTransferServices/README.md) | [documental-transfer](../.agents/skills/documental-transfer/SKILL.md) |
 | ConversationServices | [README](../backend/ConversationServices/README.md) | [documental-conversations](../.agents/skills/documental-conversations/SKILL.md) |
-| ProfileServices | [README](../backend/ProfileServices/README.md) | [documental-profile](../.agents/skills/documental-profile/SKILL.md) |
+| Profile | [README](../backend/Profile/README.md) | [documental-profile](../.agents/skills/documental-profile/SKILL.md) |
 | DocumentExportServices | [README](../backend/DocumentExportServices/README.md) | [documental-export](../.agents/skills/documental-export/SKILL.md) |
 | GoogleDriveImportServices | [README](../backend/GoogleDriveImportServices/README.md) | [documental-drive](../.agents/skills/documental-drive/SKILL.md) |
 | KnowledgeStudioServices (opcional) | [README](../backend/KnowledgeStudioServices/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |

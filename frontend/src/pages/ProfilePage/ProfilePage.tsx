@@ -83,7 +83,7 @@ function ProfileEditor({ onNavigate }: PageProps) {
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
 
-  // Hook to connect with ProfileServices microservice
+  // Hook to connect with Profile microservice
   const {
     profile,
     formProfile,

@@ -1,4 +1,4 @@
-# ProfileServices
+# Profile
 
 Gestiona el perfil de contacto y el avatar privado de la cuenta autenticada.
 

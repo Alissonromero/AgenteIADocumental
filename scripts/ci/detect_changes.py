@@ -83,7 +83,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "profile",
-        "dir": "backend/ProfileServices",
+        "dir": "backend/Profile",
         "test_service": "profile-tests",
         "audit_service": "profile-audit",
         "role_service": "profile-db-role",

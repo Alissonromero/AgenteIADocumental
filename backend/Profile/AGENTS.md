@@ -1,4 +1,4 @@
-# Trabajar en ProfileServices
+# Trabajar en Profile
 
 Skill del componente: [documental-profile](../../.agents/skills/documental-profile/SKILL.md).
 

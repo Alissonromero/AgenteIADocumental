@@ -27,7 +27,7 @@ flowchart LR
 | [DocumentLibraryServices](DocumentLibraryServices/README.md) | 8006 | Organiza carpetas, favoritos y documentos recientes dentro de la biblioteca autorizada. |
 | [DocumentTransferServices](DocumentTransferServices/README.md) | 8007 | Registra el historial privado de cargas y descargas que comunica la web. |
 | [ConversationServices](ConversationServices/README.md) | 8008 | Persiste conversaciones y mensajes privados del chat documental y sus vínculos autorizados. |
-| [ProfileServices](ProfileServices/README.md) | 8015 | Gestiona el perfil de contacto y el avatar privado de la cuenta autenticada. |
+| [Profile](Profile/README.md) | 8015 | Gestiona el perfil de contacto y el avatar privado de la cuenta autenticada. |
 | [DocumentExportServices](DocumentExportServices/README.md) | 8016 | Genera y almacena el PDF de una instantánea de chat con historial y descarga privados. |
 | [GoogleDriveImportServices](GoogleDriveImportServices/README.md) | 8017 | Conecta Google Drive mediante OAuth PKCE y coordina importaciones recuperables hacia Ingesta. |
 | [KnowledgeStudioServices](KnowledgeStudioServices/README.md) | 8018 | Servicio opcional (`STUDIO_ENABLED=true`, overlay `docker/compose/studio.yml`) para artefactos con citas verificadas, visualizaciones deterministas y estudio offline. |

@@ -1,4 +1,4 @@
-# Auditoría de ProfileServices · 13 de diciembre de 2026
+# Auditoría de Profile · 13 de diciembre de 2026
 
 Base 0912651 en develop. Cada ciclo exige contrato OpenAPI y prueba de comportamiento sobre PostgreSQL sintético. Las rutas llevan el prefijo /api/v1. El orden prioriza disponibilidad, lectura propia, concurrencia de escrituras y ciclo del avatar.
 
@@ -39,11 +39,11 @@ La base actualizada mantiene Python 3.12 y Debian trixie. En la segunda imagen t
 
 P0 en la primera ronda de Debian. Revisar actualizaciones de Debian y reconstruir antes de promover. El criterio de cero avisos altos sigue abierto. Para reproducir la comparación usar la [guía de imagen](REFERENCE.md) y registrar el nuevo digest y la fecha de la base de avisos. No extrapolar estos resultados a futuras reconstrucciones.
 
-P1 en la primera ronda web. En la suite final Chromium pasaron 49 de 50 casos, incluidos los cinco de profile.spec.js y las verificaciones de perfil en ambos temas. En krondocs-design-system.spec.js, línea 158, la página de chat mostró contraste 1,59 frente al mínimo 4,5 en el selector de tema al pasar de Claro a Sistema. El caso pasó aislado con los de perfil y volvió a fallar en la suite completa con Docker detenido. Se mantuvo la aserción intacta. No se atribuye el origen a ProfileServices. Evidencia local en .release-reports/profile-browser-serial.log y profile-focused.log.
+P1 en la primera ronda web. En la suite final Chromium pasaron 49 de 50 casos, incluidos los cinco de profile.spec.js y las verificaciones de perfil en ambos temas. En krondocs-design-system.spec.js, línea 158, la página de chat mostró contraste 1,59 frente al mínimo 4,5 en el selector de tema al pasar de Claro a Sistema. El caso pasó aislado con los de perfil y volvió a fallar en la suite completa con Docker detenido. Se mantuvo la aserción intacta. No se atribuye el origen a Profile. Evidencia local en .release-reports/profile-browser-serial.log y profile-focused.log.
 
 ## Seguimiento del 13 de diciembre de 2026
 
-### P0 · Imagen de ProfileServices
+### P0 · Imagen de Profile
 
 Se sustituyó Debian por la imagen oficial Python 3.12 Alpine fijada por digest en el Dockerfile. El cambio afecta a runtime, pruebas, auditoría y mantenimiento. Se mantiene la actualización de paquetes al construir y la eliminación de pip y ensurepip en runtime. CI exige zlib ≥ 1.4 tanto en apk como en Python. El inventario de entrega fue probado en ambos formatos, con 38 paquetes Alpine y 88 en el contenedor Debian de Auth. El usuario de Profile sigue siendo 10008. No se modificaron esquema, permisos de PostgreSQL ni configuración de los consumidores.
 

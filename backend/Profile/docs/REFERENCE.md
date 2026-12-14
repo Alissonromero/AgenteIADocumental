@@ -1,4 +1,4 @@
-# ProfileServices
+# Profile
 
 > Evidencia transversal fechada: [verificación de entrega](../../../docs/release/README.md). Runtime Python sin pip/ensurepip; comprobación del grafo durante el build, herramientas en test/audit. Los escaneos fechados anteriores conservan su valor histórico y no describen esta imagen.
 
@@ -256,7 +256,7 @@ El escaneo histórico registraba **CVE-2025-47273** en la declaración vendoriza
 Para repetir el escaneo sin montar el socket Docker (bash, desde la raíz):
 
 ```sh
-docker build --pull --no-cache -t blandskron-profile-audit backend/ProfileServices
+docker build --pull --no-cache -t blandskron-profile-audit backend/Profile
 audit_dir="$(mktemp -d)"
 docker save -o "$audit_dir/runtime.tar" blandskron-profile-audit
 docker run --rm -v "$audit_dir:/audit" -v blandskron-trivy-cache:/root/.cache/trivy aquasec/trivy:0.76.2 image --scanners vuln --severity HIGH,CRITICAL --format json --output /audit/trivy.json --input /audit/runtime.tar
