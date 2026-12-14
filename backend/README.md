@@ -23,7 +23,7 @@ flowchart LR
 | [RagDocumentEmbeddingServices](RagDocumentEmbeddingServices/README.md) | 8003 | Recibe archivos, conserva el original y genera fragmentos y embeddings locales para su recuperación. |
 | [RagDocumentChatServices](RagDocumentChatServices/README.md) | 8002 | Recupera fragmentos autorizados y devuelve respuestas con fuentes a partir del contexto documental. |
 | [DocumentSearchServices](DocumentSearchServices/README.md) | 8004 | Expone búsqueda, detalle y selección de documentos visibles para la identidad vigente. |
-| [DocumentAccessServices](DocumentAccessServices/README.md) | 8005 | Entrega contenido y originales autorizados y coordina el borrado documental. |
+| [DocAccess](DocAccess/README.md) | 8005 | Entrega contenido y originales autorizados y coordina el borrado documental. |
 | [DocumentLibraryServices](DocumentLibraryServices/README.md) | 8006 | Organiza carpetas, favoritos y documentos recientes dentro de la biblioteca autorizada. |
 | [DocumentTransferServices](DocumentTransferServices/README.md) | 8007 | Registra el historial privado de cargas y descargas que comunica la web. |
 | [ConversationServices](ConversationServices/README.md) | 8008 | Persiste conversaciones y mensajes privados del chat documental y sus vínculos autorizados. |

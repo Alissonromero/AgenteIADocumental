@@ -1,4 +1,4 @@
-# DocumentAccessServices
+# DocAccess
 
 Skill del componente: [documental-access](../../.agents/skills/documental-access/SKILL.md).
 
