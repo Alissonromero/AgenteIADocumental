@@ -1,4 +1,4 @@
-"""LLM client for KnowledgeStudioServices supporting Ollama local, Groq, and OpenAI-compatible endpoints (EVO-009)."""
+"""LLM client for KnowledgeStudio supporting Ollama local, Groq, and OpenAI-compatible endpoints (EVO-009)."""
 
 from __future__ import annotations
 

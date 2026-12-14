@@ -1,4 +1,4 @@
-"""Smoke and security tests for KnowledgeStudioServices FastAPI entrypoint gated by STUDIO_ENABLED (R8-09 / EVO-003)."""
+"""Smoke and security tests for KnowledgeStudio FastAPI entrypoint gated by STUDIO_ENABLED (R8-09 / EVO-003)."""
 
 from __future__ import annotations
 

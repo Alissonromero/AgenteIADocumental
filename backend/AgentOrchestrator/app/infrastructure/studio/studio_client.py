@@ -50,7 +50,7 @@ def build_fallback_csv(sources: list[dict[str, Any]], result_markdown: str) -> s
 
 
 class StudioHandoffClient:
-    """Persists human-approved reports/tables into KnowledgeStudioServices POST /api/v1/studio/artifacts."""
+    """Persists human-approved reports/tables into KnowledgeStudio POST /api/v1/studio/artifacts."""
 
     def __init__(
         self,

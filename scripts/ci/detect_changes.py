@@ -188,7 +188,7 @@ def compute_scopes(files: list[str], force_all: bool) -> dict[str, object]:
     postgres = sql_or_pg or any_starts("scripts/release/verify_postgres_upgrade.mjs")
     rag_groq = global_infra or any_starts("backend/RagDocChat/")
     studio_eval = global_infra or any_starts(
-        "backend/KnowledgeStudioServices/",
+        "backend/KnowledgeStudio/",
         "backend/AgentOrchestrator/",
         "scripts/eval/",
         "tests/fixtures/eval_corpus/",

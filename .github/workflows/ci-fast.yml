@@ -391,14 +391,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/KnowledgeStudioServices/requirements.txt
+          cache-dependency-path: backend/KnowledgeStudio/requirements.txt
       - name: Instalar dependencias mínimas y ejecutar suites de Studio y eval
         run: |
-          python -m pip install -r backend/KnowledgeStudioServices/requirements.txt pytest httpx
+          python -m pip install -r backend/KnowledgeStudio/requirements.txt pytest httpx
           python3 scripts/eval/run_eval_baseline.py
           python3 scripts/eval/run_studio_eval_gate.py
           python -m pytest -q scripts/eval/test_run_eval_real.py
-          PYTHONPATH=backend/KnowledgeStudioServices python -m pytest -q backend/KnowledgeStudioServices/tests
+          PYTHONPATH=backend/KnowledgeStudio python -m pytest -q backend/KnowledgeStudio/tests
           PYTHONPATH=backend/AgentOrchestrator python -m pytest -q backend/AgentOrchestrator/tests
 
   agents-fast:

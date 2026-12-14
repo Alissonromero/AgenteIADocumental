@@ -1,4 +1,4 @@
-"""JWT RS256 authentication for KnowledgeStudioServices (STB-06)."""
+"""JWT RS256 authentication for KnowledgeStudio (STB-06)."""
 
 from __future__ import annotations
 

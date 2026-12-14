@@ -1,4 +1,4 @@
-# KnowledgeStudioServices
+# KnowledgeStudio
 
 Servicio modular opcional de **Knowledge Studio** y servidor **MCP JSON-RPC 2.0 de solo lectura**, acotado tras `STUDIO_ENABLED=false` por defecto para mantener intacto el despliegue base. Se habilita con el overlay `docker/compose/studio.yml` (`--profile studio`) y el rol mínimo `studio_runtime`.
 

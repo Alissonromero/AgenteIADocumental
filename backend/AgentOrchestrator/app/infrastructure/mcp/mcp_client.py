@@ -1,4 +1,4 @@
-"""HTTP JSON-RPC 2.0 client adapter for KnowledgeStudioServices MCP with JWT propagation (AG-005)."""
+"""HTTP JSON-RPC 2.0 client adapter for KnowledgeStudio MCP with JWT propagation (AG-005)."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ DEFAULT_MCP_TOOLS = (
 
 
 class McpHttpClient:
-    """Calls KnowledgeStudioServices POST /api/v1/mcp strictly propagating the platform user's JWT."""
+    """Calls KnowledgeStudio POST /api/v1/mcp strictly propagating the platform user's JWT."""
 
     def __init__(
         self,

@@ -1,4 +1,4 @@
-"""FastAPI HTTP entrypoint for KnowledgeStudioServices (R6-04), gated by STUDIO_ENABLED."""
+"""FastAPI HTTP entrypoint for KnowledgeStudio (R6-04), gated by STUDIO_ENABLED."""
 
 from __future__ import annotations
 
