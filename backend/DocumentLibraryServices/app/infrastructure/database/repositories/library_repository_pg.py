@@ -109,7 +109,13 @@ class LibraryRepositoryPg:
         if name is not None:
             folder.name = name.strip()
         if metadata is not None:
-            folder.metadata_ = dict(metadata)
+            replacement = dict(metadata)
+            if folder.visibility != "private":
+                tenant = (folder.metadata_ or {}).get("tenant_id")
+                if not tenant:
+                    raise ValidationError("Shared folder has no tenant.")
+                replacement["tenant_id"] = tenant
+            folder.metadata_ = replacement
         if visibility is not None or area_id is not None:
             target_visibility = visibility if visibility is not None else folder.visibility
             target_area_id = area_id if area_id is not None else folder.area_id
@@ -259,7 +265,9 @@ class LibraryRepositoryPg:
             ).returning(DocumentFavoriteModel.document_id)).scalar_one_or_none() is not None
 
     def list_document_versions(self, document_id: str) -> list[DocumentVersionModel]:
-        if self._accessible_documents_query().filter(DocumentModel.document_id == document_id).first() is None:
+        if self._accessible_documents_query().with_entities(DocumentModel.document_id).filter(
+            DocumentModel.document_id == document_id
+        ).first() is None:
             raise NotFoundError("Document not found.")
         return (
             self._session.query(DocumentVersionModel)
@@ -281,6 +289,11 @@ class LibraryRepositoryPg:
             self._lock_document_organization(document_id)
             if not self._lock_document(document_id):
                 raise NotFoundError("Document not found.")
+            # Version numbers are shared across editors, unlike personal folder links.
+            self._session.execute(text("""
+                SELECT pg_advisory_xact_lock(hashtextextended(
+                    'blandskron.library.version:' || :document, 0))
+            """), {"document": document_id})
             current_max = (
                 self._session.query(func.coalesce(func.max(DocumentVersionModel.version_number), 0))
                 .filter(DocumentVersionModel.document_id == document_id)
@@ -309,7 +322,8 @@ class LibraryRepositoryPg:
             if excess:
                 old_ids = [row[0] for row in excess]
                 self._session.execute(delete(DocumentVersionModel).where(DocumentVersionModel.version_id.in_(old_ids)))
-        self._session.refresh(version)
+            self._session.refresh(version)
+            self._session.expunge(version)
         return version
 
     def compare_document_versions(
@@ -392,7 +406,9 @@ class LibraryRepositoryPg:
             self._session.commit()
         except IntegrityError as exc:
             self._session.rollback()
-            raise ConflictError("Tag name already exists in this tenant.") from exc
+            if getattr(getattr(exc.orig, "diag", None), "constraint_name", None) == "tags_tenant_lower_name_uidx":
+                raise ConflictError("Tag name already exists in this tenant.") from exc
+            raise
         except Exception:
             self._session.rollback()
             raise
@@ -413,14 +429,23 @@ class LibraryRepositoryPg:
                 is not None
             )
 
+    def _tag_document_visible(self, document_id: str, tenant_id: str | None) -> bool:
+        if not tenant_id:
+            return False
+        scope = func.coalesce(DocumentModel.tenant_id, DocumentModel.metadata_["tenant_id"].astext)
+        return self._accessible_documents_query().with_entities(DocumentModel.document_id).filter(
+            DocumentModel.document_id == document_id, or_(scope == tenant_id, scope.is_(None)),
+        ).first() is not None
+
     def list_document_tags(self, document_id: str) -> list[TagModel]:
-        if self._accessible_documents_query().filter(DocumentModel.document_id == document_id).first() is None:
+        tenant_id = self._active_tenant_id()
+        if not self._tag_document_visible(document_id, tenant_id):
             raise NotFoundError("Document not found.")
         return (
             self._session.query(TagModel)
             .join(DocumentTagModel, DocumentTagModel.tag_id == TagModel.tag_id)
-            .filter(DocumentTagModel.document_id == document_id)
-            .order_by(TagModel.name.asc())
+            .filter(DocumentTagModel.document_id == document_id, TagModel.tenant_id == tenant_id)
+            .order_by(TagModel.name.asc(), TagModel.tag_id.asc())
             .all()
         )
 
@@ -430,7 +455,9 @@ class LibraryRepositoryPg:
             return False
         with self._write_transaction():
             self._lock_document_organization(document_id)
-            if not self._lock_document(document_id):
+            if not self._lock_document(document_id, require_access=False):
+                return False
+            if not self._tag_document_visible(document_id, tenant_id):
                 return False
             tag = (
                 self._session.query(TagModel)
@@ -454,6 +481,8 @@ class LibraryRepositoryPg:
             self._lock_document_organization(document_id)
             if not self._lock_document(document_id, require_access=False):
                 return False
+            if not self._tag_document_visible(document_id, tenant_id):
+                return False
             tag_exists = (
                 self._session.query(TagModel.tag_id)
                 .filter(TagModel.tag_id == tag_id, TagModel.tenant_id == tenant_id)
@@ -475,7 +504,7 @@ class LibraryRepositoryPg:
         if raw:
             return str(raw)
         memberships = tenant_memberships(self._current_user)
-        if memberships and memberships[0].get("tenant_id"):
+        if len(memberships) == 1 and memberships[0].get("tenant_id"):
             return str(memberships[0]["tenant_id"])
         return None
 

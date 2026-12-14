@@ -278,7 +278,7 @@ export function listDocumentVersions(
   return requireClient(apiClient)<DocumentVersionDto[]>(
     `/api/v1/documents/${encodeURIComponent(documentId)}/versions`,
     { method: "GET" },
-  ).then((items) => (Array.isArray(items) ? items.map(normalizeVersion) : []));
+  ).then((items) => normalizeList(items, normalizeVersion));
 }
 
 export function createDocumentVersion(
@@ -344,7 +344,7 @@ export function compareDocumentVersions(
 export function listTags(apiClient: MaybeClient) {
   return requireClient(apiClient)<TagDto[]>("/api/v1/tags", {
     method: "GET",
-  }).then((items) => (Array.isArray(items) ? items.map(normalizeTag) : []));
+  }).then((items) => normalizeList(items, normalizeTag));
 }
 
 export function createTag(
@@ -372,7 +372,7 @@ export function listDocumentTags(apiClient: MaybeClient, documentId: string) {
   return requireClient(apiClient)<TagDto[]>(
     `/api/v1/documents/${encodeURIComponent(documentId)}/tags`,
     { method: "GET" },
-  ).then((items) => (Array.isArray(items) ? items.map(normalizeTag) : []));
+  ).then((items) => normalizeList(items, normalizeTag));
 }
 
 export function attachTagToDocument(
@@ -399,4 +399,10 @@ export function detachTagFromDocument(
     `/api/v1/documents/${encodeURIComponent(documentId)}/tags/${encodeURIComponent(tagId)}`,
     { method: "DELETE" },
   );
+}
+
+function normalizeList<T, R>(items: T[], normalize: (item: T) => R): R[] {
+  if (!Array.isArray(items))
+    throw new Error("Respuesta de biblioteca incompatible.");
+  return items.map(normalize);
 }

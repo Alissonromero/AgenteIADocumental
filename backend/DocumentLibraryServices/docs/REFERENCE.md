@@ -10,11 +10,11 @@ Consulta [AGENTS.md](../AGENTS.md) para colaborar y la [verificación de entrega
 
 ```text
 DocumentSearchPage
-  → useDocumentLibrary → document-library.api.js
+  → useDocumentLibrary → document-library.api.ts
   → rutas → ManageLibrary → LibraryRepositoryPg → PostgreSQL
 ```
 
-Modifica `document_folders`, `document_folder_items` y `document_favorites`. Consulta `documents`, `document_assignments` y los IDs de `document_embeddings` para contar fragmentos. No abre archivos, no extrae texto ni llama a un proveedor de IA.
+Modifica `document_versions`, `tags`, `document_tags`, `document_folders`, `document_folder_items` y `document_favorites`. Consulta `documents`, `document_assignments` y los IDs de `document_embeddings` para contar fragmentos. No abre archivos, no extrae texto ni llama a un proveedor de IA.
 
 Eliminar una carpeta elimina sus descendientes y asociaciones mediante cascadas de PostgreSQL. Conserva documentos, favoritos y archivos. Retirar una asociación o un favorito tampoco borra el documento. La eliminación documental corresponde a DocumentAccessServices.
 
@@ -29,7 +29,7 @@ Los dos healthchecks son públicos. Carpetas, contenido, recientes y favoritos d
 | Método y ruta bajo `/api/v1` | Respuesta actual |
 | --- | --- |
 | `GET /health`, `GET /health/db` | `{"status":"ok"}`. `/health` comprueba vida; `/health/db` valida dependencias y devuelve 503 si fallan. |
-| `GET /folders?parent_folder_id=...` | Carpetas propias en ese nivel, con conteo de documentos visibles. Un padre ajeno o inexistente devuelve 404. Sin parámetro devuelve raíces. |
+| `GET /folders?parent_folder_id=...` | Carpetas propias y visibles por empresa o área en ese nivel, con conteo de documentos visibles. Un padre ajeno o inexistente devuelve 404. Sin parámetro devuelve raíces. |
 | `POST /folders` | Carpeta creada, HTTP 201. |
 | `PATCH /folders/{folder_id}` | Carpeta actualizada. Cambia nombre y metadatos, no padre. |
 | `DELETE /folders/{folder_id}` | `{"deleted":true/false}`. |
@@ -43,7 +43,16 @@ Los dos healthchecks son públicos. Carpetas, contenido, recientes y favoritos d
 | `DELETE /library/favorites/{document_id}` | `{"count":1/0}`. |
 | `POST /library/markers` | Recibe `{"document_ids":[...]}` con 1 a 100 IDs. Devuelve arreglo de `{document_id,is_favorite}` solo para documentos visibles; omite ajenos, revocados e inexistentes y elimina duplicados. No modifica datos. |
 
-Hay trece operaciones de negocio y dos healthchecks. La respuesta documental contiene ID, nombre, MIME, estado, cantidad de fragmentos, fecha de actualización e `is_favorite` del usuario. La carpeta incluye ID, nombre, padre, propietario, metadatos, cantidad de documentos visibles y fechas. No se publican rutas de almacenamiento ni vectores.
+Hay 22 operaciones de negocio y dos sondas públicas. La tabla cubre organización personal. Las nueve operaciones restantes se detallan a continuación. La respuesta documental contiene ID, nombre, MIME, estado, cantidad de fragmentos, fecha de actualización e `is_favorite` del usuario. La carpeta incluye ID, nombre, padre, propietario, visibilidad, área, metadatos, cantidad de documentos visibles y fechas. Los listados de documentos no publican rutas de almacenamiento ni vectores.
+
+## Versiones y catálogo
+
+Consulta la [matriz por operación](AUDIT.md) para los resultados y consumidores. Las respuestas de negocio correctas llevan `Cache-Control: private, no-store`. Las dos sondas públicas usan `no-store`.
+
+- GET y POST en `/documents/{document_id}/versions` devuelven el historial y registran una versión (201). Tras comprobar la referencia, la escritura toma un bloqueo transaccional por documento compartido entre editores. Numeración y retención se resuelven en la misma transacción. El tamaño debe caber en un bigint no negativo.
+- POST en `/documents/{document_id}/versions/compare` verifica ambas versiones y compara textos aportados por el cliente. No comprueba el contenido de los archivos. Los contadores excluyen solo las cabeceras del diff.
+- GET y POST en `/tags` consultan y crean etiquetas en la empresa activa. DELETE en `/tags/{tag_id}` elimina una etiqueta de ese catálogo. Sin selección explícita solo se infiere una membresía única.
+- GET y POST en `/documents/{document_id}/tags` listan y vinculan etiquetas. DELETE en `/documents/{document_id}/tags/{tag_id}` retira un vínculo. Se comprueban acceso documental y ámbito de empresa. Prima la columna del documento sobre el dato histórico de sus metadatos. Para documentos antiguos sin empresa sigue siendo necesario tener acceso y solo se opera con etiquetas del catálogo activo.
 
 ## Paginación y alcance de navegación
 
@@ -101,7 +110,7 @@ Las asignaciones se consultan en PostgreSQL en cada operación. Los roles, grupo
 
 Guardar un favorito o una asociación no concede acceso. Los listados y los conteos ocultan documentos inaccesibles, aunque sus marcadores sigan almacenados. Las carpetas vacías siguen apareciendo con cero y el frontend usa `document_count`, conservando el cero sin sustituirlo por un valor histórico de metadatos.
 
-Las carpetas siguen siendo privadas por `user_id`, incluso para administradores de documentos. Leer una carpeta comprueba tanto al propietario de la carpeta como al de sus asociaciones. Retirar una asociación exige carpeta propia; retirar un favorito o una asociación propia permite limpiar marcadores revocados sin devolver información del documento. Agregar o mover requiere lectura documental actual y carpeta destino propia; el movimiento a `null` también comprueba lectura. Los resultados booleanos y contadores de escritura forman parte del contrato actual.
+El listado incluye carpetas propias y las compartidas con la empresa activa (company) o un grupo del usuario en esa empresa (area). El conteo solo incluye vínculos personales visibles. Compartir el nombre y los metadatos de la carpeta no concede acceso a sus documentos. Navegar por un padre, leer vínculos o modificar la carpeta requiere ser propietario. Leer una carpeta comprueba tanto al propietario de la carpeta como al de sus asociaciones. Retirar una asociación exige carpeta propia; retirar un favorito o una asociación propia permite limpiar marcadores revocados sin devolver información del documento. Agregar o mover requiere lectura documental actual y carpeta destino propia; el movimiento a `null` también comprueba lectura. Los resultados booleanos y contadores de escritura forman parte del contrato actual.
 
 ## Escrituras y concurrencia
 
@@ -216,6 +225,10 @@ La suite conserva un aviso de deprecación del TestClient de Starlette sobre HTT
 ## Verificación de dependencias e imagen
 
 El 6 de noviembre de 2026, `pip-audit` 2.10.1 no reportó vulnerabilidades conocidas en el inventario Python instalado de ejecución. Se actualizaron FastAPI, Starlette, PyJWT, cryptography, python-dotenv y pip; las versiones están fijadas en `requirements.txt` y el Dockerfile. La auditoría congela también dependencias transitivas. Esto no equivale a una auditoría exhaustiva ni elimina la necesidad de volver a escanear al reconstruir.
+
+Consulta la [verificación del runtime Alpine](AUDIT.md) antes de aplicar los hallazgos históricos de Debian.
+
+### Imagen histórica de Debian
 
 La construcción con `--pull` verificó `python:3.12-slim` con manifiesto base `sha256:4840d514c583a4d3d8cad3940e68dee6f0f6f3635c12fcd0a3d74c21a5b93a54`. Trivy 0.74.0 examinó el artefacto de ejecución `sha256:2e1da028c2d28bd64d5972bff28ada1e398fb0ada5363818d6a85ca4038e62b8`, Debian 13.7, con resultados que quedan en seguimiento:
 

@@ -222,3 +222,23 @@ test("an old favorite operation cannot unlock a new operation after cleanup", as
   current.resolve([{ document_id: "a", is_favorite: false }]);
   assert.equal(await second, true);
 });
+
+test("retry uses the failed offset and preserves earlier rows", async () => {
+  const offsets = [];
+  const controller = createLibraryController(async (path) => {
+    if (!path.startsWith("/api/v1/folders?")) return emptyApi(path);
+    const offset = Number(new URL(path, "http://localhost").searchParams.get("offset"));
+    offsets.push(offset);
+    if ([1, 3].includes(offsets.length)) throw new Error("Unavailable");
+    return page([{ folder_id: "folder-" + offset, name: "Test" }], offset, offset === 0);
+  });
+  await controller.start();
+  assert.ok(controller.getSnapshot().folders.error);
+  await controller.loadMore("folders");
+  await controller.loadMore("folders");
+  assert.equal(controller.getSnapshot().folders.items.length, 1);
+  await controller.loadMore("folders");
+  assert.equal(controller.getSnapshot().folders.items.length, 2);
+  assert.deepEqual(offsets, [0, 0, 1, 1]);
+  controller.dispose();
+});

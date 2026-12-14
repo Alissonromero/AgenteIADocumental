@@ -43,11 +43,17 @@ def test_business_routes_reject_unauthenticated_requests(configured_client, monk
 
 def test_health_and_signed_request_use_postgresql(configured_client, signing_key):
     client, _ = configured_client
-    assert client.get("/api/v1/health").json() == {"status": "ok"}
-    assert client.get("/api/v1/health/db").json() == {"status": "ok"}
+    live = client.get("/api/v1/health")
+    assert live.status_code == 200 and live.json() == {"status": "ok"}
+    assert live.headers["cache-control"] == "no-store"
+    ready = client.get("/api/v1/health/db")
+    assert ready.json() == {"status": "ok"}
+    assert ready.headers["cache-control"] == "no-store"
+    assert set(app.openapi()["paths"]["/api/v1/health/db"]["get"]["responses"]) == {"200", "503"}
     token = jwt.encode({"user_id": 2147483647, "exp": 4102444800, "token_type": "access"}, signing_key, algorithm="RS256")
     response = client.get("/api/v1/folders", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store"
     assert set(response.json()) == {"items", "limit", "offset", "has_more"}
 
 
@@ -81,7 +87,9 @@ def test_readiness_rejects_unavailable_or_invalid_key(configured_client, kind):
         path.write_bytes(ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo,
         ))
+    assert client.get("/api/v1/health").status_code == 200
     response = client.get("/api/v1/health/db")
+    assert response.headers["cache-control"] == "no-store"
     assert response.status_code == 503
     assert response.json() == {"detail": "Document library dependencies are unavailable."}
     assert client.get("/api/v1/health").status_code == 200
@@ -90,6 +98,7 @@ def test_readiness_rejects_unavailable_or_invalid_key(configured_client, kind):
 @pytest.mark.parametrize("table", [
     "documents", "document_assignments", "document_embeddings",
     "document_folders", "document_folder_items", "document_favorites",
+    "document_versions", "tags", "document_tags",
 ])
 def test_readiness_checks_each_required_table(configured_client, monkeypatch, table):
     client, _ = configured_client

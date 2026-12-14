@@ -92,7 +92,7 @@ class FolderUpdateRequest(FolderInput):
 
     @model_validator(mode="after")
     def validate_changes(self):
-        if not self.model_fields_set:
+        if not self.model_fields_set or (self.model_fields_set == {"area_id"} and self.area_id is None):
             raise ValueError("At least one change is required.")
         for field in self.model_fields_set:
             if field == "area_id":
@@ -146,7 +146,7 @@ class DocumentVersionCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     storage_path: Annotated[str, StringConstraints(strict=True, min_length=1, max_length=1024), AfterValidator(valid_text)]
     content_sha256: Annotated[str, StringConstraints(strict=True, min_length=8, max_length=128), AfterValidator(valid_text)] | None = None
-    size_bytes: int = Field(default=0, ge=0)
+    size_bytes: int = Field(default=0, ge=0, le=2**63 - 1)
     change_summary: str = Field(default="", max_length=500)
 
 
@@ -164,8 +164,8 @@ class DocumentVersionResponse(BaseModel):
 
 class DocumentVersionCompareRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    from_version: int = Field(ge=1)
-    to_version: int = Field(ge=1)
+    from_version: int = Field(ge=1, le=2**31 - 1)
+    to_version: int = Field(ge=1, le=2**31 - 1)
     from_text: str | None = Field(default=None, max_length=200_000)
     to_text: str | None = Field(default=None, max_length=200_000)
 

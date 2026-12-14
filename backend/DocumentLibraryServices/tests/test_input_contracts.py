@@ -47,7 +47,7 @@ def test_invalid_names_never_reach_writes(guarded, name, method, path):
     assert_private(response)
 
 
-@pytest.mark.parametrize("payload", [{}, {"name": None}, {"metadata": None}, {"PRIVATE_SENTINEL": True}, {"name": "ok", "PRIVATE_SENTINEL": 4}])
+@pytest.mark.parametrize("payload", [{}, {"area_id": None}, {"name": None}, {"metadata": None}, {"PRIVATE_SENTINEL": True}, {"name": "ok", "PRIVATE_SENTINEL": 4}])
 def test_invalid_patch_has_no_writes(guarded, payload):
     assert_private(guarded[0].patch("/api/v1/folders/valid", json=payload))
 

@@ -21,3 +21,7 @@ Lee el [README](README.md), las [reglas raíz](../../AGENTS.md) y la [verificaci
 - Usa PostgreSQL y datos sintéticos. Revierte datos o retíralos por IDs únicos. Separa scripts de código y documentación Markdown.
 - Registra comandos y comprobaciones pendientes en el PR. Mantén README operativo y seguimientos de dependencias e imagen; evita nuevos planes de modernización o capas sin consumidores.
 - Ejecuta `library-tests` sobre PostgreSQL y Ruff antes de cerrar cambios del servicio. Conserva la separación entre vida (`health`) y disponibilidad (`health/db`), y prueba cambios de entorno sin cargar secretos del `.env` raíz.
+
+## Contratos de biblioteca
+
+Revisa la [matriz de operaciones](docs/AUDIT.md) y actualiza tests/test_library_contract.py al cambiar rutas. Comprueba con el rol de ejecución la conservación de empresa en PATCH, el catálogo con varias membresías y la numeración compartida entre editores. Prueba el reintento de una página fallida y distingue errores de listas vacías.

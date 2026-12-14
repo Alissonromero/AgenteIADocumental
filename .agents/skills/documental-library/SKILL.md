@@ -10,3 +10,7 @@ Lee las [instrucciones del ámbito](../../../backend/DocumentLibraryServices/AGE
 1. Comprueba visibilidad documental al listar, asignar o marcar favoritos.
 2. Revisa el protocolo de bloqueo por dueño, documento y ancestros antes de cambiar vínculos.
 3. Prueba paginación y carreras de movimientos o borrados con el rol runtime real.
+
+## Contratos de biblioteca
+
+Revisa la [matriz de operaciones](../../../backend/DocumentLibraryServices/docs/AUDIT.md) y actualiza tests/test_library_contract.py al cambiar rutas. Comprueba con el rol de ejecución la conservación de empresa en PATCH, el catálogo con varias membresías y la numeración compartida entre editores. Prueba el reintento de una página fallida y distingue errores de listas vacías.

@@ -818,11 +818,13 @@ export function DocumentSearchPage({
                     </button>
                   );
                 })}
-                {!library.isLoading && library.folders.length === 0 && (
-                  <div className="empty-documents">
-                    Aún no tienes carpetas creadas.
-                  </div>
-                )}
+                {!library.pages.folders.loading &&
+                  !library.pages.folders.error &&
+                  library.folders.length === 0 && (
+                    <div className="empty-documents">
+                      Aún no tienes carpetas creadas.
+                    </div>
+                  )}
               </div>
               <LibraryPagination
                 page={library.pages.folders}
@@ -966,6 +968,8 @@ export function DocumentSearchPage({
                   ))}
                   {!search.isLoading &&
                     !library.isLoading &&
+                    (!documentPageKey ||
+                      !library.pages[documentPageKey].error) &&
                     activeDocuments.length === 0 && (
                       <div className="empty-documents">
                         {emptyStateText(activeView, library.selectedFolder)}

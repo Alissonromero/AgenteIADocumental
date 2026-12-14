@@ -328,3 +328,20 @@ test("workflow signature_value requires explicit input", async ({ page }) => {
   expect(sent).toEqual({ signature_value: "Prueba local" });
   expect(errors).toEqual([]);
 });
+
+test("library folders retry without an incorrect empty message", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "dark" });
+  await page.setViewportSize({width:390, height:844});
+  let available = false;
+  await page.route("**/api/v1/folders?*", route => available
+    ? route.fallback() : route.fulfill({ status:503, json:{detail:"Unavailable"} }));
+  await page.goto("/documents/folders");
+  const retry = page.getByRole("button", {name:"Reintentar", exact:true});
+  await expect(retry).toBeVisible();
+  const empty = page.getByText("Aún no tienes carpetas creadas.");
+  await expect(empty).toHaveCount(0);
+  available = true;
+  await retry.press("Enter");
+  await expect(empty).toBeVisible();
+  expect(errors).toEqual([]);
+});

@@ -70,7 +70,7 @@ export function MoveDocumentModal({
               <small>{formatFolderCount(folder)} archivos</small>
             </button>
           ))}
-          {!folders.length && !page.loading && (
+          {!folders.length && !page.loading && !page.error && (
             <p>No tienes carpetas raíz creadas.</p>
           )}
           <LibraryPagination
