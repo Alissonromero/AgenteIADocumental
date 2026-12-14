@@ -19,7 +19,7 @@ flowchart LR
 
 | API | Puerto | Responsabilidad |
 | --- | ---: | --- |
-| [AuthServices](AuthServices/README.md) | 8001 | Identidad, sesión JWT RS256, usuarios y administración de membresías de empresa. |
+| [Auth](Auth/README.md) | 8001 | Identidad, sesión JWT RS256, usuarios y administración de membresías de empresa. |
 | [RagDocumentEmbeddingServices](RagDocumentEmbeddingServices/README.md) | 8003 | Recibe archivos, conserva el original y genera fragmentos y embeddings locales para su recuperación. |
 | [RagDocumentChatServices](RagDocumentChatServices/README.md) | 8002 | Recupera fragmentos autorizados y devuelve respuestas con fuentes a partir del contexto documental. |
 | [DocumentSearchServices](DocumentSearchServices/README.md) | 8004 | Expone búsqueda, detalle y selección de documentos visibles para la identidad vigente. |

@@ -1,4 +1,4 @@
-# Colaborar en AuthServices
+# Colaborar en Auth
 
 Skill del componente: [documental-auth](../../.agents/skills/documental-auth/SKILL.md).
 

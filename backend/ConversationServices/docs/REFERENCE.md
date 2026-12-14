@@ -3,7 +3,7 @@
 > Evidencia transversal fechada: [verificación de entrega](../../../docs/release/README.md). Runtime Python sin pip/ensurepip; comprobación del grafo durante el build, herramientas en test/audit. Los escaneos fechados anteriores conservan su valor histórico y no describen esta imagen.
 
 ## Overview
-ConversationServices is a FastAPI microservice for chat conversations, messages, and document associations. It authenticates requests with AuthServices access tokens and stores data in PostgreSQL.
+ConversationServices is a FastAPI microservice for chat conversations, messages, and document associations. It authenticates requests with Auth access tokens and stores data in PostgreSQL.
 
 ## Features
 - Create, list, update, and delete conversations
@@ -71,9 +71,9 @@ Document access follows ownership, tenant administration, group membership, assi
 - `created_at`: datetime
 
 ## Authentication
-The conversation API requires an AuthServices access token in the `Authorization: Bearer <token>` header. The service verifies the signature with the configured RSA public key and requires `token_type: access`, a future integer `exp` and a positive integer `user_id`. It uses that ID for conversation ownership, message ownership and user-specific document access. Health checks are public.
+The conversation API requires an Auth access token in the `Authorization: Bearer <token>` header. The service verifies the signature with the configured RSA public key and requires `token_type: access`, a future integer `exp` and a positive integer `user_id`. It uses that ID for conversation ownership, message ownership and user-specific document access. Health checks are public.
 
-Existing rows owned by the numeric AuthServices ID retain the same owner. Rows recorded under a legacy username or placeholder require an explicit ownership review before reassignment.
+Existing rows owned by the numeric Auth ID retain the same owner. Rows recorded under a legacy username or placeholder require an explicit ownership review before reassignment.
 
 ## Architecture
 - **FastAPI** for API layer
@@ -94,7 +94,7 @@ Existing rows owned by the numeric AuthServices ID retain the same owner. Rows r
 
 ## Running the Service
 
-From the repository root, follow the [local setup](../../../README.md) and start the service with PostgreSQL and AuthServices:
+From the repository root, follow the [local setup](../../../README.md) and start the service with PostgreSQL and Auth:
 
 ```sh
 docker compose -f docker/docker-compose.yml config --quiet
@@ -107,7 +107,7 @@ Compose passes only the service settings and mounts the public verification key 
 
 Compose provisions `conversation_runtime` on new and existing databases after schema setup. The role writes conversation data and reads only the columns needed to check document access. The image runs as UID 10002 and its readiness check verifies both the database connection and access to the public key.
 
-To change the local password, set `CONVERSATION_DB_PASSWORD` in the root `.env` and rerun the Compose startup command. Compose passes the password separately from the connection URL. The fallback is for local development. To run outside Compose, install `requirements.txt` from this directory, set `DATABASE_URL` to the provisioned role's connection URL, and set `AUTH_JWT_PUBLIC_KEY_PATH` to the public key issued by AuthServices. Set `CORS_ORIGINS` as a JSON array to override the defaults. Uvicorn reads settings from the process environment or the service-local `.env`.
+To change the local password, set `CONVERSATION_DB_PASSWORD` in the root `.env` and rerun the Compose startup command. Compose passes the password separately from the connection URL. The fallback is for local development. To run outside Compose, install `requirements.txt` from this directory, set `DATABASE_URL` to the provisioned role's connection URL, and set `AUTH_JWT_PUBLIC_KEY_PATH` to the public key issued by Auth. Set `CORS_ORIGINS` as a JSON array to override the defaults. Uvicorn reads settings from the process environment or the service-local `.env`.
 
 ```sh
 python -m uvicorn app.main:app --reload --port 8008

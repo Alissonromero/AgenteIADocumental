@@ -1,4 +1,4 @@
-# Seguimiento de AuthServices
+# Seguimiento de Auth
 
 Base local a4f83db, 13 de diciembre de 2026. Alcance de la primera entrega para el PR de codex/auth-audit. Inventario de 41 rutas y 73 operaciones obtenido del esquema de la imagen reconstruida en bd-final-check. Cada fila se cierra por separado. Se excluyen del recuento HEAD y OPTIONS implícitos, alias de formato y superficies del framework.
 

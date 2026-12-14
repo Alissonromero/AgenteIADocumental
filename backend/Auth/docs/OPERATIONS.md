@@ -1,4 +1,4 @@
-# Operación y configuración de AuthServices
+# Operación y configuración de Auth
 
 ## Inicio con Google
 
@@ -16,7 +16,7 @@ Configura `EMAIL_HOST`, `EMAIL_PORT` (587 por defecto), `EMAIL_USE_TLS=true` par
 
 El límite por origen es de diez solicitudes por minuto para cada operación y de tres envíos por dirección cada quince minutos. Si el usuario no recibe el correo, comprueba la configuración, el evento `password_reset_delivery` y el estado del servidor SMTP. Sin un host configurado se conserva la asistencia manual. Vaciar `EMAIL_HOST` y recrear Auth detiene nuevos envíos.
 
-Todos los comandos de Compose parten de la raíz. Para el arranque inicial y la creación automática del administrador, sigue el [README de AuthServices](../README.md).
+Todos los comandos de Compose parten de la raíz. Para el arranque inicial y la creación automática del administrador, sigue el [README de Auth](../README.md).
 
 ## Flujo de arranque
 

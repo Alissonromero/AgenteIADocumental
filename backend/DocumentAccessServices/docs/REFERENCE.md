@@ -67,7 +67,7 @@ DocumentAccessServices is a FastAPI-based microservice responsible for secure ac
 - `file_deleted`: bool
 
 ## Authentication
-Las rutas documentales requieren un token de acceso de AuthServices en `Authorization: Bearer <token>`, con firma RSA válida, `user_id` entero positivo y `exp` entero vigente.
+Las rutas documentales requieren un token de acceso de Auth en `Authorization: Bearer <token>`, con firma RSA válida, `user_id` entero positivo y `exp` entero vigente.
 
 Preview y contenido usan la misma regla de lectura que DocumentSearchServices. El acceso puede venir del propietario, un administrador del tenant, un grupo compartido, una asignación vigente como destinatario o asignador, o el rol de superadministrador. Los grupos exigen pertenencia al tenant cuando el documento tiene tenant. Las asignaciones canceladas o expiradas dejan de conceder lectura.
 
@@ -172,7 +172,7 @@ curl http://localhost:8005/api/v1/health/db
 
 Compose pasa explícitamente las variables del servicio. El chequeo de arranque verifica PostgreSQL, las funciones de autorización, la clave pública JWT y la existencia del directorio de documentos. `health/db` devuelve HTTP 503 sin detalles de conexión si la base o las funciones no están disponibles. CORS admite `http://localhost:3000` y `http://127.0.0.1:3000` por defecto. Configura `ACCESS_CORS_ORIGINS` como arreglo JSON para otros orígenes.
 
-`access-db-role` se ejecuta después del esquema y de AuthServices. Provisiona y comprueba el rol `document_access_runtime` de forma repetible. El servicio recibe una URL sin contraseña y `PGPASSWORD` desde `ACCESS_DB_PASSWORD`. Las credenciales administrativas quedan en los trabajos de provisionamiento y en las fixtures de pruebas.
+`access-db-role` se ejecuta después del esquema y de Auth. Provisiona y comprueba el rol `document_access_runtime` de forma repetible. El servicio recibe una URL sin contraseña y `PGPASSWORD` desde `ACCESS_DB_PASSWORD`. Las credenciales administrativas quedan en los trabajos de provisionamiento y en las fixtures de pruebas.
 
 | Recurso | Permisos de ejecución |
 | --- | --- |

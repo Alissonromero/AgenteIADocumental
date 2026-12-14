@@ -1,4 +1,4 @@
-"""Live AuthServices /api/users/me/ identity verification with short TTL cache (AG-017)."""
+"""Live Auth /api/users/me/ identity verification with short TTL cache (AG-017)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from app.application.tools.registry import redact_secrets
 
 
 class IdentityUnauthorizedError(PermissionError):
-    """Raised when AuthServices rejects a revoked, expired or disabled account (HTTP 401/403)."""
+    """Raised when Auth rejects a revoked, expired or disabled account (HTTP 401/403)."""
 
     def __init__(self, status_code: int, message: str) -> None:
         super().__init__(message)
@@ -21,11 +21,11 @@ class IdentityUnauthorizedError(PermissionError):
 
 
 class IdentityServiceUnavailableError(RuntimeError):
-    """Raised when AUTH_IDENTITY_URL is configured but AuthServices cannot be reached (HTTP 503)."""
+    """Raised when AUTH_IDENTITY_URL is configured but Auth cannot be reached (HTTP 503)."""
 
 
 class LiveIdentityVerifier:
-    """Verifies active account status and current tenant against AuthServices /api/users/me/."""
+    """Verifies active account status and current tenant against Auth /api/users/me/."""
 
     def __init__(self, *, ttl_seconds: float = 10.0, transport: Any | None = None) -> None:
         self._ttl_seconds = max(0.0, ttl_seconds)
@@ -61,23 +61,23 @@ class LiveIdentityVerifier:
             if exc.code in (401, 403):
                 raise IdentityUnauthorizedError(
                     exc.code,
-                    "La sesión fue revocada o la cuenta está deshabilitada en AuthServices.",
+                    "La sesión fue revocada o la cuenta está deshabilitada en Auth.",
                 ) from None
             raise IdentityServiceUnavailableError(
-                redact_secrets(f"AuthServices devolvió HTTP {exc.code}.")
+                redact_secrets(f"Auth devolvió HTTP {exc.code}.")
             ) from None
         except Exception as exc:
             raise IdentityServiceUnavailableError(
-                redact_secrets(f"No se pudo verificar la identidad vigente en AuthServices: {exc}")
+                redact_secrets(f"No se pudo verificar la identidad vigente en Auth: {exc}")
             ) from None
 
         if status_code in (401, 403):
             raise IdentityUnauthorizedError(
                 status_code,
-                "La sesión fue revocada o la cuenta está deshabilitada en AuthServices.",
+                "La sesión fue revocada o la cuenta está deshabilitada en Auth.",
             )
         if status_code >= 500 or not isinstance(body, dict):
-            raise IdentityServiceUnavailableError("AuthServices no está disponible para verificar la identidad.")
+            raise IdentityServiceUnavailableError("Auth no está disponible para verificar la identidad.")
         if body.get("is_active") is False:
             raise IdentityUnauthorizedError(403, "Cuenta deshabilitada.")
 

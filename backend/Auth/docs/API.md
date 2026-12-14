@@ -1,4 +1,4 @@
-# Contrato de AuthServices
+# Contrato de Auth
 
 Base local: `http://localhost:8001`. Consulta [OpenAPI](http://localhost:8001/docs/api/schema/), [Swagger](http://localhost:8001/docs/api/schema/swagger-ui/) o [ReDoc](http://localhost:8001/docs/api/schema/redoc/). Las rutas de la API están en [users/urls.py](../users/urls.py) y las de documentación interactiva en [core/openapi.py](../core/openapi.py).
 

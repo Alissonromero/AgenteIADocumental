@@ -62,7 +62,7 @@ El contenedor `blandskron-frontend` publica un gateway en `/gateway/<servicio>/<
 
 Reglas del gateway:
 
-- Hacia Auth pasan las cookies tal cual. Auth valida `bd_access_token` y el CSRF ([contrato](../../backend/AuthServices/docs/API.md#modo-cookie-httponly-opcional)).
+- Hacia Auth pasan las cookies tal cual. Auth valida `bd_access_token` y el CSRF ([contrato](../../backend/Auth/docs/API.md#modo-cookie-httponly-opcional)).
 - Hacia los demás servicios, si la petición no trae `Authorization` y sí trae `bd_access_token`, el gateway envía `Authorization: Bearer <cookie>` y quita las cookies. Una cabecera `Authorization` explícita nunca se reemplaza, así que el modo Bearer también funciona por el gateway. Los servicios FastAPI no cambian.
 - En `POST`, `PUT`, `PATCH` y `DELETE` autenticados por cookie, `X-CSRFToken` debe ser igual a la cookie `csrftoken`; si falta o no coincide, el gateway responde 403 sin llamar al servicio. La web debe enviar el valor de la cookie `csrftoken`, que no es HttpOnly, y no el `csrf_token` enmascarado del login.
 - Un prefijo desconocido responde 404 y una ruta con segmentos `.` o `..`, también codificados, responde 400. Si un servicio opcional no está levantado, su prefijo responde 502 y el resto sigue funcionando.
@@ -88,7 +88,7 @@ Con `VITE_AUTH_SESSION_MODE=cookie` (en `.env` o en el entorno del contenedor; e
 - Al cargar la página la sesión se valida con `/api/users/me/`. Si la cookie de acceso venció se renueva una vez; si la renovación falla, la sesión se cierra en la web.
 - Una sesión Bearer que ya estaba guardada sigue funcionando hasta que se cierra o vence; el siguiente login entra en modo cookie. Si la web vuelve a `bearer`, una sesión cookie guardada se descarta y se pide login otra vez.
 - El registro sigue usando `/api/users/register/`. En modo cookie los tokens del cuerpo se descartan sin guardarse y la sesión se abre con el login por cookie.
-- Google usa el mismo gateway en modo cookie. El navegador genera un nonce, envía el ID token una vez y guarda solo el perfil y el identificador local de sesión. La configuración de Drive es independiente. Consulta la [guía de Auth](../../backend/AuthServices/docs/OPERATIONS.md).
+- Google usa el mismo gateway en modo cookie. El navegador genera un nonce, envía el ID token una vez y guarda solo el perfil y el identificador local de sesión. La configuración de Drive es independiente. Consulta la [guía de Auth](../../backend/Auth/docs/OPERATIONS.md).
 - Cambiar de cuenta es cerrar sesión y entrar con otra: la web descarta el estado de la sesión anterior por `sessionId`, usuario y tenant, igual que en Bearer.
 
 ```powershell
@@ -96,7 +96,7 @@ $env:VITE_AUTH_SESSION_MODE = "cookie"
 docker compose -f docker/docker-compose.yml up -d --build --wait blandskron-frontend
 ```
 
-El servidor de desarrollo de Vite (`npm run dev`) no tiene este gateway: el modo cookie se prueba con el contenedor y con `npm run dev` se trabaja en modo Bearer. Detrás de un proxy TLS, Auth debe reconocer el esquema HTTPS (ver [operación de Auth](../../backend/AuthServices/docs/OPERATIONS.md)) para que la verificación de `Origin` del CSRF no falle. El límite de intentos de login usa `REMOTE_ADDR`; detrás del gateway todos los clientes comparten la dirección del contenedor web.
+El servidor de desarrollo de Vite (`npm run dev`) no tiene este gateway: el modo cookie se prueba con el contenedor y con `npm run dev` se trabaja en modo Bearer. Detrás de un proxy TLS, Auth debe reconocer el esquema HTTPS (ver [operación de Auth](../../backend/Auth/docs/OPERATIONS.md)) para que la verificación de `Origin` del CSRF no falle. El límite de intentos de login usa `REMOTE_ADDR`; detrás del gateway todos los clientes comparten la dirección del contenedor web.
 
 La prueba del gateway levanta nginx con este mismo archivo y servicios simulados:
 

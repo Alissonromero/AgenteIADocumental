@@ -43,7 +43,7 @@ flowchart LR
     drive -.->|"Entrega archivos a ingesta"| ingest
 ```
 
-Los servicios documentales que usan `AUTH_IDENTITY_URL` verifican localmente firma y expiración del JWT y consultan `/api/users/me/` para obtener la identidad y los permisos vigentes. Una cuenta deshabilitada o un permiso retirado afecta a la siguiente operación protegida. Si Auth falla, las APIs que dependen de esa consulta responden 503. La clave privada de firma queda en Auth y los consumidores montan la clave pública en solo lectura. Los contratos de Perfil y Exportación detallan sus comprobaciones de sesión y propiedad. [Operación de Auth](../backend/AuthServices/docs/OPERATIONS.md) · [Perfil](../backend/ProfileServices/README.md) · [Exportación](../backend/DocumentExportServices/README.md)
+Los servicios documentales que usan `AUTH_IDENTITY_URL` verifican localmente firma y expiración del JWT y consultan `/api/users/me/` para obtener la identidad y los permisos vigentes. Una cuenta deshabilitada o un permiso retirado afecta a la siguiente operación protegida. Si Auth falla, las APIs que dependen de esa consulta responden 503. La clave privada de firma queda en Auth y los consumidores montan la clave pública en solo lectura. Los contratos de Perfil y Exportación detallan sus comprobaciones de sesión y propiedad. [Operación de Auth](../backend/Auth/docs/OPERATIONS.md) · [Perfil](../backend/ProfileServices/README.md) · [Exportación](../backend/DocumentExportServices/README.md)
 
 La visibilidad de documentos se evalúa en el servidor. En el chat, los filtros de acceso se aplican en la recuperación híbrida (vectorial `pgvector` HNSW + búsqueda léxica FTS fusionada con RRF), antes de construir el contexto `<document_context>` que cruza el límite externo hacia Groq (configurable por empresa en `/settings/ai` o mediante proveedores OpenAI-compatible/Ollama opcionales). Las restricciones SQL mantienen relaciones válidas entre empresa, área, jerarquía y membresías. [Chat RAG](../backend/RagDocumentChatServices/README.md) · [Esquema y preflight](../scripts/database/README.md) · [Extensibilidad LLM/MCP](ADR_EXTENSIBILITY_LLM_MCP.md)
 
@@ -98,7 +98,7 @@ Los puertos son los del host en la configuración local predeterminada.
 | Servicio | Puerto | Responsabilidad |
 | --- | ---: | --- |
 | [Frontend](../frontend/README.md) | 3000 | Sesión, biblioteca, chat, gestión e integraciones. |
-| [Auth](../backend/AuthServices/README.md) | 8001 | Usuarios, permisos, membresías e identidad JWT. |
+| [Auth](../backend/Auth/README.md) | 8001 | Usuarios, permisos, membresías e identidad JWT. |
 | [Chat RAG](../backend/RagDocumentChatServices/README.md) | 8002 | Recuperación autorizada y respuestas con fuentes. |
 | [Ingesta](../backend/RagDocumentEmbeddingServices/README.md) | 8003 | Almacenamiento, extracción, indexación y reindexación. |
 | [Búsqueda](../backend/DocumentSearchServices/README.md) | 8004 | Búsqueda, detalle y selección documental. |

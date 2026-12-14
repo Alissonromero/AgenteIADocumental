@@ -12,7 +12,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | Backend | [README](../backend/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
 | Frontend | [README](../frontend/README.md) | [documental-frontend](../.agents/skills/documental-frontend/SKILL.md) |
 | Base de datos | [README](../scripts/database/README.md) | [documental-database](../.agents/skills/documental-database/SKILL.md) |
-| AuthServices | [README](../backend/AuthServices/README.md) | [documental-auth](../.agents/skills/documental-auth/SKILL.md) |
+| Auth | [README](../backend/Auth/README.md) | [documental-auth](../.agents/skills/documental-auth/SKILL.md) |
 | RagDocumentEmbeddingServices | [README](../backend/RagDocumentEmbeddingServices/README.md) | [documental-ingest](../.agents/skills/documental-ingest/SKILL.md) |
 | RagDocumentChatServices | [README](../backend/RagDocumentChatServices/README.md) | [documental-rag](../.agents/skills/documental-rag/SKILL.md) |
 | DocumentSearchServices | [README](../backend/DocumentSearchServices/README.md) | [documental-search](../.agents/skills/documental-search/SKILL.md) |

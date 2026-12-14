@@ -1,4 +1,4 @@
-# AuthServices
+# Auth
 
 Identidad, sesión JWT RS256 (y cookies `HttpOnly` opcionales), registro tradicional con bootstrap transaccional de la primera cuenta administradora, inicio de sesión opcional con Google (OIDC/OAuth 2.0), administración multiempresa, auditoría persistente (`/api/audit-logs/`) y configuración de proveedores de IA (`/api/integrations/ai/provider/`, `/api/integrations/groq/*`, `/api/integrations/ollama/*`).
 

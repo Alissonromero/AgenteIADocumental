@@ -181,9 +181,9 @@ def compute_scopes(files: list[str], force_all: bool) -> dict[str, object]:
 
     global_infra = any_starts(*GLOBAL_INFRA_PREFIXES)
     sql_or_pg = any_starts("scripts/database/", "docker/postgres/")
-    compose = global_infra or any_starts("docker/", "backend/AuthServices/Dockerfile")
+    compose = global_infra or any_starts("docker/", "backend/Auth/Dockerfile")
     database = sql_or_pg
-    auth = global_infra or sql_or_pg or any_starts("backend/AuthServices/")
+    auth = global_infra or sql_or_pg or any_starts("backend/Auth/")
     frontend = global_infra or any_starts("frontend/")
     postgres = sql_or_pg or any_starts("scripts/release/verify_postgres_upgrade.mjs")
     rag_groq = global_infra or any_starts("backend/RagDocumentChatServices/")

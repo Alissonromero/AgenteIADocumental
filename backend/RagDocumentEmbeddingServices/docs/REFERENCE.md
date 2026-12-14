@@ -63,7 +63,7 @@ Durante la indexación, las consultas siguen viendo el último estado confirmado
 - `storage_path`: str
 
 ## Authentication
-Las rutas documentales requieren un JWT de acceso de AuthServices con firma RSA válida, `user_id` entero positivo y `exp` entero vigente. Cargar requiere el permiso activo `upload_documents`, administración del tenant activo o acceso de superadministrador. Google Drive reenvía el JWT del usuario y se rige por la misma regla.
+Las rutas documentales requieren un JWT de acceso de Auth con firma RSA válida, `user_id` entero positivo y `exp` entero vigente. Cargar requiere el permiso activo `upload_documents`, administración del tenant activo o acceso de superadministrador. Google Drive reenvía el JWT del usuario y se rige por la misma regla.
 
 El propietario, los administradores del tenant documental y quienes tengan `manage_documents` en ese tenant activo pueden procesar y reindexar. Los superadministradores tienen acceso global. Compartir un grupo da acceso al estado dentro del tenant, sin conceder permiso de reindexación. Las columnas de propiedad y tenant tienen prioridad sobre los metadatos históricos.
 

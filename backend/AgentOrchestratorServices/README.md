@@ -17,7 +17,7 @@ Puerto local **8019**.
 ## Endpoints principales
 
 - `GET /api/v1/health`: estado del servicio y banderas `agents_enabled` / `code_mode_enabled`.
-- `GET /api/v1/agents/tools`, `/tools/search` y `/tools/{tool_name}`: catálogo allowlisted y descubrimiento progresivo estrictamente `read_only=True` (MCP + `DocumentSearchServices` + `DocumentAccessServices`, requiere JWT RS256 + verificación vigente en `AuthServices /api/users/me/`).
+- `GET /api/v1/agents/tools`, `/tools/search` y `/tools/{tool_name}`: catálogo allowlisted y descubrimiento progresivo estrictamente `read_only=True` (MCP + `DocumentSearchServices` + `DocumentAccessServices`, requiere JWT RS256 + verificación vigente en `Auth /api/users/me/`).
 - `GET /api/v1/agents/templates`: plantillas especializadas (`research_general`, `contract_comparison`, `dates_amounts_extraction`, `executive_report_studio`).
 - `GET /api/v1/agents/quota` y `GET /api/v1/agents/metrics`: cuota diaria y telemetría no sensible por tenant.
 - `POST /api/v1/agents/runs`: inicia una ejecución idempotente (`mode: agent | code_mode`, `template_id`, `idempotency_key`, rate-limit deslizante + cuotas diarias).
@@ -30,7 +30,7 @@ Puerto local **8019**.
 
 ## Arquitectura interna
 
-- `app/config/security.py`: validación JWT RS256 usando la clave pública de `AuthServices`.
+- `app/config/security.py`: validación JWT RS256 usando la clave pública de `Auth`.
 - `app/application/tools/registry.py` y `app/infrastructure/mcp/mcp_client.py`: catálogo tipado de solo lectura y cliente MCP JSON-RPC 2.0 con propagación JWT.
 - `app/infrastructure/llm/model_factory.py`: resolución dinámica Groq / Ollama / OpenAI-compatible desde `tenant_integrations`, protección SSRF, descifrado `secrets1.` y fallback JSON estructurado para modelos Ollama pequeños.
 - `app/application/graph/`: grafo principal (`research_graph.py`), aprobación humana (`approval_node.py`) y nodo opcional Code Mode (`code_mode_node.py`).

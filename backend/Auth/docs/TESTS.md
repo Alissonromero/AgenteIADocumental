@@ -1,4 +1,4 @@
-# Verificación de AuthServices
+# Verificación de Auth
 
 Usa datos sintéticos. Desde la raíz, crea un `.env` de desarrollo si falta y arranca Auth con PostgreSQL:
 
@@ -31,7 +31,7 @@ La prueba SQL revierte la tabla de verificación del rol de migración y comprue
 
 ## Dependencias e imagen
 
-Reconstruye la imagen con `docker compose -f docker/docker-compose.yml build --pull auth-service`. La construcción valida dependencias con `python -m pip check` antes de retirar pip y ensurepip del runtime. CI valida también el inventario/grafo de la imagen final mediante la [verificación transversal](../../../docs/release/README.md). En un entorno de herramientas separado, consulta avisos con `pip-audit --disable-pip --no-deps -r backend/AuthServices/requirements.txt`.
+Reconstruye la imagen con `docker compose -f docker/docker-compose.yml build --pull auth-service`. La construcción valida dependencias con `python -m pip check` antes de retirar pip y ensurepip del runtime. CI valida también el inventario/grafo de la imagen final mediante la [verificación transversal](../../../docs/release/README.md). En un entorno de herramientas separado, consulta avisos con `pip-audit --disable-pip --no-deps -r backend/Auth/requirements.txt`.
 
 Para auditar también el sistema base, exporta `docker-auth-service` con `docker image save` a un archivo temporal y usa `trivy image --input <archivo> --scanners vuln --severity HIGH,CRITICAL`. Registra el identificador de imagen, los hallazgos de Debian y de Python y las versiones corregidas disponibles.
 

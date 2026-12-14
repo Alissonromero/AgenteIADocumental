@@ -36,7 +36,7 @@ def test_live_identity_verifier_caches_active_user_and_fails_closed() -> None:
         disabled_verifier.verify(raw_token="disabled.jwt", auth_identity_url="http://auth-service:8000/api/users/me/")
     assert exc_403.value.status_code == 403
 
-    # AuthServices unreachable -> 503
+    # Auth unreachable -> 503
     down_verifier = LiveIdentityVerifier(transport=lambda *_a: (_ for _ in ()).throw(ConnectionError("refused")))
     with pytest.raises(IdentityServiceUnavailableError):
         down_verifier.verify(raw_token="any.jwt", auth_identity_url="http://auth-service:8000/api/users/me/")

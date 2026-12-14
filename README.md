@@ -133,7 +133,7 @@ No necesitas crear `.env` manualmente para empezar: `secrets-init` genera secret
   # Modo 3 — Agente + Code Mode en sandbox Deno --deny-all sin red externa
   AGENTS_ENABLED=true CODE_MODE_ENABLED=true STUDIO_ENABLED=true docker compose -f compose.yaml -f docker/compose/studio.yml -f docker/compose/agents.yml -f docker/compose/code-mode.yml --profile studio --profile agents --profile code-mode up -d --build
   ```
-- **Integraciones opcionales.** Consulta [.env.example](.env.example) y [operación de Auth](backend/AuthServices/docs/OPERATIONS.md) para configurar inicio con Google y recuperación por correo. Sin SMTP, el formulario deriva al administrador del espacio. Drive se activa por separado con `GOOGLE_DRIVE_ENABLED=true`.
+- **Integraciones opcionales.** Consulta [.env.example](.env.example) y [operación de Auth](backend/Auth/docs/OPERATIONS.md) para configurar inicio con Google y recuperación por correo. Sin SMTP, el formulario deriva al administrador del espacio. Drive se activa por separado con `GOOGLE_DRIVE_ENABLED=true`.
 
 > **Alcance y notas de seguridad:** Compose publica los puertos solo en loopback (`127.0.0.1`) para desarrollo y uso local; exponerlo a internet requiere TLS/proxy inverso y `AUTH_ENV=production`. La captura de firma incluida en los flujos documentales es un registro interno de aceptación y **no** constituye firma electrónica criptográfica ni legalmente certificada.
 

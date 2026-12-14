@@ -1,4 +1,4 @@
-"""Optional Google OpenID Connect (OAuth 2.0) login for AuthServices (STB-04)."""
+"""Optional Google OpenID Connect (OAuth 2.0) login for Auth (STB-04)."""
 
 from __future__ import annotations
 

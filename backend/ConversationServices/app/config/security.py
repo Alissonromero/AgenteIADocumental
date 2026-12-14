@@ -39,7 +39,7 @@ def require_authenticated_user(
             algorithms=[settings.auth_jwt_algorithm],
             options={"verify_aud": False, "require": ["exp", "user_id"]},
         )
-        # AuthServices issues integer database IDs and expiration timestamps.
+        # Auth issues integer database IDs and expiration timestamps.
         if type(payload["user_id"]) is not int or payload["user_id"] <= 0 or type(payload["exp"]) is not int:
             raise InvalidTokenError("Invalid identity or expiration claim.")
     except (InvalidTokenError, OSError, TypeError, OverflowError) as exc:
