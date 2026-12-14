@@ -1,1 +1,1 @@
-"""DocumentSearchServices read-only adapter package (AG-015)."""
+"""DocSearch read-only adapter package (AG-015)."""

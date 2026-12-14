@@ -43,7 +43,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "search",
-        "dir": "backend/DocumentSearchServices",
+        "dir": "backend/DocSearch",
         "test_service": "search-tests",
         "audit_service": "",
         "role_service": "search-db-role",

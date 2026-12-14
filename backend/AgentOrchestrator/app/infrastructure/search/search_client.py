@@ -1,4 +1,4 @@
-"""Read-only HTTP client for DocumentSearchServices with JWT propagation (AG-015)."""
+"""Read-only HTTP client for DocSearch with JWT propagation (AG-015)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from app.application.tools.registry import (
 
 
 class DocumentSearchHttpClient:
-    """Queries DocumentSearchServices GET /api/v1/documents/search propagating the user's JWT."""
+    """Queries DocSearch GET /api/v1/documents/search propagating the user's JWT."""
 
     def __init__(
         self,
@@ -38,7 +38,7 @@ class DocumentSearchHttpClient:
         status_filter: str | None = None,
     ) -> dict[str, Any]:
         if not user_jwt or not user_jwt.strip():
-            raise PermissionError("Missing user JWT for DocumentSearchServices propagation.")
+            raise PermissionError("Missing user JWT for DocSearch propagation.")
         safe_limit = max(1, min(int(limit), 20))
         params: dict[str, str] = {"q": (query or "").strip(), "limit": str(safe_limit)}
         if status_filter:
@@ -57,7 +57,7 @@ class DocumentSearchHttpClient:
                 with urllib.request.urlopen(req, timeout=self._timeout) as resp:
                     raw = json.loads(resp.read().decode("utf-8"))
             except Exception as exc:
-                raise RuntimeError(redact_secrets(f"DocumentSearchServices call failed: {exc}")) from None
+                raise RuntimeError(redact_secrets(f"DocSearch call failed: {exc}")) from None
 
         if not isinstance(raw, dict):
             return {"items": [], "total": 0}
@@ -81,7 +81,7 @@ def register_document_search_tools(
     registry: ToolRegistry,
     search_client: DocumentSearchHttpClient,
 ) -> None:
-    """Registers hybrid FTS/trigram discovery from DocumentSearchServices in ToolRegistry."""
+    """Registers hybrid FTS/trigram discovery from DocSearch in ToolRegistry."""
 
     def _handler(args: dict[str, Any], user: dict[str, Any]) -> dict[str, Any]:
         return search_client.search(
@@ -94,7 +94,7 @@ def register_document_search_tools(
     registry.register(
         ToolSpec(
             name="search_documents_fts",
-            description="Busca documentos autorizados vía DocumentSearchServices (FTS + trigram).",
+            description="Busca documentos autorizados vía DocSearch (FTS + trigram).",
             input_schema={
                 "type": "object",
                 "properties": {
