@@ -1,4 +1,4 @@
-# RagDocumentEmbeddingServices
+# RagDocEmbedding
 
 Skill del componente: [documental-ingest](../../.agents/skills/documental-ingest/SKILL.md).
 

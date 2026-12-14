@@ -1,9 +1,9 @@
-# RagDocumentEmbeddingServices
+# RagDocEmbedding
 
 > Evidencia transversal fechada: [verificación de entrega](../../../docs/release/README.md). Runtime Python sin pip/ensurepip; comprobación del grafo durante el build, herramientas en test/audit. Los escaneos fechados anteriores conservan su valor histórico y no describen esta imagen.
 
 ## Overview
-RagDocumentEmbeddingServices es un microservicio basado en FastAPI encargado de la ingestión, procesamiento, reindexación y consulta de estado de documentos para sistemas RAG (Retrieval-Augmented Generation). Permite subir documentos, procesarlos para generar embeddings, reindexar y consultar su estado, integrándose en una arquitectura de microservicios con autenticación JWT y persistencia en PostgreSQL.
+RagDocEmbedding es un microservicio basado en FastAPI encargado de la ingestión, procesamiento, reindexación y consulta de estado de documentos para sistemas RAG (Retrieval-Augmented Generation). Permite subir documentos, procesarlos para generar embeddings, reindexar y consultar su estado, integrándose en una arquitectura de microservicios con autenticación JWT y persistencia en PostgreSQL.
 
 ## Features
 - Subida de documentos con metadatos

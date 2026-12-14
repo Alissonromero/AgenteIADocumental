@@ -168,7 +168,7 @@ class OptionalCrossEncoderReranker:
 
 
 class SharedEmbeddingHttpClient:
-    """Optional HTTP client to delegate E5 embeddings to RagDocumentEmbeddingServices (-600 MB RAM)."""
+    """Optional HTTP client to delegate E5 embeddings to RagDocEmbedding (-600 MB RAM)."""
 
     def __init__(
         self,

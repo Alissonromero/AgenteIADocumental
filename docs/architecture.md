@@ -89,7 +89,7 @@ sequenceDiagram
     pdf-->>web: Bytes PDF
 ```
 
-Las fuentes de chat incluyen identificadores de documento y fragmento. La exportación recibe la instantánea desde la web y valida las referencias persistidas cuando se incluyen. Si el mensaje todavía es local, el PDF puede guardarse sin vincularlo a ese mensaje. Una clave de operación conserva la idempotencia ante reintentos. [Contrato de ingesta](../backend/RagDocumentEmbeddingServices/README.md) · [Contrato de chat](../backend/RagDocChat/README.md) · [Contrato de exportación](../backend/DocExport/README.md)
+Las fuentes de chat incluyen identificadores de documento y fragmento. La exportación recibe la instantánea desde la web y valida las referencias persistidas cuando se incluyen. Si el mensaje todavía es local, el PDF puede guardarse sin vincularlo a ese mensaje. Una clave de operación conserva la idempotencia ante reintentos. [Contrato de ingesta](../backend/RagDocEmbedding/README.md) · [Contrato de chat](../backend/RagDocChat/README.md) · [Contrato de exportación](../backend/DocExport/README.md)
 
 ## Mapa de servicios
 
@@ -100,7 +100,7 @@ Los puertos son los del host en la configuración local predeterminada.
 | [Frontend](../frontend/README.md) | 3000 | Sesión, biblioteca, chat, gestión e integraciones. |
 | [Auth](../backend/Auth/README.md) | 8001 | Usuarios, permisos, membresías e identidad JWT. |
 | [Chat RAG](../backend/RagDocChat/README.md) | 8002 | Recuperación autorizada y respuestas con fuentes. |
-| [Ingesta](../backend/RagDocumentEmbeddingServices/README.md) | 8003 | Almacenamiento, extracción, indexación y reindexación. |
+| [Ingesta](../backend/RagDocEmbedding/README.md) | 8003 | Almacenamiento, extracción, indexación y reindexación. |
 | [Búsqueda](../backend/DocSearch/README.md) | 8004 | Búsqueda, detalle y selección documental. |
 | [Acceso](../backend/DocAccess/README.md) | 8005 | Contenido, vista previa, descarga y borrado. |
 | [Biblioteca](../backend/DocLibrary/README.md) | 8006 | Carpetas, favoritos y documentos recientes. |

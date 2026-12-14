@@ -33,7 +33,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "embedding",
-        "dir": "backend/RagDocumentEmbeddingServices",
+        "dir": "backend/RagDocEmbedding",
         "test_service": "embedding-tests",
         "audit_service": "",
         "role_service": "embedding-db-role",
