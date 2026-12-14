@@ -78,4 +78,5 @@ def test_readiness_failure_returns_503_without_database_details(workflow, monkey
     monkeypatch.setitem(app.dependency_overrides, get_session, lambda: UnavailableSession())
     response = workflow.client.get("/api/v1/health/db")
     assert response.status_code == 503
+    assert response.headers["cache-control"] == "no-store"
     assert response.json() == {"detail": "Document access database is unavailable."}

@@ -23,8 +23,9 @@ DocumentAccessServices is a FastAPI-based microservice responsible for secure ac
 ### Document Access (Authenticated)
 - `GET /api/v1/documents/{document_id}/preview` — Preview a document (inline)
 - `GET /api/v1/documents/{document_id}/download` — Download a document (attachment)
+- `GET /api/v1/documents/{document_id}/metadata` — Metadatos del documento autorizado para get_document_metadata. Devuelve document_id, filename, status, mime_type, owner_user_id y updated_at. Responde 404 si el documento no existe o no es visible.
 - `GET /api/v1/documents/{document_id}/content` — Get document content (optionally chunked)
-- `DELETE /api/v1/documents/{document_id}` — Delete a document and its file
+- `DELETE /api/v1/documents/{document_id}` — Remove the record and schedule safe cleanup of its file
 
 ### Assignments and notifications (Authenticated)
 

@@ -414,7 +414,11 @@ export function DocumentSearchPage({
     }
   }
 
-  async function updateAssignment(assignment: Assignment, action: string) {
+  async function updateAssignment(
+    assignment: Assignment,
+    action: string,
+    detail = "",
+  ) {
     setActionError("");
     try {
       if (action === "accept")
@@ -423,13 +427,13 @@ export function DocumentSearchPage({
         await rejectAssignment(
           documentAccessClient,
           assignment.assignmentId,
-          "Rechazado desde KronDocs",
+          detail,
         );
       if (action === "sign")
         await signAssignment(
           documentAccessClient,
           assignment.assignmentId,
-          currentUser?.displayName || currentUser?.username || "Firma digital",
+          detail,
         );
       if (action === "cancel")
         await cancelAssignment(documentAccessClient, assignment.assignmentId);
@@ -438,6 +442,7 @@ export function DocumentSearchPage({
         managed.reload(),
         notificationList.reload(),
       ]);
+      return true;
     } catch (caughtError) {
       const requestError = toError(caughtError);
       setActionError(requestError.message);
@@ -448,10 +453,15 @@ export function DocumentSearchPage({
           notificationList.reload(),
         ]);
       }
+      return false;
     }
   }
 
+  const [readingId, setReadingId] = useState("");
   async function readNotification(notification: Notification) {
+    if (readingId) return;
+    setReadingId(notification.notificationId);
+    setActionError("");
     try {
       await markNotificationRead(
         documentAccessClient,
@@ -461,6 +471,8 @@ export function DocumentSearchPage({
     } catch (caughtError) {
       const requestError = toError(caughtError);
       setActionError(requestError.message);
+    } finally {
+      setReadingId("");
     }
   }
 
@@ -512,9 +524,9 @@ export function DocumentSearchPage({
     drive.error ||
     importing.error ||
     actionError ||
-    assigned.error ||
-    managed.error ||
-    notificationList.error ||
+    (isAssignmentsView && assigned.error) ||
+    (isManagedView && managed.error) ||
+    (isNotificationsView && notificationList.error) ||
     library.error;
 
   return (
@@ -679,7 +691,7 @@ export function DocumentSearchPage({
               type="button"
             >
               <Check size={15} />
-              Asignados a mi
+              Asignados a mí
             </button>
             <button
               className={`documents-subtab-btn ${isManagedView ? "active" : ""}`}
@@ -843,6 +855,7 @@ export function DocumentSearchPage({
           {/* Contenedor de Vista de Documentos */}
           {(isAssignmentsView || isManagedView) && (
             <AssignmentWorkflowList
+              key={activeView}
               assignments={
                 isAssignmentsView ? assignedDocuments : managedDocuments
               }
@@ -881,20 +894,25 @@ export function DocumentSearchPage({
                         <button
                           type="button"
                           className="action-button-secondary"
+                          disabled={Boolean(readingId)}
                           onClick={() => readNotification(notification)}
                         >
-                          Marcar como leída
+                          {readingId === notification.notificationId
+                            ? "Marcando…"
+                            : "Marcar como leída"}
                         </button>
                       )}
                       <span>{formatDate(notification.createdAt)}</span>
                     </div>
                   </article>
                 ))}
-                {!notifications.length && !notificationList.loading && (
-                  <div className="empty-documents">
-                    No tienes notificaciones.
-                  </div>
-                )}
+                {!notifications.length &&
+                  !notificationList.loading &&
+                  !notificationList.error && (
+                    <div className="empty-documents">
+                      No tienes notificaciones.
+                    </div>
+                  )}
                 <WorkflowPagination page={notificationList} />
               </div>
             </section>

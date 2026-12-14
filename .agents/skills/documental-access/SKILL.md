@@ -10,3 +10,4 @@ Lee las [instrucciones del ámbito](../../../backend/DocumentAccessServices/AGEN
 1. Revisa autorización, rutas del volumen y reconciliación al cambiar lectura o borrado.
 2. Conserva el protocolo de concurrencia con Ingesta y Biblioteca y los permisos del volumen compartido.
 3. Prueba referencias ajenas y repeticiones o fallos parciales del borrado.
+4. Verifica las respuestas de cada operación en test_access_contract.py y la proyección de metadatos del agente en test_document_permissions.py. Actualiza el [registro de operaciones](../../../backend/DocumentAccessServices/docs/AUDIT.md).

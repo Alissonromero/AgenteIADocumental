@@ -33,6 +33,17 @@ class DocumentAccessRepositoryPg:
             return None
         return self._to_file(document)
 
+    def get_metadata(self, document_id: str):
+        return (
+            self._accessible_documents_query()
+            .filter(DocumentModel.document_id == document_id)
+            .with_entities(
+                DocumentModel.document_id, DocumentModel.filename, DocumentModel.status,
+                DocumentModel.mime_type, DocumentModel.owner_user_id, DocumentModel.updated_at,
+            )
+            .one_or_none()
+        )
+
     def get_content(self, document_id: str, max_chunks: int = 500) -> DocumentContent | None:
         document = self._accessible_documents_query().filter(DocumentModel.document_id == document_id).first()
         if document is None:

@@ -17,6 +17,15 @@ class Page(BaseModel, Generic[T]):
     has_more: bool
 
 
+class DocumentMetadataResponse(BaseModel):
+    document_id: str
+    filename: str
+    status: str
+    mime_type: str
+    owner_user_id: str | None
+    updated_at: datetime
+
+
 class DocumentContentResponse(BaseModel):
     document_id: str
     filename: str

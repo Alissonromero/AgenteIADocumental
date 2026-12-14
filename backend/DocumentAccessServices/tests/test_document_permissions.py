@@ -174,6 +174,15 @@ def test_preview_and_content_share_document_permissions(client, records, signing
         preview = client.get(f"/api/v1/documents/{document_id}/preview", headers=headers)
         content = client.get(f"/api/v1/documents/{document_id}/content", headers=headers)
         assert preview.status_code == content.status_code == (200 if kind in allowed else 404), kind
+        metadata = client.get(f"/api/v1/documents/{document_id}/metadata", headers=headers)
+        assert metadata.status_code == content.status_code, kind
+        if kind in allowed:
+            assert metadata.headers["cache-control"] == "private, no-store"
+            assert set(metadata.json()) == {
+                "document_id", "filename", "status", "mime_type", "owner_user_id", "updated_at",
+            }
+            assert metadata.json()["document_id"] == document_id
+            assert metadata.json()["filename"] == content.json()["filename"]
         if kind in allowed:
             assert preview.text == "Synthetic document"
             assert content.json()["content"] == "Synthetic content"

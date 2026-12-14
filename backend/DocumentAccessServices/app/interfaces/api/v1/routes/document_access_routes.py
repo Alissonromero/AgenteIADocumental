@@ -2,7 +2,7 @@ import re
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 
 from app.application.documents.use_cases.delete_document import DeleteDocument
@@ -23,6 +23,7 @@ from app.interfaces.api.v1.schemas.document_access_schema import (
     DocumentAssignmentEventResponse,
     DocumentAssignmentResponse,
     DocumentContentResponse,
+    DocumentMetadataResponse,
     DocumentDeleteResponse,
     NotificationResponse,
     NotificationStatus,
@@ -31,6 +32,38 @@ from app.interfaces.api.v1.schemas.document_access_schema import (
 )
 
 router = APIRouter()
+
+
+def private_response(response: Response) -> None:
+    response.headers["Cache-Control"] = "private, no-store"
+
+
+def operation_errors(*codes: int) -> dict:
+    descriptions = {
+        400: "Invalid operation",
+        401: "Authentication required",
+        404: "Resource unavailable",
+        409: "Conflicting state",
+        413: "Size limit exceeded",
+        415: "Unsupported preview format",
+        416: "Range not satisfiable",
+        500: "Document operation failed",
+        503: "Identity service unavailable",
+    }
+    return {code: {"description": descriptions[code]} for code in (401, 503, *codes)}
+
+
+
+def file_responses(preview: bool) -> dict:
+    types = INLINE_MIME_TYPES if preview else SUPPORTED_MIME_TYPES | {"application/octet-stream"}
+    content = {mime: {"schema": {"type": "string", "format": "binary"}} for mime in sorted(types)}
+    return {
+        **operation_errors(400, 404, 416, *([415] if preview else [])),
+        200: {"description": "Authorized file", "content": content},
+        206: {"description": "Requested byte range", "content": content},
+    }
+
+
 PageLimit = Annotated[int, Query(ge=1, le=100)]
 PageOffset = Annotated[int, Query(ge=0, le=100_000)]
 
@@ -40,7 +73,7 @@ def _page(rows, converter, limit, offset):
             "offset": offset, "has_more": len(rows) > limit}
 
 
-@router.get("/assigned-to-me", response_model=Page[DocumentAssignmentResponse])
+@router.get("/assigned-to-me", responses=operation_errors(), dependencies=[Depends(private_response)], response_model=Page[DocumentAssignmentResponse])
 def assigned_to_me(
     limit: PageLimit = 50,
     offset: PageOffset = 0,
@@ -49,7 +82,7 @@ def assigned_to_me(
     return _page(repository.list_assigned_to_me(limit + 1, offset), _assignment_response, limit, offset)
 
 
-@router.get("/managed-by-me", response_model=Page[DocumentAssignmentResponse])
+@router.get("/managed-by-me", responses=operation_errors(), dependencies=[Depends(private_response)], response_model=Page[DocumentAssignmentResponse])
 def managed_by_me(
     limit: PageLimit = 50,
     offset: PageOffset = 0,
@@ -58,7 +91,7 @@ def managed_by_me(
     return _page(repository.list_managed_by_me(limit + 1, offset), _assignment_response, limit, offset)
 
 
-@router.get("/notifications", response_model=Page[NotificationResponse])
+@router.get("/notifications", responses=operation_errors(), dependencies=[Depends(private_response)], response_model=Page[NotificationResponse])
 def list_notifications(
     status: NotificationStatus | None = None,
     limit: PageLimit = 50,
@@ -69,7 +102,7 @@ def list_notifications(
     return _page(rows, _notification_response, limit, offset)
 
 
-@router.post("/notifications/{notification_id}/read", response_model=NotificationResponse)
+@router.post("/notifications/{notification_id}/read", responses=operation_errors(404, 413), dependencies=[Depends(private_response)], response_model=NotificationResponse)
 def mark_notification_read(
     notification_id: Identifier,
     repository: DocumentAccessRepositoryPg = Depends(get_document_access_repository),
@@ -77,7 +110,7 @@ def mark_notification_read(
     return _notification_response(repository.mark_notification_read(notification_id))
 
 
-@router.post("/assignments/{assignment_id}/accept", response_model=DocumentAssignmentResponse)
+@router.post("/assignments/{assignment_id}/accept", responses=operation_errors(404, 409, 413), dependencies=[Depends(private_response)], response_model=DocumentAssignmentResponse)
 def accept_assignment(
     assignment_id: Identifier,
     payload: DocumentAssignmentActionRequest | None = None,
@@ -86,7 +119,7 @@ def accept_assignment(
     return _assignment_response(repository.update_assignment_status(assignment_id, "ACCEPTED", reason=payload.reason if payload else None))
 
 
-@router.post("/assignments/{assignment_id}/reject", response_model=DocumentAssignmentResponse)
+@router.post("/assignments/{assignment_id}/reject", responses=operation_errors(400, 404, 409, 413), dependencies=[Depends(private_response)], response_model=DocumentAssignmentResponse)
 def reject_assignment(
     assignment_id: Identifier,
     payload: DocumentAssignmentActionRequest,
@@ -95,7 +128,7 @@ def reject_assignment(
     return _assignment_response(repository.update_assignment_status(assignment_id, "REJECTED", reason=payload.reason))
 
 
-@router.post("/assignments/{assignment_id}/sign", response_model=DocumentAssignmentResponse)
+@router.post("/assignments/{assignment_id}/sign", responses=operation_errors(400, 404, 409, 413), dependencies=[Depends(private_response)], response_model=DocumentAssignmentResponse)
 def sign_assignment(
     assignment_id: Identifier,
     payload: DocumentAssignmentActionRequest,
@@ -104,7 +137,7 @@ def sign_assignment(
     return _assignment_response(repository.update_assignment_status(assignment_id, "SIGNED", signature_value=payload.signature_value))
 
 
-@router.post("/assignments/{assignment_id}/cancel", response_model=DocumentAssignmentResponse)
+@router.post("/assignments/{assignment_id}/cancel", responses=operation_errors(404, 409, 413), dependencies=[Depends(private_response)], response_model=DocumentAssignmentResponse)
 def cancel_assignment(
     assignment_id: Identifier,
     payload: DocumentAssignmentActionRequest | None = None,
@@ -113,7 +146,7 @@ def cancel_assignment(
     return _assignment_response(repository.cancel_assignment(assignment_id, reason=payload.reason if payload else None))
 
 
-@router.get("/assignments/{assignment_id}/events", response_model=Page[DocumentAssignmentEventResponse])
+@router.get("/assignments/{assignment_id}/events", responses=operation_errors(404), dependencies=[Depends(private_response)], response_model=Page[DocumentAssignmentEventResponse])
 def assignment_events(
     assignment_id: Identifier,
     limit: PageLimit = 50,
@@ -126,7 +159,7 @@ def assignment_events(
     return _page(rows, _assignment_event_response, limit, offset)
 
 
-@router.post("/{document_id}/assignments", response_model=DocumentAssignmentResponse)
+@router.post("/{document_id}/assignments", responses=operation_errors(400, 404, 413), dependencies=[Depends(private_response)], response_model=DocumentAssignmentResponse)
 def assign_document(
     document_id: Identifier,
     payload: DocumentAssignmentCreateRequest,
@@ -143,7 +176,7 @@ def assign_document(
     )
 
 
-@router.get("/{document_id}/preview")
+@router.get("/{document_id}/preview", response_class=FileResponse, responses=file_responses(True))
 def preview_document(
     document_id: Identifier,
     use_case: GetDocumentFile = Depends(get_document_file),
@@ -152,7 +185,7 @@ def preview_document(
     return _file_response(document, path)
 
 
-@router.get("/{document_id}/download")
+@router.get("/{document_id}/download", response_class=FileResponse, responses=file_responses(False))
 def download_document(
     document_id: Identifier,
     use_case: GetDocumentFile = Depends(get_document_file),
@@ -178,7 +211,19 @@ def _file_response(document: DocumentFile, path: Path, for_download: bool = Fals
     )
 
 
-@router.get("/{document_id}/content", response_model=DocumentContentResponse)
+@router.get("/{document_id}/metadata", responses=operation_errors(404), dependencies=[Depends(private_response)], response_model=DocumentMetadataResponse)
+def document_metadata(
+    document_id: Identifier,
+    repository: DocumentAccessRepositoryPg = Depends(get_document_access_repository),
+):
+    """Return only the metadata used by the read-only document tool."""
+    metadata = repository.get_metadata(document_id)
+    if metadata is None:
+        raise HTTPException(status_code=404, detail="Document not found.")
+    return metadata
+
+
+@router.get("/{document_id}/content", responses=operation_errors(404, 413), dependencies=[Depends(private_response)], response_model=DocumentContentResponse)
 def document_content(
     document_id: Identifier,
     max_chunks: int = Query(default=500, ge=1, le=MAX_CONTENT_CHUNKS),
@@ -187,7 +232,7 @@ def document_content(
     return _content_response(use_case.execute(document_id=document_id, max_chunks=max_chunks))
 
 
-@router.delete("/{document_id}", response_model=DocumentDeleteResponse)
+@router.delete("/{document_id}", responses=operation_errors(404, 500), dependencies=[Depends(private_response)], response_model=DocumentDeleteResponse)
 def delete_document(
     document_id: Identifier,
     use_case: DeleteDocument = Depends(get_delete_document),

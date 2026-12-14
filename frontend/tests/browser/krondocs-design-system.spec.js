@@ -219,3 +219,112 @@ test("Document assignments view passes WCAG 2.2 AA in dark mode", async ({
   expect(axe.violations).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("received assignments retry the failed page without reporting a false empty state", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "light" });
+  const offsets = [];
+  await page.route("**/documents/assigned-to-me?*", async route => {
+    const offset = Number(new URL(route.request().url()).searchParams.get("offset"));
+    offsets.push(offset);
+    if (offsets.length === 1 || offsets.length === 3)
+      return route.fulfill({ status: 503, json: { detail: "Unavailable" } });
+    return route.fulfill({ json: {
+      items: [{ assignment_id: "test-" + offset, document_id: "sample-" + offset, status: "PENDING" }],
+      limit: 50, offset, has_more: offset === 0,
+    } });
+  });
+  await page.goto("/documents/assignments");
+  const retry = page.getByRole("button", { name: "Reintentar", exact: true });
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("No tienes documentos asignados.")).toHaveCount(0);
+  await retry.press("Enter");
+  await page.getByRole("button", { name: "Cargar más", exact: true }).click();
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("Documento sample-0")).toBeVisible();
+  await retry.click();
+  await expect(page.getByText("Documento sample-1")).toBeVisible();
+  expect(offsets).toEqual([0, 0, 1, 1]);
+  expect(errors).toEqual([]);
+});
+
+test("managed assignments retry an unavailable inbox", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "light" });
+  let failed = true;
+  await page.route("**/documents/managed-by-me?*", route =>
+    failed ? route.fulfill({ status: 503, json: { detail: "Unavailable" } }) : route.fallback());
+  await page.goto("/documents/managed");
+  const retry = page.getByRole("button", { name: "Reintentar", exact: true });
+  await expect(retry).toBeVisible();
+  const empty = page.getByText("Aun no gestionas asignaciones.");
+  await expect(empty).toHaveCount(0);
+  failed = false;
+  await retry.click();
+  await expect(empty).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("notification inbox distinguishes failure from no results", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "dark" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/documents/notifications?*", route =>
+    route.fulfill({ status: 503, json: { detail: "Unavailable" } }), { times: 1 });
+  await page.goto("/documents/notifications");
+  const retry = page.getByRole("button", { name: "Reintentar", exact: true });
+  await expect(retry).toBeVisible();
+  const empty = page.getByText("No tienes notificaciones.");
+  await expect(empty).toHaveCount(0);
+  await retry.click();
+  await expect(empty).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("workflow reason requires explicit input", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "light" });
+  let sent = null;
+  const row = { assignment_id: "task", document_id: "demo", status: "VIEWED" };
+  await page.route("**/documents/assigned-to-me?*", route =>
+    route.fulfill({ json: { items: [row], offset: 0, limit: 50, has_more: false } }));
+  let attempts = 0;
+  await page.route("**/documents/assignments/task/reject", route => {
+    if (++attempts === 1) return route.fulfill({ status: 503, json: {detail:"Unavailable"} });
+    sent = route.request().postDataJSON();
+    row.status = "REJECTED";
+    return route.fulfill({json: row});
+  });
+  await page.goto("/documents/assignments");
+  await page.getByRole("button", { name: "Rechazar", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const confirm = dialog.getByRole("button", {name: "Confirmar"});
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill("  Prueba local  ");
+  await confirm.click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(dialog.getByRole("textbox")).toHaveValue("  Prueba local  ");
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  expect(sent).toEqual({ reason: "Prueba local" });
+  expect(errors).toEqual([]);
+});
+
+test("workflow signature_value requires explicit input", async ({ page }) => {
+  const errors = await setupKronDocsMocks(page, { theme: "light" });
+  let sent = null;
+  const row = { assignment_id: "task", document_id: "demo", status: "ACCEPTED" };
+  await page.route("**/documents/assigned-to-me?*", route =>
+    route.fulfill({ json: { items: [row], offset: 0, limit: 50, has_more: false } }));
+  await page.route("**/documents/assignments/task/sign", route => {
+    sent = route.request().postDataJSON();
+    row.status = "SIGNED";
+    return route.fulfill({json: row});
+  });
+  await page.goto("/documents/assignments");
+  await page.getByRole("button", { name: "Firmar", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const confirm = dialog.getByRole("button", {name: "Confirmar"});
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill("  Prueba local  ");
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  expect(sent).toEqual({ signature_value: "Prueba local" });
+  expect(errors).toEqual([]);
+});
