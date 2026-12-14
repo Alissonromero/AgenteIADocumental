@@ -1,4 +1,4 @@
-"""HTTP adapter to export completed agent runs to PDF via DocumentExportServices (AG-029)."""
+"""HTTP adapter to export completed agent runs to PDF via DocExport (AG-029)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from app.application.tools.registry import redact_secrets
 
 
 class AgentPdfExportClient:
-    """Calls DocumentExportServices POST /api/v1/exports/chat-message/pdf propagating user JWT."""
+    """Calls DocExport POST /api/v1/exports/chat-message/pdf propagating user JWT."""
 
     def __init__(
         self,
@@ -45,7 +45,7 @@ class AgentPdfExportClient:
 
     def export_run_to_pdf(self, *, run: dict[str, Any], user_jwt: str) -> dict[str, Any]:
         if not user_jwt or not user_jwt.strip():
-            raise PermissionError("Missing user JWT for DocumentExportServices.")
+            raise PermissionError("Missing user JWT for DocExport.")
 
         run_id = str(run.get("run_id") or "")
         goal_text = str(run.get("goal") or "").strip()

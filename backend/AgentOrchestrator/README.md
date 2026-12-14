@@ -24,7 +24,7 @@ Puerto local **8019**.
 - `GET /api/v1/agents/runs`, `GET /api/v1/agents/runs/{run_id}` y `GET /api/v1/agents/runs/{run_id}/checkpoints`: historial, detalle y metadatos de checkpoints estrictamente aislados por `(tenant_id, user_id)`.
 - `GET /api/v1/agents/runs/{run_id}/stream`: flujo SSE de pasos, aprobación y estado final.
 - `POST /api/v1/agents/runs/{run_id}/analyze`: análisis determinista de fechas, vencimientos, montos y comparativa de cláusulas sin coste extra de LLM.
-- `GET /api/v1/agents/runs/{run_id}/export?format=markdown|csv` y `POST /api/v1/agents/runs/{run_id}/export-pdf`: exportación directa Markdown/CSV seguro y handoff PDF hacia `DocumentExportServices`.
+- `GET /api/v1/agents/runs/{run_id}/export?format=markdown|csv` y `POST /api/v1/agents/runs/{run_id}/export-pdf`: exportación directa Markdown/CSV seguro y handoff PDF hacia `DocExport`.
 - `POST /api/v1/agents/runs/{run_id}/resume`: aprobación o rechazo humano explícito (Human-in-the-Loop) con handoff a Knowledge Studio.
 - `POST /api/v1/agents/runs/{run_id}/cancel`: cancelación cooperativa verificada antes de cada nodo y herramienta.
 

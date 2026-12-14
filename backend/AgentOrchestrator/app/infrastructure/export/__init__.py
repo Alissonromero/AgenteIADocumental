@@ -1,1 +1,1 @@
-"""DocumentExportServices PDF handoff package (AG-029)."""
+"""DocExport PDF handoff package (AG-029)."""
