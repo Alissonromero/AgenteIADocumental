@@ -13,7 +13,7 @@ from pathlib import Path
 BACKEND_SERVICES = [
     {
         "name": "conversation",
-        "dir": "backend/ConversationServices",
+        "dir": "backend/Conversation",
         "test_service": "conversation-tests",
         "audit_service": "",
         "role_service": "conversation-db-role",

@@ -1,4 +1,4 @@
-# ConversationServices
+# Conversation
 
 Skill del componente: [documental-conversations](../../.agents/skills/documental-conversations/SKILL.md).
 

@@ -1,4 +1,4 @@
-# ConversationServices
+# Conversation
 
 Persiste conversaciones y mensajes privados del chat documental y sus vínculos autorizados.
 

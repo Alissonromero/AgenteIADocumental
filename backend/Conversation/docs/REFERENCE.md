@@ -1,9 +1,9 @@
-# ConversationServices
+# Conversation
 
 > Evidencia transversal fechada: [verificación de entrega](../../../docs/release/README.md). Runtime Python sin pip/ensurepip; comprobación del grafo durante el build, herramientas en test/audit. Los escaneos fechados anteriores conservan su valor histórico y no describen esta imagen.
 
 ## Overview
-ConversationServices is a FastAPI microservice for chat conversations, messages, and document associations. It authenticates requests with Auth access tokens and stores data in PostgreSQL.
+Conversation is a FastAPI microservice for chat conversations, messages, and document associations. It authenticates requests with Auth access tokens and stores data in PostgreSQL.
 
 ## Features
 - Create, list, update, and delete conversations
@@ -121,7 +121,7 @@ docker compose -f docker/docker-compose.yml run --build --rm conversation-tests
 
 ### Dependency and image checks
 
-Run `uvx pip-audit --disable-pip --no-deps -r backend/ConversationServices/requirements.txt` from the repository root to check pinned runtime dependencies. To include transitive packages and the base OS, rebuild with `docker compose -f docker/docker-compose.yml build --pull conversation-service` and scan the runtime image with `trivy image --scanners vuln --severity HIGH,CRITICAL docker-conversation-service`.
+Run `uvx pip-audit --disable-pip --no-deps -r backend/Conversation/requirements.txt` from the repository root to check pinned runtime dependencies. To include transitive packages and the base OS, rebuild with `docker compose -f docker/docker-compose.yml build --pull conversation-service` and scan the runtime image with `trivy image --scanners vuln --severity HIGH,CRITICAL docker-conversation-service`.
 
 On November 4, 2026, `pip-audit` reported zero advisories for the updated direct runtime dependencies. Trivy 0.74.0 found zero high or critical findings in Python packages and nine distinct high CVEs across 45 package findings in Debian 13.7, with no fixed Debian versions listed. The audited runtime image ID was `sha256:bfb291a4e24365b9a36fbfbaddc57df99984b0ef054b510237a6f0e20bab7ef0`.
 

@@ -13,7 +13,7 @@ class ChatHistoryRepositoryPg:
         self._owner_user_id = user_id(current_user)
 
     def get_user_history(self, session_id: str, limit: int = 20) -> list[ChatMessage]:
-        # Primary source of truth: ConversationServices' conversation_messages scoped to owner.
+        # Primary source of truth: Conversation's conversation_messages scoped to owner.
         # Stored assistant answers are excluded because document access may have been revoked.
         conversation_stmt = (
             select(func.left(ConversationMessageModel.content, MAX_HISTORY_MESSAGE_LENGTH))

@@ -15,7 +15,7 @@ if (!args.includes("--project") || project !== "bd-final-check") throw Error("Us
 const destination = path.resolve(args.includes("--out") ? args[args.indexOf("--out") + 1] : ".release-reports/IMAGE_AUDIT.json");
 const scanner = "aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb";
 const services = {
-  "auth-service": ["Auth", 10001], "conversation-service": ["ConversationServices", 10002],
+  "auth-service": ["Auth", 10001], "conversation-service": ["Conversation", 10002],
   "rag-document-chat-service": ["RagDocumentChatServices", 10003],
   "rag-document-embedding-service": ["RagDocumentEmbeddingServices", 10004],
   "document-search-service": ["DocumentSearchServices", 10005],

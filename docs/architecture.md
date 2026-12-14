@@ -105,7 +105,7 @@ Los puertos son los del host en la configuración local predeterminada.
 | [Acceso](../backend/DocAccess/README.md) | 8005 | Contenido, vista previa, descarga y borrado. |
 | [Biblioteca](../backend/DocLibrary/README.md) | 8006 | Carpetas, favoritos y documentos recientes. |
 | [Transferencias](../backend/DocumentTransferServices/README.md) | 8007 | Historial de cargas y descargas. |
-| [Conversaciones](../backend/ConversationServices/README.md) | 8008 | Historial y mensajes de chat. |
+| [Conversaciones](../backend/Conversation/README.md) | 8008 | Historial y mensajes de chat. |
 | [Perfil](../backend/Profile/README.md) | 8015 | Perfil personal y avatar privado. |
 | [Exportación](../backend/DocExport/README.md) | 8016 | PDF, historial propio y descarga. |
 | [Google Drive](../backend/GoogleDriveImportServices/README.md) | 8017 | OAuth con PKCE S256, importación acotada e historial. |
