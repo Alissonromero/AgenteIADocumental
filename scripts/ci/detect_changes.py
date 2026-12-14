@@ -103,7 +103,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "drive",
-        "dir": "backend/GoogleDriveImportServices",
+        "dir": "backend/GoogleDriveImport",
         "test_service": "drive-tests",
         "audit_service": "drive-audit",
         "role_service": "drive-db-role",

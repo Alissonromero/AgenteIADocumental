@@ -463,7 +463,7 @@ services:
 
   google-drive-import-service:
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       dockerfile: Dockerfile
     container_name: google-drive-import-service
     read_only: true
@@ -515,7 +515,7 @@ services:
   drive-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       target: test
     environment:
       DRIVE_TEST_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-}@postgres:5432/documents_db
@@ -533,5 +533,5 @@ services:
       - ../../scripts/drive:/drive-checks:ro
     profiles: ["test"]
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       target: audit

@@ -1,4 +1,4 @@
-# Trabajar en GoogleDriveImportServices
+# Trabajar en GoogleDriveImport
 
 Skill del componente: [documental-drive](../../.agents/skills/documental-drive/SKILL.md).
 

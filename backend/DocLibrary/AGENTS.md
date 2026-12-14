@@ -14,7 +14,7 @@ Lee el [README](README.md), las [reglas raíz](../../AGENTS.md) y la [verificaci
 - Borrar carpetas retira carpetas y asociaciones, nunca documentos ni archivos. Audita relaciones existentes antes de imponer restricciones.
 - Preserva las claves compuestas de propietario y el trigger de estructura: ID, propietario y padre de carpeta son inmutables. Los padres se insertan primero. Reubicar carpetas requiere diseño explícito y pruebas de ciclos.
 - Las pruebas de migración usan `LIBRARY_TEST_DATABASE_URL` administrativo para bases aisladas con UUID; nunca producción. Monta los scripts SQL en solo lectura y conserva la limpieza de cada base creada por la fixture.
-- Al cambiar `document_folder_items`, revisa al escritor de GoogleDriveImportServices. No uses OAuth ni documentos reales para comprobar integridad SQL.
+- Al cambiar `document_folder_items`, revisa al escritor de GoogleDriveImport. No uses OAuth ni documentos reales para comprobar integridad SQL.
 - Al cambiar páginas, respuestas o contadores, actualiza adaptador, hook, DocumentSearchPage y ChatPage juntos. No ocultes incompatibilidades convirtiéndolas en arreglos vacíos.
 - Conserva páginas con desempate por ID y filtros antes del límite. Los conteos son de documentos visibles; no los sustituyas por metadatos. Prueba consultas por lote, no consultas por documento o carpeta, y el descarte de respuestas obsoletas del controlador web.
 - Un favorito ausente en una página parcial no prueba que no exista. Reutiliza los marcadores acotados y privados y comprueba count=0 en altas. Mantén documentado que la interfaz navega raíces y la API admite jerarquía.

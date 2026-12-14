@@ -22,7 +22,7 @@ Codex descubre las skills versionadas en .agents/skills. Los AGENTS.md locales e
 | Conversation | [README](../backend/Conversation/README.md) | [documental-conversations](../.agents/skills/documental-conversations/SKILL.md) |
 | Profile | [README](../backend/Profile/README.md) | [documental-profile](../.agents/skills/documental-profile/SKILL.md) |
 | DocExport | [README](../backend/DocExport/README.md) | [documental-export](../.agents/skills/documental-export/SKILL.md) |
-| GoogleDriveImportServices | [README](../backend/GoogleDriveImportServices/README.md) | [documental-drive](../.agents/skills/documental-drive/SKILL.md) |
+| GoogleDriveImport | [README](../backend/GoogleDriveImport/README.md) | [documental-drive](../.agents/skills/documental-drive/SKILL.md) |
 | KnowledgeStudioServices (opcional) | [README](../backend/KnowledgeStudioServices/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
 | AgentOrchestrator (opcional) | [README](../backend/AgentOrchestrator/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
 | CodeSandboxRunner (opcional) | [README](../backend/CodeSandboxRunner/README.md) | [documental-backend](../.agents/skills/documental-backend/SKILL.md) |
