@@ -6,7 +6,7 @@
 
 Plataforma de código abierto para inteligencia y gestión documental, desarrollada por **BLANDSKRON** (anteriormente denominada *AgenteIADocumental* / *Blandskron Documental*). Permite cargar y organizar documentos, buscar por contenido (vectorial + texto completo) y hacer preguntas con respuestas que citan sus fuentes verificables. Desde la interfaz puedes revisar fragmentos recuperados, activar el modo de lectura editorial (`Source Serif 4`), guardar conversaciones, exportar respuestas a PDF y elegir entre **Groq** (nube) u **Ollama local** sin editar código ni reiniciar contenedores.
 
-La web usa React y TypeScript. Django administra la identidad y once servicios de aplicación cubren el recorrido documental (más los módulos opcionales `KnowledgeStudioServices`, `AgentOrchestratorServices` y `CodeSandboxRunner`). La ingesta y el chat calculan embeddings en CPU (`intfloat/multilingual-e5-small`). PostgreSQL 16 con `pgvector` almacena los vectores y el control de acceso se aplica en el servidor antes de construir el contexto.
+La web usa React y TypeScript. Django administra la identidad y once servicios de aplicación cubren el recorrido documental (más los módulos opcionales `KnowledgeStudio`, `AgentOrchestrator` y `CodeSandboxRunner`). La ingesta y el chat calculan embeddings en CPU (`intfloat/multilingual-e5-small`). PostgreSQL 16 con `pgvector` almacena los vectores y el control de acceso se aplica en el servidor antes de construir el contexto.
 
 ## Video demostrativo End-to-End (con locución en español)
 
@@ -133,7 +133,7 @@ No necesitas crear `.env` manualmente para empezar: `secrets-init` genera secret
   # Modo 3 — Agente + Code Mode en sandbox Deno --deny-all sin red externa
   AGENTS_ENABLED=true CODE_MODE_ENABLED=true STUDIO_ENABLED=true docker compose -f compose.yaml -f docker/compose/studio.yml -f docker/compose/agents.yml -f docker/compose/code-mode.yml --profile studio --profile agents --profile code-mode up -d --build
   ```
-- **Integraciones opcionales.** Consulta [.env.example](.env.example) y [operación de Auth](backend/AuthServices/docs/OPERATIONS.md) para configurar inicio con Google y recuperación por correo. Sin SMTP, el formulario deriva al administrador del espacio. Drive se activa por separado con `GOOGLE_DRIVE_ENABLED=true`.
+- **Integraciones opcionales.** Consulta [.env.example](.env.example) y [operación de Auth](backend/Auth/docs/OPERATIONS.md) para configurar inicio con Google y recuperación por correo. Sin SMTP, el formulario deriva al administrador del espacio. Drive se activa por separado con `GOOGLE_DRIVE_ENABLED=true`.
 
 > **Alcance y notas de seguridad:** Compose publica los puertos solo en loopback (`127.0.0.1`) para desarrollo y uso local; exponerlo a internet requiere TLS/proxy inverso y `AUTH_ENV=production`. La captura de firma incluida en los flujos documentales es un registro interno de aceptación y **no** constituye firma electrónica criptográfica ni legalmente certificada.
 
@@ -151,4 +151,4 @@ Usa las [issues del repositorio](https://github.com/Blandskron/KronDocs/issues) 
 
 ## Licencia y atribuciones
 
-El código y la documentación propios de Blandskron se publican bajo la [licencia MIT](LICENSE) (© 2026 Blandskron). Los componentes de terceros conservan sus propias licencias: Noto Sans ([SIL OFL 1.1](backend/DocumentExportServices/app/infrastructure/pdf/fonts/LICENSE.txt)) y `intfloat/multilingual-e5-small` ([ficha del modelo](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3)).
+El código y la documentación propios de Blandskron se publican bajo la [licencia MIT](LICENSE) (© 2026 Blandskron). Los componentes de terceros conservan sus propias licencias: Noto Sans ([SIL OFL 1.1](backend/DocExport/app/infrastructure/pdf/fonts/LICENSE.txt)) y `intfloat/multilingual-e5-small` ([ficha del modelo](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3)).

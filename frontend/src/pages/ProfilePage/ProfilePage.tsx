@@ -83,7 +83,7 @@ function ProfileEditor({ onNavigate }: PageProps) {
   const [passwordSuccess, setPasswordSuccess] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
 
-  // Hook to connect with ProfileServices microservice
+  // Hook to connect with Profile microservice
   const {
     profile,
     formProfile,
@@ -326,7 +326,7 @@ function ProfileEditor({ onNavigate }: PageProps) {
             {isLoading || !profile ? (
               <div className="profile-loader-box">
                 {isLoading && <Loader2 className="animate-spin" size={32} />}
-                <p role={error ? "alert" : undefined}>
+                <p role={error ? "alert" : "status"}>
                   {error || "Cargando información del perfil..."}
                 </p>
                 {error && (

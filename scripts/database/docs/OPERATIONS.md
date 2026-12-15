@@ -1,6 +1,6 @@
 # Esquema y operación de PostgreSQL
 
-`run_all.sql` coordina el esquema compartido; Django gestiona identidad/sesión de Auth. No ejecutar migraciones individuales fuera del orden y las condiciones documentadas por su servicio. [Auth](../../../backend/AuthServices/README.md) y [reglas del repositorio](../../../AGENTS.md).
+`run_all.sql` coordina el esquema compartido; Django gestiona identidad/sesión de Auth. No ejecutar migraciones individuales fuera del orden y las condiciones documentadas por su servicio. [Auth](../../../backend/Auth/README.md) y [reglas del repositorio](../../../AGENTS.md).
 
 ## Activación vigente
 

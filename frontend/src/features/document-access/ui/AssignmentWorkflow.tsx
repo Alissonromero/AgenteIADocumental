@@ -3,7 +3,7 @@ import type { listUsers } from "@/features/auth/api/user-management.api.ts";
 import { ModalDialog } from "@/shared/components/ModalDialog.tsx";
 import { formatDate } from "@/shared/utils/format.ts";
 import { X } from "lucide-react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import type { Assignment } from "../api/document-access.api.ts";
 interface AssignmentForm {
   userId: string;
@@ -15,7 +15,7 @@ interface WorkflowPage {
   loading: boolean;
   error: string;
   hasMore: boolean;
-  reload: () => void;
+  retry: () => void;
   loadMore: () => void;
 }
 
@@ -28,10 +28,21 @@ export function AssignmentWorkflowList({
 }: {
   assignments: Assignment[];
   mode: "assigned" | "managed";
-  onAction: (assignment: Assignment, action: string) => void;
+  onAction: (
+    assignment: Assignment,
+    action: string,
+    detail?: string,
+  ) => Promise<boolean>;
   onDownload: (assignment: Assignment) => void;
   pagination: WorkflowPage;
 }) {
+  const [review, setReview] = useState<{
+    assignment: Assignment;
+    action: "reject" | "sign";
+    value: string;
+    failed?: boolean;
+  } | null>(null);
+  const [saving, setSaving] = useState(false);
   const isAssigned = mode === "assigned";
   const STATUS_LABELS: Record<string, string> = {
     PENDING: "Pendiente",
@@ -47,7 +58,7 @@ export function AssignmentWorkflowList({
     <section className="documents-list-section">
       <div className="section-header-row">
         <h3>
-          {isAssigned ? "Documentos asignados a mi" : "Documentos que gestiono"}
+          {isAssigned ? "Documentos asignados a mí" : "Documentos que gestiono"}
         </h3>
         <span className="section-header-badge">
           {assignments.length} asignaciones cargadas
@@ -93,30 +104,46 @@ export function AssignmentWorkflowList({
                   Descargar
                 </button>
               )}
-              {isAssigned && assignment.status === "PENDING" && (
-                <>
-                  <button
-                    className="action-button-secondary"
-                    type="button"
-                    onClick={() => onAction(assignment, "reject")}
-                  >
-                    Rechazar
-                  </button>
-                  <button
-                    className="action-button-secondary"
-                    type="button"
-                    onClick={() => onAction(assignment, "sign")}
-                  >
-                    Firmar
-                  </button>
-                  <button
-                    className="action-button-primary"
-                    type="button"
-                    onClick={() => onAction(assignment, "accept")}
-                  >
-                    Aprobar
-                  </button>
-                </>
+              {isAssigned &&
+                ["PENDING", "VIEWED"].includes(assignment.status) && (
+                  <>
+                    <button
+                      className="action-button-secondary"
+                      type="button"
+                      onClick={() =>
+                        setReview({ assignment, action: "reject", value: "" })
+                      }
+                    >
+                      Rechazar
+                    </button>
+                    <button
+                      className="action-button-secondary"
+                      type="button"
+                      onClick={() =>
+                        setReview({ assignment, action: "sign", value: "" })
+                      }
+                    >
+                      Firmar
+                    </button>
+                    <button
+                      className="action-button-primary"
+                      type="button"
+                      onClick={() => onAction(assignment, "accept")}
+                    >
+                      Aprobar
+                    </button>
+                  </>
+                )}
+              {isAssigned && assignment.status === "ACCEPTED" && (
+                <button
+                  type="button"
+                  className="action-button-secondary"
+                  onClick={() =>
+                    setReview({ assignment, action: "sign", value: "" })
+                  }
+                >
+                  Firmar
+                </button>
               )}
               {!isAssigned && assignment.status === "PENDING" && (
                 <button
@@ -130,7 +157,7 @@ export function AssignmentWorkflowList({
             </div>
           </article>
         ))}
-        {!assignments.length && !pagination.loading && (
+        {!assignments.length && !pagination.loading && !pagination.error && (
           <div className="empty-documents">
             {isAssigned
               ? "No tienes documentos asignados."
@@ -138,6 +165,75 @@ export function AssignmentWorkflowList({
           </div>
         )}
       </div>
+      {review && (
+        <ModalDialog
+          className="move-document-modal"
+          aria-labelledby="review-title"
+          onClose={() => {
+            if (!saving) setReview(null);
+          }}
+        >
+          <h3 id="review-title">
+            {review.action === "reject"
+              ? "Rechazar asignación"
+              : "Registrar firma simple"}
+          </h3>
+          <form
+            className="assign-document-form"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (saving || !review.value.trim()) return;
+              setSaving(true);
+              try {
+                if (
+                  await onAction(
+                    review.assignment,
+                    review.action,
+                    review.value.trim(),
+                  )
+                )
+                  setReview(null);
+                else setReview({ ...review, failed: true });
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            <label>
+              {review.action === "reject"
+                ? "Motivo del rechazo"
+                : "Nombre para la firma simple"}
+              <input
+                required
+                maxLength={review.action === "reject" ? 2000 : 4096}
+                value={review.value}
+                disabled={saving}
+                onChange={(event) =>
+                  setReview({ ...review, value: event.target.value })
+                }
+              />
+            </label>
+            {review.failed && (
+              <p role="alert">
+                No se pudo guardar. Revisa el estado de la asignación antes de
+                volver a intentarlo.
+              </p>
+            )}
+            <footer>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setReview(null)}
+              >
+                Volver
+              </button>
+              <button type="submit" disabled={saving || !review.value.trim()}>
+                {saving ? "Guardando…" : "Confirmar"}
+              </button>
+            </footer>
+          </form>
+        </ModalDialog>
+      )}
       <WorkflowPagination page={pagination} />
     </section>
   );
@@ -151,12 +247,12 @@ export function WorkflowPagination({ page }: { page: WorkflowPage }) {
         <button
           type="button"
           className="action-button-secondary"
-          onClick={page.reload}
+          onClick={page.retry}
         >
           Reintentar
         </button>
       )}
-      {page.hasMore && (
+      {page.hasMore && !page.error && (
         <button
           type="button"
           className="action-button-secondary"

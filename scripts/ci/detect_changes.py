@@ -13,7 +13,7 @@ from pathlib import Path
 BACKEND_SERVICES = [
     {
         "name": "conversation",
-        "dir": "backend/ConversationServices",
+        "dir": "backend/Conversation",
         "test_service": "conversation-tests",
         "audit_service": "",
         "role_service": "conversation-db-role",
@@ -23,7 +23,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "rag-chat",
-        "dir": "backend/RagDocumentChatServices",
+        "dir": "backend/RagDocChat",
         "test_service": "rag-chat-tests",
         "audit_service": "",
         "role_service": "rag-chat-db-role",
@@ -33,7 +33,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "embedding",
-        "dir": "backend/RagDocumentEmbeddingServices",
+        "dir": "backend/RagDocEmbedding",
         "test_service": "embedding-tests",
         "audit_service": "",
         "role_service": "embedding-db-role",
@@ -43,7 +43,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "search",
-        "dir": "backend/DocumentSearchServices",
+        "dir": "backend/DocSearch",
         "test_service": "search-tests",
         "audit_service": "",
         "role_service": "search-db-role",
@@ -53,7 +53,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "access",
-        "dir": "backend/DocumentAccessServices",
+        "dir": "backend/DocAccess",
         "test_service": "access-tests",
         "audit_service": "access-audit",
         "role_service": "access-db-role",
@@ -63,7 +63,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "library",
-        "dir": "backend/DocumentLibraryServices",
+        "dir": "backend/DocLibrary",
         "test_service": "library-tests",
         "audit_service": "library-audit",
         "role_service": "library-db-role",
@@ -73,7 +73,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "transfer",
-        "dir": "backend/DocumentTransferServices",
+        "dir": "backend/DocTransfer",
         "test_service": "transfer-tests",
         "audit_service": "transfer-audit",
         "role_service": "transfer-db-role",
@@ -83,7 +83,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "profile",
-        "dir": "backend/ProfileServices",
+        "dir": "backend/Profile",
         "test_service": "profile-tests",
         "audit_service": "profile-audit",
         "role_service": "profile-db-role",
@@ -93,7 +93,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "export",
-        "dir": "backend/DocumentExportServices",
+        "dir": "backend/DocExport",
         "test_service": "export-tests",
         "audit_service": "export-audit",
         "role_service": "export-db-role",
@@ -103,7 +103,7 @@ BACKEND_SERVICES = [
     },
     {
         "name": "drive",
-        "dir": "backend/GoogleDriveImportServices",
+        "dir": "backend/GoogleDriveImport",
         "test_service": "drive-tests",
         "audit_service": "drive-audit",
         "role_service": "drive-db-role",
@@ -181,20 +181,20 @@ def compute_scopes(files: list[str], force_all: bool) -> dict[str, object]:
 
     global_infra = any_starts(*GLOBAL_INFRA_PREFIXES)
     sql_or_pg = any_starts("scripts/database/", "docker/postgres/")
-    compose = global_infra or any_starts("docker/", "backend/AuthServices/Dockerfile")
+    compose = global_infra or any_starts("docker/", "backend/Auth/Dockerfile")
     database = sql_or_pg
-    auth = global_infra or sql_or_pg or any_starts("backend/AuthServices/")
+    auth = global_infra or sql_or_pg or any_starts("backend/Auth/")
     frontend = global_infra or any_starts("frontend/")
     postgres = sql_or_pg or any_starts("scripts/release/verify_postgres_upgrade.mjs")
-    rag_groq = global_infra or any_starts("backend/RagDocumentChatServices/")
+    rag_groq = global_infra or any_starts("backend/RagDocChat/")
     studio_eval = global_infra or any_starts(
-        "backend/KnowledgeStudioServices/",
-        "backend/AgentOrchestratorServices/",
+        "backend/KnowledgeStudio/",
+        "backend/AgentOrchestrator/",
         "scripts/eval/",
         "tests/fixtures/eval_corpus/",
     )
     agents = global_infra or any_starts(
-        "backend/AgentOrchestratorServices/",
+        "backend/AgentOrchestrator/",
         "backend/CodeSandboxRunner/",
         "docker/compose/agents.yml",
         "docker/compose/code-mode.yml",

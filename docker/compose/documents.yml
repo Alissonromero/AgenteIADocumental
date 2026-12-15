@@ -31,7 +31,7 @@ services:
 
   rag-document-chat-service:
     build:
-      context: ../../backend/RagDocumentChatServices
+      context: ../../backend/RagDocChat
       dockerfile: Dockerfile
       additional_contexts:
         e5_model: service:e5-model
@@ -79,7 +79,7 @@ services:
   rag-chat-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/RagDocumentChatServices
+      context: ../../backend/RagDocChat
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://rag_chat_runtime@postgres:5432/documents_db
@@ -105,7 +105,7 @@ services:
 
   rag-document-embedding-service:
     build:
-      context: ../../backend/RagDocumentEmbeddingServices
+      context: ../../backend/RagDocEmbedding
       dockerfile: Dockerfile
       additional_contexts:
         e5_model: service:e5-model
@@ -149,7 +149,7 @@ services:
   embedding-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/RagDocumentEmbeddingServices
+      context: ../../backend/RagDocEmbedding
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://embedding_runtime@postgres:5432/documents_db
@@ -175,7 +175,7 @@ services:
 
   document-search-service:
     build:
-      context: ../../backend/DocumentSearchServices
+      context: ../../backend/DocSearch
       dockerfile: Dockerfile
     container_name: document-search-service
     environment:
@@ -210,7 +210,7 @@ services:
   search-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentSearchServices
+      context: ../../backend/DocSearch
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://document_search_runtime@postgres:5432/documents_db
@@ -238,7 +238,7 @@ services:
 
   document-access-service:
     build:
-      context: ../../backend/DocumentAccessServices
+      context: ../../backend/DocAccess
       dockerfile: Dockerfile
     container_name: document-access-service
     user: "${ACCESS_UID:-${EMBEDDING_UID:-10004}}:${ACCESS_GID:-${EMBEDDING_GID:-10004}}"
@@ -280,13 +280,13 @@ services:
   access-audit:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentAccessServices
+      context: ../../backend/DocAccess
       target: audit
 
   access-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentAccessServices
+      context: ../../backend/DocAccess
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://document_access_runtime@postgres:5432/documents_db
@@ -312,7 +312,7 @@ services:
 
   document-library-service:
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       dockerfile: Dockerfile
     container_name: document-library-service
     cap_drop: [ALL]
@@ -352,13 +352,13 @@ services:
   library-audit:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       target: audit
 
   library-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentLibraryServices
+      context: ../../backend/DocLibrary
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://document_library_runtime@postgres:5432/documents_db
@@ -386,7 +386,7 @@ services:
 
   document-transfer-service:
     build:
-      context: ../../backend/DocumentTransferServices
+      context: ../../backend/DocTransfer
       dockerfile: Dockerfile
     container_name: document-transfer-service
     cap_drop: ["ALL"]
@@ -426,13 +426,13 @@ services:
   transfer-audit:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentTransferServices
+      context: ../../backend/DocTransfer
       target: audit
 
   transfer-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/DocumentTransferServices
+      context: ../../backend/DocTransfer
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://document_transfer_runtime@postgres:5432/documents_db
@@ -463,7 +463,7 @@ services:
 
   google-drive-import-service:
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       dockerfile: Dockerfile
     container_name: google-drive-import-service
     read_only: true
@@ -515,7 +515,7 @@ services:
   drive-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       target: test
     environment:
       DRIVE_TEST_DATABASE_URL: postgresql+psycopg://postgres:${POSTGRES_PASSWORD:-}@postgres:5432/documents_db
@@ -533,5 +533,5 @@ services:
       - ../../scripts/drive:/drive-checks:ro
     profiles: ["test"]
     build:
-      context: ../../backend/GoogleDriveImportServices
+      context: ../../backend/GoogleDriveImport
       target: audit

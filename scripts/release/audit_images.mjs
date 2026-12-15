@@ -15,15 +15,15 @@ if (!args.includes("--project") || project !== "bd-final-check") throw Error("Us
 const destination = path.resolve(args.includes("--out") ? args[args.indexOf("--out") + 1] : ".release-reports/IMAGE_AUDIT.json");
 const scanner = "aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb";
 const services = {
-  "auth-service": ["AuthServices", 10001], "conversation-service": ["ConversationServices", 10002],
-  "rag-document-chat-service": ["RagDocumentChatServices", 10003],
-  "rag-document-embedding-service": ["RagDocumentEmbeddingServices", 10004],
-  "document-search-service": ["DocumentSearchServices", 10005],
-  "document-access-service": ["DocumentAccessServices", 10004],
-  "document-library-service": ["DocumentLibraryServices", 10006],
-  "document-transfer-service": ["DocumentTransferServices", 10007], "profile-service": ["ProfileServices", 10008],
-  "document-export-service": ["DocumentExportServices", 10009],
-  "google-drive-import-service": ["GoogleDriveImportServices", 10010], "blandskron-frontend": [null, 101],
+  "auth-service": ["Auth", 10001], "conversation-service": ["Conversation", 10002],
+  "rag-document-chat-service": ["RagDocChat", 10003],
+  "rag-document-embedding-service": ["RagDocEmbedding", 10004],
+  "document-search-service": ["DocSearch", 10005],
+  "document-access-service": ["DocAccess", 10004],
+  "document-library-service": ["DocLibrary", 10006],
+  "document-transfer-service": ["DocTransfer", 10007], "profile-service": ["Profile", 10008],
+  "document-export-service": ["DocExport", 10009],
+  "google-drive-import-service": ["GoogleDriveImport", 10010], "blandskron-frontend": [null, 101],
   "postgres": [null, 70],
 };
 function docker(argv, input) {
@@ -38,8 +38,8 @@ function inputs(service, folder) {
     const name = `${directory}/${entry.name}`;
     return entry.isDirectory() ? walk(name) : [name];
   });
-  const appFiles = folder === "AuthServices" ? [...walk("backend/AuthServices/core"), ...walk("backend/AuthServices/users"),
-    "backend/AuthServices/entrypoint.sh", "backend/AuthServices/manage.py"] : folder ? walk(`backend/${folder}/app`) : [];
+  const appFiles = folder === "Auth" ? [...walk("backend/Auth/core"), ...walk("backend/Auth/users"),
+    "backend/Auth/entrypoint.sh", "backend/Auth/manage.py"] : folder ? walk(`backend/${folder}/app`) : [];
   const files = service === "postgres" ? walk("docker/postgres")
     : folder ? [`backend/${folder}/Dockerfile`, `backend/${folder}/requirements.txt`, ...appFiles,
       ...(folder.startsWith("RagDocument") ? ["docker/models/e5/Dockerfile"] : [])]

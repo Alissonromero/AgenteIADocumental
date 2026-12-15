@@ -12,14 +12,18 @@ export function LibraryPagination({
       <span>
         {page.items.length} {label} cargados
       </span>
-      {page.hasMore && (
+      {(page.hasMore || page.error) && (
         <button
           type="button"
           className="action-button-secondary"
           disabled={page.loading}
           onClick={onLoadMore}
         >
-          {page.loading ? "Cargando…" : "Cargar más"}
+          {page.loading
+            ? "Cargando…"
+            : page.error
+              ? "Reintentar"
+              : "Cargar más"}
         </button>
       )}
       {page.loading && !page.hasMore && <span> Cargando…</span>}

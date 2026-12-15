@@ -49,6 +49,12 @@
 
 ---
 
+## Iniciativa siguiente — Adopción de KronDesignSystem
+
+La adopción de `@blandskron/design-system` se planifica como iniciativa independiente en [roadmaps/kron-design-system](roadmaps/kron-design-system/README.md), con su propio [roadmap](roadmaps/kron-design-system/ROADMAP.md) y [backlog](roadmaps/kron-design-system/BACKLOG.md). No modifica el estado de las fases anteriores.
+
+---
+
 ## Evidencia de Validación Registrada
 
 | Verificación | Alcance | Resultado observado |

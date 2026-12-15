@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "backend" / "KnowledgeStudioServices"))
+sys.path.insert(0, str(REPO_ROOT / "backend" / "KnowledgeStudio"))
 
 from app.application.studio_runner import StudioJobRequest, execute_studio_job  # noqa: E402
 from app.domain.artifacts import render_evidence_table_csv  # noqa: E402

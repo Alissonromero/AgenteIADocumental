@@ -26,7 +26,7 @@ services:
 
   knowledge-studio-service:
     build:
-      context: ../../backend/KnowledgeStudioServices
+      context: ../../backend/KnowledgeStudio
       dockerfile: Dockerfile
     profiles: ["studio"]
     container_name: knowledge-studio-service

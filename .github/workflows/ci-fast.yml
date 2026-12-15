@@ -279,7 +279,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: backend/AuthServices
+        working-directory: backend/Auth
     env:
       POSTGRES_HOST: 127.0.0.1
       POSTGRES_PASSWORD: test
@@ -302,7 +302,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/AuthServices/requirements.txt
+          cache-dependency-path: backend/Auth/requirements.txt
       - run: python -m pip install -r requirements.txt
       - run: python -m pip check
       - run: python manage.py collectstatic --noinput
@@ -366,14 +366,14 @@ jobs:
     timeout-minutes: 5
     defaults:
       run:
-        working-directory: backend/RagDocumentChatServices
+        working-directory: backend/RagDocChat
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/RagDocumentChatServices/requirements.txt
+          cache-dependency-path: backend/RagDocChat/requirements.txt
       - name: Probar el contrato de Groq con transporte HTTP simulado
         run: |
           python -m pip install -r <(grep -hE '^(openai|pytest)==' requirements.txt requirements-test.txt)
@@ -391,15 +391,15 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/KnowledgeStudioServices/requirements.txt
+          cache-dependency-path: backend/KnowledgeStudio/requirements.txt
       - name: Instalar dependencias mínimas y ejecutar suites de Studio y eval
         run: |
-          python -m pip install -r backend/KnowledgeStudioServices/requirements.txt pytest httpx
+          python -m pip install -r backend/KnowledgeStudio/requirements.txt pytest httpx
           python3 scripts/eval/run_eval_baseline.py
           python3 scripts/eval/run_studio_eval_gate.py
           python -m pytest -q scripts/eval/test_run_eval_real.py
-          PYTHONPATH=backend/KnowledgeStudioServices python -m pytest -q backend/KnowledgeStudioServices/tests
-          PYTHONPATH=backend/AgentOrchestratorServices python -m pytest -q backend/AgentOrchestratorServices/tests
+          PYTHONPATH=backend/KnowledgeStudio python -m pytest -q backend/KnowledgeStudio/tests
+          PYTHONPATH=backend/AgentOrchestrator python -m pytest -q backend/AgentOrchestrator/tests
 
   agents-fast:
     name: Agentes opcionales y Code Mode Sandbox
@@ -413,14 +413,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: backend/AgentOrchestratorServices/requirements.txt
+          cache-dependency-path: backend/AgentOrchestrator/requirements.txt
       - name: Instalar dependencias de agentes, validar lint y ejecutar pruebas de orquestación y sandbox
         run: |
-          python -m pip install -r backend/AgentOrchestratorServices/requirements.txt pytest httpx pyyaml ruff
-          python -m ruff check --select F,E721,W backend/AgentOrchestratorServices/app backend/AgentOrchestratorServices/tests backend/CodeSandboxRunner/tests scripts/ci/check_agents_contract.py scripts/eval/benchmark_agents_budget.py
+          python -m pip install -r backend/AgentOrchestrator/requirements.txt pytest httpx pyyaml ruff
+          python -m ruff check --select F,E721,W backend/AgentOrchestrator/app backend/AgentOrchestrator/tests backend/CodeSandboxRunner/tests scripts/ci/check_agents_contract.py scripts/eval/benchmark_agents_budget.py
           python3 scripts/ci/check_agents_contract.py
           python3 scripts/eval/benchmark_agents_budget.py
-          PYTHONPATH=backend/AgentOrchestratorServices python -m pytest -q backend/AgentOrchestratorServices/tests
+          PYTHONPATH=backend/AgentOrchestrator python -m pytest -q backend/AgentOrchestrator/tests
           python -m pytest -q backend/CodeSandboxRunner/tests
       - name: Validar overlays Docker Compose de agentes y Code Mode
         run: |

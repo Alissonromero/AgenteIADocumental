@@ -21,7 +21,7 @@ services:
 
   auth-migrate:
     build:
-      context: ../../backend/AuthServices
+      context: ../../backend/Auth
       dockerfile: Dockerfile
     environment:
       AUTH_ENV: development
@@ -61,7 +61,7 @@ services:
 
   auth-bootstrap:
     build:
-      context: ../../backend/AuthServices
+      context: ../../backend/Auth
       dockerfile: Dockerfile
     user: "10001:10001"
     environment:
@@ -87,7 +87,7 @@ services:
 
   auth-service:
     build:
-      context: ../../backend/AuthServices
+      context: ../../backend/Auth
       dockerfile: Dockerfile
     container_name: blandskron-auth-service
     environment:

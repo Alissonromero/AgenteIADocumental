@@ -20,7 +20,7 @@ services:
 
   conversation-service:
     build:
-      context: ../../backend/ConversationServices
+      context: ../../backend/Conversation
       dockerfile: Dockerfile
     container_name: conversation-service
     environment:
@@ -58,7 +58,7 @@ services:
   conversation-tests:
     profiles: ["test"]
     build:
-      context: ../../backend/ConversationServices
+      context: ../../backend/Conversation
       target: test
     environment:
       DATABASE_URL: postgresql+psycopg://conversation_runtime@postgres:5432/documents_db

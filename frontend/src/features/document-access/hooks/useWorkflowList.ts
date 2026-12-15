@@ -15,12 +15,14 @@ export function useWorkflowList<
   const nextOffset = useRef(0);
   const request = useRef(0);
   const busy = useRef(false);
+  const lastReset = useRef(true);
 
   const load = useCallback(
     async (reset: boolean) => {
       if (!reset && busy.current) return;
       const version = ++request.current;
       busy.current = true;
+      lastReset.current = reset;
       setLoading(true);
       setError("");
       try {
@@ -64,6 +66,7 @@ export function useWorkflowList<
     hasMore,
     loading,
     error,
+    retry: () => !busy.current && load(lastReset.current),
     reload: () => load(true),
     loadMore: () => load(false),
   };

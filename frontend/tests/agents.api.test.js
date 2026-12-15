@@ -13,7 +13,7 @@ import {
   startAgentRun,
 } from "../src/features/agents/api/agents.api.ts";
 
-test("agents API client targets expected AgentOrchestratorServices endpoints", async () => {
+test("agents API client targets expected AgentOrchestrator endpoints", async () => {
   const calls = [];
   const client = async (path, options) => {
     calls.push({ path, options });

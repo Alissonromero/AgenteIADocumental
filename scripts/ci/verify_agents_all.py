@@ -31,8 +31,8 @@ def main() -> int:
             "check",
             "--select",
             "F,E721,W",
-            "backend/AgentOrchestratorServices/app",
-            "backend/AgentOrchestratorServices/tests",
+            "backend/AgentOrchestrator/app",
+            "backend/AgentOrchestrator/tests",
             "backend/CodeSandboxRunner/tests",
             "scripts/ci/check_agents_contract.py",
             "scripts/ci/verify_agents_all.py",
@@ -47,10 +47,10 @@ def main() -> int:
             "-m",
             "pytest",
             "-q",
-            "backend/AgentOrchestratorServices/tests",
+            "backend/AgentOrchestrator/tests",
             "backend/CodeSandboxRunner/tests",
         ],
-        env_extra={"PYTHONPATH": str(REPO_ROOT / "backend" / "AgentOrchestratorServices")},
+        env_extra={"PYTHONPATH": str(REPO_ROOT / "backend" / "AgentOrchestrator")},
     )
     _run([py, "scripts/ci/check_docs_links.py"])
     print("OK: All Agentic AI backend, sandbox, contract, benchmark and docs checks passed.")

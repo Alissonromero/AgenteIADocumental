@@ -72,3 +72,10 @@ test("library API adapters support folder visibility, versions, diffs, and tags 
   assert.equal((await deleteTag(client, "t1")).deleted, true);
   assert.equal(calls.length, 10);
 });
+
+test("library rejects incompatible version and tag lists",async()=>{
+const invalid=async()=>({});
+await assert.rejects(listDocumentVersions(invalid,"d"),/incompatible/);
+await assert.rejects(listTags(invalid),/incompatible/);
+await assert.rejects(listDocumentTags(invalid,"d"),/incompatible/);
+});

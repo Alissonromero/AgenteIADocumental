@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Security and contract gate for optional AgentOrchestratorServices & CodeSandboxRunner (AG-034)."""
+"""Security and contract gate for optional AgentOrchestrator & CodeSandboxRunner (AG-034)."""
 
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def main() -> int:
             print(f"CONTRACT ERROR: {err}", file=sys.stderr)
         return 1
 
-    print("OK: AgentOrchestratorServices & CodeSandboxRunner security contracts verified.")
+    print("OK: AgentOrchestrator & CodeSandboxRunner security contracts verified.")
     return 0
 
 
