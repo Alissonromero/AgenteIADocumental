@@ -1,1 +1,28 @@
+@layer krondocs-legacy, kron, krondocs-extensions;
+
+@import "@blandskron/design-system/core.css";
+@import "@blandskron/design-system/brands/krondocs.css";
+
+/* Sin capa durante la migración para preservar la prioridad de los estilos actuales. */
 @import "./legacy/index.css";
+
+/* Conservar las métricas y controles actuales hasta migrar cada componente. */
+@layer kron {
+  html.kron {
+    font: revert-layer;
+    overflow-wrap: revert-layer;
+    accent-color: revert-layer;
+  }
+
+  .kron :where(code, pre, kbd) {
+    font-family: revert-layer;
+    font-size: revert-layer;
+  }
+
+  .kron a,
+  .kron a:hover,
+  .kron a:active {
+    color: revert-layer;
+    text-underline-offset: revert-layer;
+  }
+}

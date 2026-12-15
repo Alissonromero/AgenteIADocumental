@@ -34,3 +34,9 @@ Detalle en [GAP_ANALYSIS](GAP_ANALYSIS.md).
 ## 2026-12-15 · KDS-E01-C02-T001
 
 Se movieron las ocho hojas reales, incluida dialogs.css, sin alterar reglas ni orden. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador. Los 30 recursos compilados conservaron sus hashes. La primera comparación mostró diferencias de rasterización en 18 capturas. Al reconstruir con las hojas de ca8fadf y repetir ambos lados en Chromium con GPU y rasterización parcial desactivadas y un hilo de rasterización, coincidieron 72 de 72 PNG (12 flujos sintéticos, dos temas y anchos de 390, 768 y 1280). Para revertir, restaurar el árbol de estilos anterior mediante git revert del commit.
+
+## 2026-12-15 · KDS-E01-C02-T002
+
+Se activaron core.css y brands/krondocs.css en html.kron con data-brand=krondocs. Las hojas anteriores conservan prioridad fuera de capas. Chromium resolvió --kron-bg en #fff y #0d0d0d y --kron-brand-base en #2563eb. La importación inicial modificó las 72 capturas al heredar peso 450. Se preservan temporalmente métricas, ajuste de palabras, color de controles, código y enlaces con revert-layer. Retirar cada excepción al migrar su componente.
+
+Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador. Con el perfil de T001, 72 PNG idénticos a la referencia. CSS inicial gzip de 11,38 a 13,26 kB (+1,88 de 4 kB permitidos). JS inicial gzip sin cambios en 73,88 kB. Para desactivar KDS revertir este commit antes de revertir T001. Se comprobó la aplicación inversa del parche de HTML y CSS con git apply --reverse --check.

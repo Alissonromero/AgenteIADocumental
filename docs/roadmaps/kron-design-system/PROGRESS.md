@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 2/22 | 5/54 | 9 % |
+| E01 Fundamentos e integración técnica | 3/22 | 7/54 | 13 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -23,6 +23,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | 2026-12-15 | E00-C11-T002 y T003 | Identidad aprobada e inicio de E01 autorizado | [Decisiones](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C01-T001 | Paquete fijado y verificado sin importar CSS | [Pruebas y reversión](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C02-T001 | Ocho hojas en legacy, sin cambios visuales | [Validación](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C02-T002 | Núcleo KDS y marca krondocs | [Validación](CHANGELOG.md) |
 
 ## Autorizaciones
 

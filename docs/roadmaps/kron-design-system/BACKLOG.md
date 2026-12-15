@@ -2,7 +2,7 @@
 
 Este archivo es la **única fuente de verdad** del estado de las tareas. Estados válidos: `Pendiente`, `En curso`, `En revisión`, `Completada`, `Bloqueada`, `Descartada`. Cambia el estado en la misma rama de la tarea.
 
-Total: **166 tareas · 418 puntos**. Completadas: 14 (34 pts).
+Total: **166 tareas · 418 puntos**. Completadas: 15 (36 pts).
 
 | ID | Etapa | Ciclo | Título | Prio | Pts | Depende de | Estado |
 |---|---|---|---|---|---:|---|---|
@@ -24,7 +24,7 @@ Total: **166 tareas · 418 puntos**. Completadas: 14 (34 pts).
 | [KDS-E00-C11-T003](stages/E00.md#kds-e00-c11-t003--validar-el-roadmap-y-autorizar-el-inicio-de-la-etapa-1) | E00 | C11 | Validar el roadmap y autorizar el inicio de la Etapa 1 | P0 | 1 | KDS-E00-C11-T002 | Completada |
 | [KDS-E01-C01-T001](stages/E01.md#kds-e01-c01-t001--instalar-blandskrondesign-system010-alpha1-con-versión-exacta) | E01 | C01 | Instalar `@blandskron/design-system@0.1.0-alpha.1` con versión exacta | P0 | 2 | KDS-E00-C11-T003 | Completada |
 | [KDS-E01-C02-T001](stages/E01.md#kds-e01-c02-t001--mover-hojas-legadas-a-styleslegacy-sin-cambio-de-cascada) | E01 | C02 | Mover hojas legadas a `styles/legacy/` sin cambio de cascada | P0 | 3 | KDS-E01-C01-T001 | Completada |
-| [KDS-E01-C02-T002](stages/E01.md#kds-e01-c02-t002--importar-corecss--brandskrondocscss-y-declarar-orden-de-capas) | E01 | C02 | Importar `core.css` + `brands/krondocs.css` y declarar orden de capas | P0 | 2 | KDS-E01-C02-T001 | Pendiente |
+| [KDS-E01-C02-T002](stages/E01.md#kds-e01-c02-t002--importar-corecss--brandskrondocscss-y-declarar-orden-de-capas) | E01 | C02 | Importar `core.css` + `brands/krondocs.css` y declarar orden de capas | P0 | 2 | KDS-E01-C02-T001 | Completada |
 | [KDS-E01-C03-T001](stages/E01.md#kds-e01-c03-t001--unificar-font-face-de-inter-y-jetbrains-mono) | E01 | C03 | Unificar `@font-face` de Inter y JetBrains Mono | P1 | 2 | KDS-E01-C02-T002 | Pendiente |
 | [KDS-E01-C03-T002](stages/E01.md#kds-e01-c03-t002--aplicar-decisiones-de-marca-primaria-y-tipografía-d-02-d-03-d-04) | E01 | C03 | Aplicar decisiones de marca, primaria y tipografía (D-02, D-03, D-04) | P0 | 3 | KDS-E01-C02-T002, KDS-E00-C11-T002 | Pendiente |
 | [KDS-E01-C04-T001](stages/E01.md#kds-e01-c04-t001--crear-kds-bridgecss-neutros-superficies-y-texto) | E01 | C04 | Crear `kds-bridge.css`: neutros, superficies y texto | P0 | 3 | KDS-E01-C02-T002 | Pendiente |
