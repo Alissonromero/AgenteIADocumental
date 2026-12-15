@@ -155,16 +155,17 @@ async function setupKronDocsMocks(page, { theme = null } = {}) {
   return errors;
 }
 
-test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, and supports editorial reading mode", async ({
+test("KronDocs follows a dark system by default, loads SVG brand isotipo, switches themes, and supports editorial reading mode", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   const errors = await setupKronDocsMocks(page, { theme: null });
   await page.goto("/");
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute(
     "data-theme-preference",
-    "dark",
+    "system",
   );
   await expect(page).toHaveTitle(/KronDocs$/);
 
@@ -478,4 +479,30 @@ test("KDS preserves spacing and respects reduced motion", async ({ page }) => {
   expect(await durations()).toEqual([160, 160, 160]);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(durations).toEqual([0, 0, 0]);
+});
+
+test("saved dark palette is present before React loads on reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await setupKronDocsMocks(page, { theme: "dark" });
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  await page.route("**/assets/*.js", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("#root")).toBeEmpty();
+  const root = page.locator("html.kron[data-brand=krondocs]");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await expect(root).toHaveCSS("background-color", "rgb(13, 13, 13)");
+});
+
+test("system preference follows live palette changes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await setupKronDocsMocks(page);
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveAttribute("data-theme-preference", "system");
 });

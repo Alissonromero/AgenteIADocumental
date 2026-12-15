@@ -1,5 +1,12 @@
 import type { PropsWithChildren } from "react";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 
 export type Theme = "light" | "dark";
 export type ThemePreference = Theme | "system";
@@ -27,19 +34,8 @@ function getSystemTheme(): Theme {
 }
 
 function initialPreference(): ThemePreference {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      return stored;
-    }
-    const legacy = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
-    if (legacy === "light" || legacy === "dark") {
-      return legacy;
-    }
-  } catch {
-    /* Storage can be unavailable in private contexts. */
-  }
-  return "dark";
+  const stored = document.documentElement.dataset.themePreference;
+  return stored === "dark" || stored === "light" ? stored : "system";
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {
@@ -63,10 +59,12 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const theme: Theme = preference === "system" ? systemTheme : preference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themePreference = preference;
-    document.documentElement.style.colorScheme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#ffffff");
     try {
       localStorage.setItem(THEME_STORAGE_KEY, preference);
       localStorage.setItem(LEGACY_THEME_STORAGE_KEY, theme);

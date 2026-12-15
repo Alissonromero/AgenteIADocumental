@@ -1,0 +1,10 @@
+/* Match KDS --kron-bg while the application bundle loads. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0d0d0d;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  background-color: #fff;
+}
