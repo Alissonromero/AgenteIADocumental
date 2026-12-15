@@ -4,7 +4,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
-| E00 Investigación y diagnóstico | 10/16 | 27/38 | 71 % |
+| E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
 | E01 Fundamentos e integración técnica | 0/22 | 0/54 | 0 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
@@ -20,12 +20,13 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Fecha | Tarea(s) | Resultado | Evidencia |
 |---|---|---|---|
 | 2026-12-14 | E00 (C01–C04, C05-T001, C06-T001, C08–C10, C11-T001) | Investigación y roadmap documentados | Documentos de esta carpeta, baseline/ |
+| 2026-12-15 | E00-C11-T002 y T003 | Identidad aprobada e inicio de E01 autorizado | [Decisiones](CHANGELOG.md) |
 
 ## Autorizaciones
 
 | Fecha | Alcance autorizado | Persona |
 |---|---|---|
-| — | Pendiente: aprobación de D-01..D-06 y de la Etapa 1 | — |
+| 2026-12-15 | D-01 a D-06 e inicio de E01 desde KDS-E01-C01-T001. Solo frontend y seguimiento documental, con publicación directa en develop. | Blandskron |
 
 ## Incidencias preexistentes
 

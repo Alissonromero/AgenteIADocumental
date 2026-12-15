@@ -6,7 +6,7 @@ Jerarquía: **Roadmap → Etapas → Ciclos → Tareas → Subtareas (pasos) →
 
 | Etapa | Nombre | Ciclos | Tareas | Puntos | Completados | Ficha |
 |---|---|---:|---:|---:|---:|---|
-| E00 | Investigación y diagnóstico | 11 | 16 | 38 | 27 | [E00](stages/E00.md) |
+| E00 | Investigación y diagnóstico | 11 | 16 | 38 | 29 | [E00](stages/E00.md) |
 | E01 | Fundamentos e integración técnica | 11 | 22 | 54 | 0 | [E01](stages/E01.md) |
 | E02 | Componentes fundamentales | 16 | 21 | 54 | 0 | [E02](stages/E02.md) |
 | E03 | Landing pública e identidad comercial | 14 | 15 | 25 | 0 | [E03](stages/E03.md) |
@@ -16,7 +16,7 @@ Jerarquía: **Roadmap → Etapas → Ciclos → Tareas → Subtareas (pasos) →
 | E07 | Administración y gestión empresarial | 12 | 13 | 35 | 0 | [E07](stages/E07.md) |
 | E08 | Calidad, accesibilidad y rendimiento | 17 | 17 | 43 | 0 | [E08](stages/E08.md) |
 | E09 | Consolidación y Production Readiness | 15 | 16 | 39 | 0 | [E09](stages/E09.md) |
-| **Total** | | **135** | **166** | **418** | **27** | |
+| **Total** | | **135** | **166** | **418** | **29** | |
 
 Distribución de prioridades: P0: 35 tareas / 107 pts, P1: 75 tareas / 194 pts, P2: 43 tareas / 97 pts, P3: 13 tareas / 20 pts.
 
@@ -81,4 +81,4 @@ Prohibido: avanzar automáticamente de ciclo o etapa; implementar varias funcion
 
 ## 4. Siguiente tarea
 
-La siguiente tarea es la primera `Pendiente` de BACKLOG cuyas dependencias estén completadas, respetando la prioridad (P0 antes que P1). Al cierre de E00 son **KDS-E00-C11-T002** (decisiones de identidad) y **KDS-E00-C11-T003** (autorización). La primera tarea de implementación será **KDS-E01-C01-T001**.
+La siguiente tarea es la primera `Pendiente` de BACKLOG cuyas dependencias estén completadas, respetando la prioridad (P0 antes que P1). El 15 de diciembre de 2026 se aprobaron las decisiones de identidad y el inicio de E01. La entrega se realiza directamente en develop por instrucción de Blandskron. Primera tarea autorizada en E01: **KDS-E01-C01-T001**.

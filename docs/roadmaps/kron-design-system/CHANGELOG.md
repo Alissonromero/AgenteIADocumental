@@ -11,15 +11,15 @@ Formato: fecha, tipo (`docs`, `decisión`, `tarea`, `ajuste`) y descripción. La
 - 24 propuestas de mejora para KDS (FB-01..FB-24), sin cambios en el repositorio de KDS.
 - Sin cambios en código funcional, dependencias ni configuración.
 
-## Decisiones pendientes
+## 2026-12-15 · Decisiones de identidad aprobadas por Blandskron
 
-| ID | Decisión | Recomendación | Estado |
+| ID | Decisión | Criterio aprobado | Estado |
 |---|---|---|---|
-| D-01 | Glassmorphism | Retirar | Pendiente |
-| D-02 | Color de marca | Adoptar `krondocs` de KDS y validar contraste | Pendiente |
-| D-03 | Botón primario | Monocromo KDS o marca | Pendiente |
-| D-04 | Tipografía Sora | Inter en UI; Sora solo en landing y marca | Pendiente |
-| D-05 | Tema por defecto | `system` | Pendiente |
-| D-06 | Subrayado en hover de botón | Proponer cambio a KDS (FB) | Pendiente |
+| D-01 | Glassmorphism | Retirar | Aprobada |
+| D-02 | Color de marca | Adoptar `krondocs` de KDS y validar contraste | Aprobada |
+| D-03 | Botón primario | Monocromo KDS para acciones generales y azul de marca para la principal | Aprobada |
+| D-04 | Tipografía Sora | Inter en UI; Sora solo en landing y marca | Aprobada |
+| D-05 | Tema por defecto | `system` | Aprobada |
+| D-06 | Subrayado en hover de botón | Proponer variante sin subrayado en botones con icono (FB-03) | Aprobada |
 
 Detalle en [GAP_ANALYSIS](GAP_ANALYSIS.md).

@@ -4,8 +4,8 @@ Investigación, análisis y plan de adopción de [KronDesignSystem](RESEARCH.md)
 
 ## Estado
 
-- Etapa 0 (investigación y diagnóstico): mayoritariamente completada; quedan pendientes la línea base de rutas restantes, la prueba manual de accesibilidad, el análisis del bundle, Lighthouse y las aprobaciones.
-- Etapas 1–9: pendientes de autorización.
+- Etapa 0 (investigación y diagnóstico): mayoritariamente completada; quedan pendientes la línea base de rutas restantes, la prueba manual de accesibilidad, el análisis del bundle y Lighthouse.
+- Etapa 1 iniciada con publicación directa en develop. Las etapas 2 a 9 quedan fuera de esta entrega.
 - Estado por tarea: **[BACKLOG](BACKLOG.md)** (fuente única). Resumen: [PROGRESS](PROGRESS.md).
 
 ## Índice
