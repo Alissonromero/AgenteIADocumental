@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 0/22 | 0/54 | 0 % |
+| E01 Fundamentos e integración técnica | 1/22 | 2/54 | 4 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -21,6 +21,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 |---|---|---|---|
 | 2026-12-14 | E00 (C01–C04, C05-T001, C06-T001, C08–C10, C11-T001) | Investigación y roadmap documentados | Documentos de esta carpeta, baseline/ |
 | 2026-12-15 | E00-C11-T002 y T003 | Identidad aprobada e inicio de E01 autorizado | [Decisiones](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C01-T001 | Paquete fijado y verificado sin importar CSS | [Pruebas y reversión](CHANGELOG.md) |
 
 ## Autorizaciones
 

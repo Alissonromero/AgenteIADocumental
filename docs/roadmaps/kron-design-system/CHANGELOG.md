@@ -23,3 +23,10 @@ Formato: fecha, tipo (`docs`, `decisión`, `tarea`, `ajuste`) y descripción. La
 | D-06 | Subrayado en hover de botón | Proponer variante sin subrayado en botones con icono (FB-03) | Aprobada |
 
 Detalle en [GAP_ANALYSIS](GAP_ANALYSIS.md).
+
+## 2026-12-15 · KDS-E01-C01-T001
+
+- npm ls confirmó `@blandskron/design-system@0.1.0-alpha.1` como dependencia directa exacta. El SHA-512 coincide con [la estrategia](INTEGRATION_STRATEGY.md). npm audit --omit=dev informó cero vulnerabilidades.
+- Formato, ESLint, tipos, comprobación de formato y build correctos. Pasaron 150 pruebas unitarias y 56 de Chromium con contratos sintéticos.
+- Sin importación de CSS ni rutas afectadas. Los 30 archivos de dist/assets coincidieron en nombre y SHA-256 antes y después. No se generaron capturas nuevas.
+- npm ci --ignore-scripts en un directorio aislado instaló la versión esperada. La aplicación inversa del diff de ambos manifiestos recuperó los hashes originales de Git. Para deshacer en develop, revertir el commit de instalación y ejecutar npm ci en frontend.
