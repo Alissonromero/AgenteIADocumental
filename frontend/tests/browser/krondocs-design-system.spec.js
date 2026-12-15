@@ -345,3 +345,44 @@ test("library folders retry without an incorrect empty message", async ({ page }
   await expect(empty).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("KDS loads Latin fonts once and keeps extended glyphs local", async ({
+  page,
+}) => {
+  await setupKronDocsMocks(page, { theme: "light" });
+  const fonts = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "font" && response.ok())
+      fonts.push(new URL(response.url()).pathname);
+  });
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  async function loadSample(sample) {
+    return page.evaluate(async (text) => {
+      const families = await Promise.all(
+        ["Inter", "JetBrains Mono"].map(async (family) => {
+          const faces = await document.fonts.load(
+            '400 16px "' + family + '"',
+            text,
+          );
+          return faces.some(
+            (face) =>
+              face.family.replaceAll('"', "") === family &&
+              face.status === "loaded",
+          );
+        }),
+      );
+      await document.fonts.ready;
+      return families;
+    }, sample);
+  }
+  expect(await loadSample("Diseño y documentación")).toEqual([true, true]);
+  for (const family of ["inter", "jetbrains-mono"]) {
+    expect(
+      fonts.filter((path) => path.startsWith("/assets/" + family + "-")),
+    ).toHaveLength(1);
+  }
+  expect(await loadSample("ŁąŽŠĐŞİŐčř")).toEqual([true, true]);
+  expect(fonts).toContain("/fonts/inter-variable.woff2");
+  expect(fonts).toContain("/fonts/jetbrains-mono-latin-ext.woff2");
+});

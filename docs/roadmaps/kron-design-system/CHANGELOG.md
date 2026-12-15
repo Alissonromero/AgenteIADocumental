@@ -57,3 +57,9 @@ La interfaz usa Inter, salvo la identidad en Sora y las familias editorial y de 
 Formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador con controles axe. Se regeneraron 72 capturas locales sintéticas en ambos temas y tres anchos. Las 72 cambiaron frente a C02. Revertir el commit del puente para restaurar la identidad anterior.
 
 Axe detectó 4,19:1 en la descripción de plantilla activa de Studio. Se limitó la opacidad reducida a plantillas sin seleccionar. La descripción seleccionada obtuvo 5,17:1 en ambos temas.
+
+## 2026-12-15 · KDS-E01-C03-T001
+
+Inter y JetBrains Mono usan los archivos latinos de KDS. En Chromium con datos sintéticos, cada tema solicitó una vez Inter (48 368 bytes frente a 352 240) y una vez JetBrains Mono (40 404 bytes en ambos casos) para la muestra española. Al añadir ŁąŽŠĐŞİŐčř se solicitaron bajo demanda los dos respaldos locales. Se mantienen los archivos públicos porque la landing también los referencia. Los pesos CSS del respaldo de Inter y de KDS deben coincidir (100–800) para que Chromium elija el subconjunto correcto.
+
+A 16 px y peso 400, «Información, acción y diseño» pasó de 215,66 a 217,92 px en Inter. JetBrains Mono conservó 268,81 px. Las 72 imágenes cambiaron al sustituir Inter. Revisión visual puntual en móvil de acceso y chat, sin recortes en los textos revisados. CSS inicial 13,61 kB gzip. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 57 de Chromium, incluida la comprobación de carga local de fuentes en krondocs-design-system.spec.js. Para revertir, deshacer el commit de fuentes antes que el del puente.
