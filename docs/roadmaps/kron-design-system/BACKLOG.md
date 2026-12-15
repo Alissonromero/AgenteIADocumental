@@ -2,7 +2,7 @@
 
 Este archivo es la **única fuente de verdad** del estado de las tareas. Estados válidos: `Pendiente`, `En curso`, `En revisión`, `Completada`, `Bloqueada`, `Descartada`. Cambia el estado en la misma rama de la tarea.
 
-Total: **166 tareas · 418 puntos**. Completadas: 32 (79 pts).
+Total: **166 tareas · 418 puntos**. Completadas: 33 (82 pts).
 
 | ID | Etapa | Ciclo | Título | Prio | Pts | Depende de | Estado |
 |---|---|---|---|---|---:|---|---|
@@ -42,7 +42,7 @@ Total: **166 tareas · 418 puntos**. Completadas: 32 (79 pts).
 | [KDS-E01-C09-T002](stages/E01.md#kds-e01-c09-t002--integrar-regresión-visual-en-ci-con-artefactos-de-diff) | E01 | C09 | Integrar regresión visual en CI con artefactos de diff | P1 | 3 | KDS-E01-C09-T001 | Completada |
 | [KDS-E01-C10-T001](stages/E01.md#kds-e01-c10-t001--validar-build-docker-y-presupuestos-con-kds) | E01 | C10 | Validar build Docker y presupuestos con KDS | P0 | 2 | KDS-E01-C02-T002 | Completada |
 | [KDS-E01-C10-T002](stages/E01.md#kds-e01-c10-t002--prueba-offline-sin-orígenes-externos-en-runtime) | E01 | C10 | Prueba offline: sin orígenes externos en runtime | P1 | 2 | KDS-E01-C10-T001 | Completada |
-| [KDS-E01-C11-T001](stages/E01.md#kds-e01-c11-t001--piloto-migrar-la-tabla-y-la-barra-de-auditoría-a-adaptadores) | E01 | C11 | Piloto: migrar la tabla y la barra de Auditoría a adaptadores | P0 | 3 | KDS-E01-C08-T001, KDS-E01-C09-T001, KDS-E01-C04-T001 | Pendiente |
+| [KDS-E01-C11-T001](stages/E01.md#kds-e01-c11-t001--piloto-migrar-la-tabla-y-la-barra-de-auditoría-a-adaptadores) | E01 | C11 | Piloto: migrar la tabla y la barra de Auditoría a adaptadores | P0 | 3 | KDS-E01-C08-T001, KDS-E01-C09-T001, KDS-E01-C04-T001 | Completada |
 | [KDS-E01-C11-T002](stages/E01.md#kds-e01-c11-t002--retrospectiva-del-piloto-y-ajuste-del-roadmap) | E01 | C11 | Retrospectiva del piloto y ajuste del roadmap | P1 | 1 | KDS-E01-C11-T001 | Pendiente |
 | [KDS-E02-C01-T001](stages/E02.md#kds-e02-c01-t001--escala-tipográfica-sobre-tokens-kds) | E02 | C01 | Escala tipográfica sobre tokens KDS | P1 | 3 | KDS-E01-C11-T002 | Pendiente |
 | [KDS-E02-C01-T002](stages/E02.md#kds-e02-c01-t002--adaptador-icon-para-lucide-react-con-tamaños-tokenizados) | E02 | C01 | Adaptador `Icon` para `lucide-react` con tamaños tokenizados | P2 | 2 | KDS-E02-C01-T001 | Pendiente |

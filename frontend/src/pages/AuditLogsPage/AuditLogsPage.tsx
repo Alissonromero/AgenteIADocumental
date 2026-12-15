@@ -5,7 +5,7 @@ import {
   fetchAuditLogs,
   type AuditLogEntry,
 } from "@/features/audit-logs/api/audit-logs.api.ts";
-import { Button } from "@/shared/components/Button/Button.tsx";
+import { KdsButton, KdsTable, KdsTextInput } from "@/shared/ui/kds/index";
 import { PageHeader } from "@/shared/components/PageHeader/PageHeader.tsx";
 import { PageState } from "@/shared/components/PageState.tsx";
 import { useSidebarState } from "@/shared/hooks/useSidebarState.ts";
@@ -14,6 +14,8 @@ import { toError } from "@/shared/lib/errors.ts";
 import { Sidebar } from "@/widgets/Sidebar/Sidebar.tsx";
 import { Download, RefreshCw, ShieldAlert } from "lucide-react";
 import { useCallback, useDeferredValue, useEffect, useState } from "react";
+
+import "@/shared/styles/extensions/audit.css";
 
 const PAGE_SIZE = 50;
 
@@ -137,41 +139,44 @@ export function AuditLogsPage({ onNavigate }: PageProps) {
           title="Auditoría de seguridad"
           description="Registro persistente de cambios administrativos (IA, permisos y operaciones críticas) sin exposición de secretos."
           icon={<ShieldAlert size={20} />}
-          actions={
-            <div className="ui-toolbar-row">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleExportCsv}
-                disabled={loading || items.length === 0}
-              >
-                <Download size={15} aria-hidden="true" />
-                Exportar CSV
-              </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => void loadLogs()}
-                disabled={loading}
-              >
-                <RefreshCw size={15} aria-hidden="true" />
-                Actualizar ({total})
-              </Button>
-            </div>
-          }
         />
-
-        <div className="ui-toolbar-row">
-          <label htmlFor="audit-action-filter">Filtrar acción:</label>
-          <input
-            id="audit-action-filter"
-            placeholder="ej. ai_settings_write"
-            value={actionFilter}
-            onChange={(event) => {
-              setActionFilter(event.target.value);
-              setOffset(0);
-            }}
-          />
+        <div
+          className="audit-controls"
+          role="group"
+          aria-label="Controles de auditoría"
+        >
+          <label className="audit-filter">
+            Filtrar acción
+            <KdsTextInput
+              id="audit-action-filter"
+              placeholder="ej. ai_settings_write"
+              value={actionFilter}
+              onChange={(event) => {
+                setActionFilter(event.target.value);
+                setOffset(0);
+              }}
+            />
+          </label>
+          <div className="audit-actions">
+            <KdsButton
+              type="button"
+              variant="secondary"
+              onClick={handleExportCsv}
+              disabled={loading || !!error || items.length === 0}
+            >
+              <Download size={15} aria-hidden="true" />
+              Exportar CSV
+            </KdsButton>
+            <KdsButton
+              type="button"
+              variant="secondary"
+              onClick={() => void loadLogs()}
+              disabled={loading}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Actualizar
+            </KdsButton>
+          </div>
         </div>
 
         {loading && <PageState title="Cargando auditoría…" loading />}
@@ -185,48 +190,76 @@ export function AuditLogsPage({ onNavigate }: PageProps) {
         )}
 
         {!loading && !error && (
-          <section className="settings-ai-card" aria-label="Tabla de auditoría">
+          <section
+            className="audit-results"
+            aria-label="Resultados de auditoría"
+          >
             {items.length === 0 ? (
-              <p className="settings-ai-meta">
+              <p className="audit-empty" role="status">
                 <ShieldAlert size={15} aria-hidden="true" /> Sin eventos
                 registrados para el filtro actual.
               </p>
             ) : (
-              <div className="ui-table-scroll">
-                <table className="ui-data-table">
-                  <thead>
-                    <tr>
-                      <th>Fecha UTC</th>
-                      <th>Acción</th>
-                      <th>Recurso</th>
-                      <th>Actor</th>
-                      <th>Detalle</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {items.map((row) => (
-                      <tr key={row.audit_id}>
-                        <td>{row.created_at}</td>
-                        <td>
-                          <code>{row.action}</code>
-                        </td>
-                        <td>{row.resource_type}</td>
-                        <td>{row.actor_user_id || "-"}</td>
-                        <td>
-                          <code>{JSON.stringify(row.metadata)}</code>
-                        </td>
+              <>
+                <div className="audit-summary">
+                  <strong>Eventos</strong>
+                  <span>{total}</span>
+                </div>
+                <div
+                  className="audit-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Tabla de auditoría con desplazamiento horizontal"
+                >
+                  <KdsTable aria-label="Eventos de auditoría">
+                    <thead>
+                      <tr>
+                        <th scope="col">Fecha UTC</th>
+                        <th scope="col">Acción</th>
+                        <th scope="col">Recurso</th>
+                        <th scope="col">Actor</th>
+                        <th scope="col">Detalle</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {items.map((row) => (
+                        <tr key={row.audit_id}>
+                          <td>
+                            <time dateTime={row.created_at}>
+                              {row.created_at.replace(
+                                /^(\d{4}-\d\d-\d\d)T/,
+                                "$1 ",
+                              )}
+                            </time>
+                          </td>
+                          <td>
+                            <code>
+                              {row.action.split(/(?<=_)/).map((part, index) => (
+                                <span key={index}>
+                                  {part}
+                                  <wbr />
+                                </span>
+                              ))}
+                            </code>
+                          </td>
+                          <td>{row.resource_type}</td>
+                          <td>{row.actor_user_id || "-"}</td>
+                          <td>
+                            <code>{JSON.stringify(row.metadata)}</code>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </KdsTable>
+                </div>
+              </>
             )}
             {total > PAGE_SIZE && (
-              <div
-                className="ui-toolbar-row"
+              <nav
+                className="audit-pagination"
                 aria-label="Paginación de auditoría"
               >
-                <Button
+                <KdsButton
                   type="button"
                   variant="secondary"
                   disabled={offset === 0 || loading}
@@ -235,20 +268,20 @@ export function AuditLogsPage({ onNavigate }: PageProps) {
                   }
                 >
                   Anterior
-                </Button>
+                </KdsButton>
                 <span className="settings-ai-meta">
                   Mostrando {offset + 1}–
                   {Math.min(offset + items.length, total)} de {total}
                 </span>
-                <Button
+                <KdsButton
                   type="button"
                   variant="secondary"
                   disabled={offset + PAGE_SIZE >= total || loading}
                   onClick={() => setOffset((prev) => prev + PAGE_SIZE)}
                 >
                   Siguiente
-                </Button>
-              </div>
+                </KdsButton>
+              </nav>
             )}
           </section>
         )}

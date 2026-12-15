@@ -18,3 +18,10 @@ El botón usa `type="button"` y la variante primaria por defecto. Solicita `subm
 - Amplía [las pruebas de HTML](../../../../tests/kds-adapters.test.js) para cada variante. El render de servidor comprueba atributos. Al integrar un consumidor, verifica foco, teclado y eventos en navegador.
 
 Esta plantilla no cambia los consumidores actuales. La matriz de compatibilidad documenta las reglas globales que aún tienen prioridad.
+
+## Patrón validado en Auditoría
+
+- `KdsTextInput` conserva las propiedades de un campo de texto y la referencia a HTMLInputElement. Encierra el control en un label visible o vincúlalo con htmlFor. El filtro y sus efectos pertenecen a la página.
+- `KdsTable` conserva el marcado nativo. Dale un nombre, usa th con scope y sitúa la tabla en una región etiquetada con foco visible cuando necesite desplazamiento. Comprueba la flecha derecha y la salida con Mayús + Tab.
+- Mantén las extensiones específicas bajo selectores del consumidor. Antes de eliminar CSS compartido, busca usos en otras rutas y en contenido generado, como las tablas Markdown del chat.
+- Prueba los estados de carga, datos, vacío y error. Evita exportar filas anteriores cuando la consulta actual haya fallado. Verifica la descarga con datos sintéticos.
