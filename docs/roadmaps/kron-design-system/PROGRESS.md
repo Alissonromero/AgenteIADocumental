@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 21/22 | 53/54 | 98 % |
+| E01 Fundamentos e integración técnica | 22/22 | 54/54 | 100 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -42,6 +42,11 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | 2026-12-15 | KDS-E01-C10-T001 | Build Docker y presupuestos | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C10-T002 | Carga sin red externa | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C11-T001 | Piloto de Auditoría | [Validación](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C11-T002 | Retrospectiva de Auditoría | [Validación](CHANGELOG.md) |
+
+## Revisión de E01
+
+Ejecución técnica completa. Revisión de Blandskron pendiente según [la puerta de etapa](QUALITY_GATES.md). Revisar en particular las [capturas de Auditoría](CHANGELOG.md#2026-12-15--kds-e01-c11-t001) y el desplazamiento interno en móvil.
 
 ## Autorizaciones
 
@@ -57,6 +62,6 @@ Fallos o defectos detectados antes de la migración, que no deben atribuirse a K
 |---|---|---|
 | PRE-01 | Doble botón de menú en móvil | VISUAL_AUDIT VA-01 |
 | PRE-02 | Barra lateral expandida en tablet de 768 px | VISUAL_AUDIT VA-02 |
-| PRE-03 | Columna de detalle cortada en Auditoría | VISUAL_AUDIT VA-05 |
+| PRE-03 | Detalle de Auditoría accesible mediante desplazamiento interno y teclado desde C11. Presentación JSON pendiente en E07-C07 | VISUAL_AUDIT VA-05 |
 | PRE-04 | Errores ortográficos de UI ('todavia', 'Areas') | VISUAL_AUDIT VA-07 |
 | PRE-05 | Sin CSP en nginx | FRONTEND_AUDIT §7 |

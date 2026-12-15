@@ -4,9 +4,9 @@ Probabilidad (P) e impacto (I) de 1 a 5. Exposición = P × I. Revisar al cerrar
 
 | ID | Riesgo | P | I | Exp. | Mitigación | Disparador | Responsable | Tareas |
 |---|---|---:|---:|---:|---|---|---|---|
-| R-01 | Cambios incompatibles en KDS durante la alfa | 4 | 4 | 16 | Versión exacta, bump deliberado, adaptadores como capa anticorrupción | Nuevo release de KDS | Frontend | E01-C01, E09-C12 |
-| R-02 | Regresiones visuales no detectadas por falta de arnés | 4 | 4 | 16 | Regresión visual antes de migrar componentes (E01-C09) | Cualquier tarea E02+ sin arnés | QA | E01-C09 |
-| R-03 | Conflictos de cascada entre el legado sin capa y `@layer kron` | 3 | 4 | 12 | Retirar la regla legada en la misma tarea; activar la capa legado solo en E09 | Diferencias visuales inesperadas | Frontend | E01-C07, E09-C01 |
+| R-01 | Cambios incompatibles en KDS durante la alfa | 4 | 4 | 16 | Mantener la versión exacta y verificar los contratos de los tres adaptadores de Auditoría antes de actualizar KDS | Nuevo release de KDS | Frontend | E01-C01, E09-C12 |
+| R-02 | Regresiones visuales fuera de los recorridos cubiertos | 2 | 4 | 8 | Revisar los diffs por ruta y probar estados de error, vacío y paginación como en [C11](CHANGELOG.md#2026-12-15--kds-e01-c11-t002) | Ruta nueva o cambio de referencias | QA | E01-C09, E01-C11 |
+| R-03 | Conflictos de cascada entre el legado sin capa y `@layer kron` | 3 | 4 | 12 | Comprobar consumidores compartidos antes de retirar reglas, incluidas las tablas Markdown; activar la capa legado solo en E09 | Diferencias visuales inesperadas | Frontend | E01-C07, E09-C01 |
 | R-04 | Pérdida de identidad KronDocs (citas, lectura editorial, visor) | 3 | 4 | 12 | Extensiones de dominio explícitas; no forzar componentes genéricos | Revisión de diseño | Diseño | E06 |
 | R-05 | Contraste insuficiente con la marca `krondocs` de KDS | 3 | 4 | 12 | Validar con axe y contraste manual (D-02) antes de adoptar | Fallo axe | Diseño | E00-C11, E01-C03 |
 | R-06 | Regresión funcional en páginas monolíticas al migrar (Documentos, Admin, Perfil) | 4 | 3 | 12 | Extraer subcomponentes sin cambio visual antes de migrar | Fallo de pruebas de navegador | Frontend | E05-C01-T001, E07-C01 |

@@ -7,7 +7,7 @@ Jerarquía: **Roadmap → Etapas → Ciclos → Tareas → Subtareas (pasos) →
 | Etapa | Nombre | Ciclos | Tareas | Puntos | Completados | Ficha |
 |---|---|---:|---:|---:|---:|---|
 | E00 | Investigación y diagnóstico | 11 | 16 | 38 | 29 | [E00](stages/E00.md) |
-| E01 | Fundamentos e integración técnica | 11 | 22 | 54 | 53 | [E01](stages/E01.md) |
+| E01 | Fundamentos e integración técnica | 11 | 22 | 54 | 54 | [E01](stages/E01.md) |
 | E02 | Componentes fundamentales | 16 | 21 | 54 | 0 | [E02](stages/E02.md) |
 | E03 | Landing pública e identidad comercial | 14 | 15 | 25 | 0 | [E03](stages/E03.md) |
 | E04 | Layout y navegación de la aplicación | 13 | 17 | 47 | 0 | [E04](stages/E04.md) |
@@ -16,7 +16,7 @@ Jerarquía: **Roadmap → Etapas → Ciclos → Tareas → Subtareas (pasos) →
 | E07 | Administración y gestión empresarial | 12 | 13 | 35 | 0 | [E07](stages/E07.md) |
 | E08 | Calidad, accesibilidad y rendimiento | 17 | 17 | 43 | 0 | [E08](stages/E08.md) |
 | E09 | Consolidación y Production Readiness | 15 | 16 | 39 | 0 | [E09](stages/E09.md) |
-| **Total** | | **135** | **166** | **418** | **82** | |
+| **Total** | | **135** | **166** | **418** | **83** | |
 
 Distribución de prioridades: P0: 35 tareas / 107 pts, P1: 75 tareas / 194 pts, P2: 43 tareas / 97 pts, P3: 13 tareas / 20 pts.
 
@@ -24,7 +24,7 @@ Estimación en puntos Fibonacci: XS=1, S=2, M=3, L=5, XL=8, XXL=13. Ninguna tare
 
 ## 2. Calendario estimado
 
-Supuestos: 1 persona o agente secuencial, 10 puntos por semana y Etapa 3 en paralelo tras E01. Se recalibra tras el piloto (KDS-E01-C11-T002).
+Supuestos: 1 persona o agente secuencial, 10 puntos por semana y Etapa 3 en paralelo tras E01. Tras el [piloto de Auditoría](CHANGELOG.md#2026-12-15--kds-e01-c11-t002), se mantienen estas hipótesis hasta medir más pantallas. La unidad de comparación incluye adaptación, revisión visual en ambos temas, teclado y ensayo de reversión.
 
 ```mermaid
 gantt
@@ -81,4 +81,4 @@ Prohibido: avanzar automáticamente de ciclo o etapa; implementar varias funcion
 
 ## 4. Siguiente tarea
 
-La siguiente tarea es la primera `Pendiente` de BACKLOG cuyas dependencias estén completadas, respetando la prioridad (P0 antes que P1). El 15 de diciembre de 2026 se aprobaron las decisiones de identidad y el inicio de E01. La entrega se realiza directamente en develop por instrucción de Blandskron. Sigue **KDS-E01-C11-T002**.
+La siguiente tarea es la primera `Pendiente` de BACKLOG cuyas dependencias estén completadas, respetando la prioridad (P0 antes que P1). El 15 de diciembre de 2026 se aprobaron las decisiones de identidad y el inicio de E01. La entrega se realiza directamente en develop por instrucción de Blandskron. E01 terminó su ejecución técnica. Falta la revisión de la persona responsable antes de iniciar E02. La primera tarea P0 disponible es **KDS-E02-C02-T001**.
