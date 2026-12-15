@@ -139,3 +139,9 @@ En local pasaron formato, ESLint, Stylelint, tipos, verificación de formato, 16
 ## 2026-12-15 · KDS-E01-C10-T001
 
 Compose validó .env.example y construyó bd-final-check-blandskron-frontend desde 9767d16 sin modificar Dockerfile ni arrancar servicios de backend. Imagen local de 133.238.247 bytes con identificador sha256:237b2f6b641e0b11bd929258f03fef09efdd323a5648e25ea1eae408e35effe7. El login de Nginx respondió HTTP 200. Chromium pasó las 72 comparaciones contra la imagen a 390, 768 y 1280 px en claro y oscuro con API sintética. [Mediciones y límites](QUALITY_GATES.md). Log de build local en .release-reports/kds10-build.log y resultados en kds10visual.log. El cambio es documental y no modifica la imagen distribuida.
+
+## 2026-12-15 · KDS-E01-C10-T002
+
+Se añadieron nueve pruebas de [carga sin red externa](TESTING_STRATEGY.md) para login, chat, documentos, asignaciones, configuración de IA, Studio, auditoría, administración y aplicaciones. Contra Nginx se registraron 253 solicitudes locales, cuatro familias tipográficas por caso y cero orígenes externos. Una solicitud a https://probe.invalid/test-api/check inyectada en una copia desechable fue bloqueada e hizo fallar el login. Tras retirarla se recuperó el resultado verde. Evidencia local en .release-reports/kds10offline.log, kds10-negative.log y kds10-restore.log. Sin OIDC ni Picker.
+
+Pasaron formato, ESLint, Stylelint, tipos, verificación de formato, 169 pruebas unitarias, build y 152 pruebas de navegador con axe en ambos temas. npm audit sin vulnerabilidades. Revertir este commit retira los casos sin cambiar el frontend en producción.

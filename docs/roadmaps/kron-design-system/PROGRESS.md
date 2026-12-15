@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 19/22 | 48/54 | 89 % |
+| E01 Fundamentos e integración técnica | 20/22 | 50/54 | 93 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -40,6 +40,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | 2026-12-15 | KDS-E01-C08-T003 | Stylelint en CI | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C09-T002 | Artefactos de diferencias visuales | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C10-T001 | Build Docker y presupuestos | [Validación](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C10-T002 | Carga sin red externa | [Validación](CHANGELOG.md) |
 
 ## Autorizaciones
 

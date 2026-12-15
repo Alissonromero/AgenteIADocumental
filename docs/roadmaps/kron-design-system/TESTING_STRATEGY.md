@@ -66,3 +66,26 @@ el job sustituye temporalmente la referencia clara del login a 390 px por
 la oscura en el runner. Exige que falle esa comparación y que los tres PNG
 existan y tengan contenido. Al salir restaura la referencia. Solo este
 ensayo manual trata esa diferencia concreta como un resultado esperado.
+
+### E01-C10 · Carga sin acceso a Internet
+
+Desde `frontend`, ejecutar `npm run build` y
+`npm run test:browser -- offline.spec.js`. La suite de CI también incluye
+[estas pruebas](../../../frontend/tests/browser/offline.spec.js).
+Cada caso abre un contexto limpio de Chromium, bloquea los service workers,
+permite solo el origen local del servidor y controla las conexiones WebSocket.
+La ruta se comprueba mediante la URL y un elemento visible. Se fuerzan
+Inter, JetBrains Mono, Sora y Source Serif 4 con texto en español. El registro
+JSON por ruta informa del número de peticiones, los archivos tipográficos
+recibidos y los orígenes bloqueados, sin cabeceras ni parámetros de consulta.
+Una solicitud externa hace fallar el caso aunque la pantalla siga funcionando.
+
+Para repetirlo contra la [imagen Docker](QUALITY_GATES.md), ejecutar Chromium
+y Nginx en el mismo espacio de red de Docker y asignar a cada variable
+`VITE_*_BASE_URL` de la imagen el valor `http://127.0.0.1:8080/test-api`.
+Usar una configuración temporal de Playwright con `testDir: "./tests/browser"`,
+`use: { baseURL: "http://127.0.0.1:8080" }` y sin `webServer` para apuntar
+a Nginx. Las API se simulan con los contratos de las capturas.
+
+La prueba requiere un servidor local. No acredita navegación con el servidor
+apagado ni sincronización sin conexión. No activa Google OIDC ni Picker.
