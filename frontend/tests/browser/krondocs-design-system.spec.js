@@ -529,3 +529,28 @@ for (const theme of ["light", "dark"]) {
     }
   });
 }
+
+for (const [stored, density, size] of [
+  ["compact", "compact", "36px"],
+  ["default", "default", "44px"],
+  ["comfortable", "comfortable", "52px"],
+  ["unsupported", "default", "44px"],
+]) {
+  test("KDS density survives a theme change and reload from " + stored, async ({ page }) => {
+    await setupKronDocsMocks(page);
+    await page.goto("/");
+    const root = page.locator("html");
+    await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+    await page.evaluate(value => localStorage.setItem("krondocs:density", value), stored);
+    await page.reload();
+    await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+    await expect(root).toHaveAttribute("data-density", density);
+    await expect(root).toHaveCSS("--kron-size", size);
+    await page.getByRole("button", { name: "Oscuro", exact: true }).click();
+    await expect(root).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("krondocs:density"))).toBe(density);
+    await page.reload();
+    await expect(root).toHaveAttribute("data-density", density);
+    await expect(root).toHaveCSS("--kron-size", size);
+  });
+}
