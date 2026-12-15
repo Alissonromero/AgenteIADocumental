@@ -17,7 +17,7 @@ Formato: fecha, tipo (`docs`, `decisión`, `tarea`, `ajuste`) y descripción. La
 |---|---|---|---|
 | D-01 | Glassmorphism | Retirar | Aprobada |
 | D-02 | Color de marca | Adoptar `krondocs` de KDS y validar contraste | Aprobada |
-| D-03 | Botón primario | Monocromo KDS para acciones generales y azul de marca para la principal | Aprobada |
+| D-03 | Botón primario | Monocromo KDS también en la acción principal. El azul queda como apoyo | Actualizada en C05 |
 | D-04 | Tipografía Sora | Inter en UI; Sora solo en landing y marca | Aprobada |
 | D-05 | Tema por defecto | `system` | Aprobada |
 | D-06 | Subrayado en hover de botón | Proponer variante sin subrayado en botones con icono (FB-03) | Aprobada |
@@ -93,3 +93,9 @@ Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 60 de Chromium. El 
 ## 2026-12-15 · KDS-E01-C05-T001
 
 La primera visita sigue el sistema y usa oscuro si no hay matchMedia. Una elección guardada en krondocs:theme prevalece sobre blandskron:theme. El script local theme-init.js y la hoja theme-init.css establecen tema, esquema de color y fondo antes del módulo de React. Se verificó el fondo oscuro al recargar con los módulos de la aplicación bloqueados y el cambio de preferencia en vivo. Sin cambios en los 72 PNG de tema explícito. Pasaron 159 pruebas unitarias, 62 de Chromium, lint, formato, tipos y build.
+
+## 2026-12-15 · KDS-E01-C05-T002
+
+Revisión de D-03 por instrucción de Blandskron. Se compararon [core.css](https://blandskron.github.io/KronDesignSystem/dist/core.css) y [la marca krondocs](https://blandskron.github.io/KronDesignSystem/dist/brands/krondocs.css) publicados con los archivos locales de KDS 0.1.0-alpha.1. Coincidieron al normalizar saltos de línea y extremos. La paleta principal es neutra. Los botones principales usan fondo negro y texto blanco en claro, con el par invertido en oscuro (21:1 en estado normal). El azul aporta identidad, foco y selección. Los colores semánticos conservan su significado.
+
+Se retiraron el lienzo decorativo, los degradados y el desenfoque en todas las hojas consumidoras, incluidas administración, perfil y confirmaciones. Se mantienen superficies opacas y reglas de alto contraste y colores forzados. Pasaron formato, lint, tipos, build, 159 pruebas unitarias y 64 pruebas de Chromium con axe. Las 72 capturas cambiaron frente a C04. Se compararon 12 recorridos sintéticos en ambos temas a 390, 768 y 1280 px, con revisión visual puntual de acceso, chat y Studio. Evidencia local en .release-reports/kds-c02/c52. CSS inicial gzip de 13,59 a 12,95 kB. Para revertir, deshacer T002 y después T001.

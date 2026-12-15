@@ -37,7 +37,7 @@ Faltan en KDS piezas que KronDocs ya usa: notificaciones o toasts, estado vacío
 |---|---|---|
 | D-01 Glass y lienzo decorativo | Conservar / retirar | Retirar: es coherente con la dirección minimalista solicitada |
 | D-02 Color de marca | `#699BFF`/`#1D4ED8` actual / `#2563EB` KDS / nuevo registro | Adoptar `krondocs` de KDS y validar contraste de foreground en ambos temas; registrar ajustes en KDS si fallan |
-| D-03 Botón primario | Monocromo KDS / azul de marca | Monocromo para acciones generales y marca para la acción principal de cada vista solo si D-03 lo aprueba |
+| D-03 Botón primario | Monocromo KDS / azul de marca | Monocromo en acciones principales y generales según revisión de D-03 en C05. Marca para acentos |
 | D-04 Sora | Mantener como display / Inter para todo | Inter (KDS) en la UI y Sora solo en landing y marca |
 | D-05 Tema por defecto | Oscuro (actual) / sistema / claro (KDS) | `system`, con oscuro como respaldo |
 | D-06 Hover subrayado | Aceptar / proponer cambio | Proponer a KDS una variante sin subrayado para botones con icono (FB-03) |

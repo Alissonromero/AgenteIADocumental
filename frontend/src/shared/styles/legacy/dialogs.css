@@ -1,17 +1,15 @@
 dialog {
   color: var(--foreground);
-  background: var(--glass-strong);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--overlay-shadow);
   max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 24px);
 }
 
 dialog::backdrop {
-  background: rgba(5, 8, 18, 0.7);
-  backdrop-filter: blur(5px);
+  background: rgb(0 0 0 / 60%);
 }
 
 dialog button {

@@ -2,13 +2,10 @@
 .application-detail-hero {
   padding: clamp(18px, 2.8vw, 28px);
   margin-bottom: 24px;
-  border: 1px solid var(--glass-line);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  background:
-    radial-gradient(ellipse at 92% 12%, var(--accent-subtle), transparent 55%),
-    var(--glass-strong);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-blur);
+  background: var(--surface);
+  box-shadow: var(--kron-shadow);
 }
 
 .applications-heading h1 {
@@ -34,7 +31,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   color: var(--foreground);
-  background: var(--glass-strong);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
   text-align: left;
 }
@@ -110,7 +107,7 @@
 .application-import-panel {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--glass-strong);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
   padding: 22px;
   margin: 20px 0;
@@ -294,7 +291,7 @@
 }
 
 .settings-ai-card {
-  background: var(--glass-strong);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);

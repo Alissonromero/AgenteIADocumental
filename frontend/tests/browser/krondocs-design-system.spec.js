@@ -506,3 +506,26 @@ test("system preference follows live palette changes", async ({ page }) => {
   await expect(root).toHaveAttribute("data-theme", "dark");
   await expect(root).toHaveAttribute("data-theme-preference", "system");
 });
+
+for (const theme of ["light", "dark"]) {
+  test("KDS uses neutral surfaces and primary actions in " + theme, async ({ page }) => {
+    await setupKronDocsMocks(page, { theme });
+    await page.goto("/");
+    const white = "rgb(255, 255, 255)";
+    const black = "rgb(0, 0, 0)";
+    for (const selector of [".sidebar-new-chat", ".send-button"]) {
+      const button = page.locator(selector);
+      await expect(button).toBeVisible();
+      await expect(button).toHaveCSS("background-color", theme === "light" ? black : white);
+      await expect(button).toHaveCSS("color", theme === "light" ? white : black);
+    }
+    for (const selector of ["body", ".sidebar", ".app-shell > main", ".composer-box"]) {
+      const el = page.locator(selector);
+      await expect(el).toHaveCSS("backdrop-filter", "none");
+      await expect(el).toHaveCSS("background-image", "none");
+      const channels = await el.evaluate(node => getComputedStyle(node).backgroundColor.match(/\d+/g));
+      expect(channels).toHaveLength(3);
+      expect(new Set(channels).size).toBe(1);
+    }
+  });
+}

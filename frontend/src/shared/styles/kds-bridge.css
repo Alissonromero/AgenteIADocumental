@@ -3,28 +3,25 @@ html.kron[data-brand="krondocs"] {
   --font-sans: var(--kron-sans);
   --font-display: var(--font-sans);
   --font-mono: var(--kron-mono);
-  --primary: var(--kron-brand-base);
-  --primary-foreground: #fff;
-  --primary-hover: color-mix(in srgb, var(--primary) 84%, black);
+  --primary: var(--kron-button-bg);
+  --primary-foreground: var(--kron-button-text);
+  --primary-hover: color-mix(
+    in srgb,
+    var(--primary) 85%,
+    var(--primary-foreground)
+  );
   --accent: color-mix(
     in srgb,
     var(--kron-brand-foreground) 78%,
     var(--kron-text)
   );
-  --accent-subtle: color-mix(in srgb, var(--primary) 12%, transparent);
+  --accent-subtle: color-mix(in srgb, var(--kron-brand-base) 10%, transparent);
   --focus: var(--accent);
 }
 
 .brand-wordmark,
 .login-product-slogan {
   --font-display: "Sora", var(--font-sans);
-}
-
-/* La acción global de navegación no compite con la acción principal de la vista. */
-.sidebar-new-chat {
-  --primary: var(--kron-text);
-  --primary-foreground: var(--kron-bg);
-  --primary-hover: color-mix(in srgb, var(--primary) 86%, var(--kron-bg));
 }
 
 /* C04 · Rol de KronDocs → token KDS. La raíz .kron resuelve ambos temas.
