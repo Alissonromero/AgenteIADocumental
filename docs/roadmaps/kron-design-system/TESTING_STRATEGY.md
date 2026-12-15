@@ -40,3 +40,29 @@ Ante diferencias, revisar esperado, actual y diff en test-results. Solo para
 un cambio aprobado, regenerar el caso en el mismo entorno con
 `npx playwright test visual.spec.js -g "light 390 login" --update-snapshots`
 y repetir la comprobación sin actualizar. Ajustar el filtro al caso revisado.
+
+### Diagnosticar diferencias en GitHub Actions
+
+El job de frontend de [CI Rápido](../../../.github/workflows/ci-fast.yml)
+ejecuta el arnés dentro de `npm run test:browser`. Si falla una comparación
+con diff, abre el resumen de la ejecución y descarga el artefacto
+`kds-visual-diff-<id>-<intento>` antes de 14 días. Cada carpeta identifica
+el tema, el ancho y el recorrido. Compara la referencia (`-expected.png`)
+con la captura (`-actual.png`) y localiza los cambios en `-diff.png`.
+Solo se suben esos PNG de las pruebas visuales sintéticas. Una ejecución
+normal sin diferencias no genera artefacto. Si el fallo ocurre antes de
+crear un diff, consulta el registro de Playwright.
+
+La subida no corrige ni oculta el fallo. Para aprobar una referencia nueva,
+revisa el cambio de diseño, regenera solo el caso afectado en Linux según
+el procedimiento anterior y versiona el PNG revisado en
+`frontend/tests/browser/visual.spec.js-snapshots/` junto al cambio y su
+justificación. No uses las imágenes de diagnóstico como referencia directa.
+
+Para verificar la entrega sin cambiar archivos versionados en el remoto,
+ejecuta `gh workflow run ci-fast.yml --ref develop -f verify_visual_diff=true`.
+El disparo manual activa todos los ámbitos de CI. Tras pasar la suite real,
+el job sustituye temporalmente la referencia clara del login a 390 px por
+la oscura en el runner. Exige que falle esa comparación y que los tres PNG
+existan y tengan contenido. Al salir restaura la referencia. Solo este
+ensayo manual trata esa diferencia concreta como un resultado esperado.
