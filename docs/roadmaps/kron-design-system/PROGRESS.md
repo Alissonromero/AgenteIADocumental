@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 13/22 | 34/54 | 63 % |
+| E01 Fundamentos e integración técnica | 14/22 | 36/54 | 67 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -34,6 +34,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | 2026-12-15 | KDS-E01-C06-T001 | Preferencia de densidad persistente | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C07-T001 | Inventario de conflictos | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C09-T001 | Referencias Linux para C07 | [Validación](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C07-T002 | Prueba de cascada | [Validación](CHANGELOG.md) |
 
 ## Autorizaciones
 
