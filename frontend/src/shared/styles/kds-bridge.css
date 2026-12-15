@@ -26,3 +26,30 @@ html.kron[data-brand="krondocs"] {
   --primary-foreground: var(--kron-bg);
   --primary-hover: color-mix(in srgb, var(--primary) 86%, var(--kron-bg));
 }
+
+/* C04 · Rol de KronDocs → token KDS. La raíz .kron resuelve ambos temas.
+   El texto terciario se refuerza para fondos elevados y paneles translúcidos. */
+html.kron {
+  --background: var(--kron-canvas);
+  --navigation: var(--kron-surface);
+  --surface: var(--kron-raised);
+  --surface-subtle: var(--kron-surface);
+  --surface-hover: color-mix(
+    in srgb,
+    var(--kron-surface) 94%,
+    var(--kron-text)
+  );
+  --foreground: var(--kron-text);
+  --foreground-muted: color-mix(
+    in srgb,
+    var(--kron-secondary) 85%,
+    var(--kron-text)
+  );
+  --foreground-subtle: color-mix(
+    in srgb,
+    var(--kron-tertiary) 70%,
+    var(--kron-text)
+  );
+  --border: var(--kron-divider);
+  --border-strong: var(--kron-control);
+}

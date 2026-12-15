@@ -113,20 +113,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 
-  /* Dark Mode Surfaces & Text (Default — WCAG 2.2 AA verified) */
-  --background: #0b1020;
-  --navigation: #121a2d;
-  --surface: #182338;
-  --surface-subtle: #141e32;
-  --surface-hover: #21304c;
-
-  --foreground: #f5f7fb;
-  --foreground-muted: #b8c2d9;
-  --foreground-subtle: #92a1c2;
-
-  --border: #2a3652;
-  --border-strong: #455880;
-
   /* Interactive & Semantic Tokens (Dark AA) */
   --accent: #699bff;
   --accent-subtle: rgba(59, 130, 246, 0.16);
@@ -216,20 +202,6 @@
 
 [data-theme="light"] {
   color-scheme: light;
-
-  /* Light Mode Surfaces & Text (Editorial Knowledge Workspace — WCAG 2.2 AA verified) */
-  --background: #f5f7fb;
-  --navigation: #edf2fa;
-  --surface: #ffffff;
-  --surface-subtle: #eef2f9;
-  --surface-hover: #e2e9f6;
-
-  --foreground: #0b1020;
-  --foreground-muted: #3f4d68;
-  --foreground-subtle: #52627f;
-
-  --border: #d0daeb;
-  --border-strong: #7384a3;
 
   /* Interactive & Semantic Tokens (Light AA) */
   --accent: #1d4ed8;
