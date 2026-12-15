@@ -179,7 +179,7 @@ async function waitForServer(url, timeoutMs = 15000) {
   throw new Error(`Vite preview did not respond at ${url}`);
 }
 
-async function attachApiMocks(page, { authenticated = true, theme = "light" } = {}) {
+export async function attachApiMocks(page, { authenticated = true, theme = "light" } = {}) {
   await page.addInitScript(
     ({ user, raw, authenticated, initialTheme }) => {
       const names = [
@@ -1084,7 +1084,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((err) => {
   console.error(err);
   process.exit(1);
 });

@@ -20,3 +20,23 @@
 - Una diferencia visual esperada se aprueba actualizando el snapshot **en la misma tarea** y describiendo el cambio en el PR.
 - No se borran pruebas existentes. Si un selector de prueba depende de una clase legada, se sustituye por un selector de rol o texto en la misma tarea, sin cambiar lo que se verifica.
 - Los datos de prueba son siempre sintéticos (dominio `.invalid` e identidades ficticias).
+
+### Reproducir la comprobación visual de E01
+
+Desde frontend, con las dependencias instaladas y el build actualizado, ejecutar
+`npx playwright test visual.spec.js --repeat-each=3` en la imagen Linux de
+Playwright fijada en ci-fast.yml. El comando habitual `npm run test:browser`
+también ejecuta las 72 comparaciones una vez. En Windows y macOS se comprueban
+los recorridos y se guardan capturas locales en test-results para revisión.
+
+Los 12 recorridos usan los contratos sintéticos de capture_showcase_local.mjs
+en claro y oscuro a 390 × 844, 768 × 1024 y 1280 × 800. Se fijan reloj, zona
+UTC, idioma es-CL y escala 1. Se espera a las fuentes, se desactivan las
+animaciones y se oculta el cursor de texto. No se enmascaran regiones porque
+el reloj y los datos fijos estabilizan el contenido. El umbral por píxel es
+0,1 y se tolera hasta el 0,05 % de píxeles distintos por captura.
+
+Ante diferencias, revisar esperado, actual y diff en test-results. Solo para
+un cambio aprobado, regenerar el caso en el mismo entorno con
+`npx playwright test visual.spec.js -g "light 390 login" --update-snapshots`
+y repetir la comprobación sin actualizar. Ajustar el filtro al caso revisado.

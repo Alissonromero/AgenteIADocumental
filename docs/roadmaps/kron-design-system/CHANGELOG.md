@@ -109,3 +109,7 @@ Pasaron formato, lint, tipos, build, 164 pruebas unitarias y 68 pruebas de Chrom
 ## 2026-12-15 · KDS-E01-C07-T001
 
 Inventario de selectores globales, efectos sobre clases KDS y tareas de retiro en [la matriz](COMPATIBILITY_MATRIX.md). Se conservaron las reglas. El segundo paso necesita E01-C09-T001, que se adelanta como dependencia.
+
+## 2026-12-15 · KDS-E01-C09-T001
+
+Prerrequisito de C07-T002. Se reutilizaron los contratos sintéticos del script de capturas. Las 72 referencias distintas de Chromium se generaron con la imagen Linux de CI (Playwright 1.65.0). Pasaron las 216 comparaciones de tres repeticiones. En una copia aislada se inyectó texto rojo en el login claro a 390 px. Playwright rechazó 8.260 píxeles diferentes y el caso pasó tras retirar la inyección. Procedimiento y tolerancias en [la estrategia de pruebas](TESTING_STRATEGY.md). C09-T002 conserva la publicación de artefactos como tarea pendiente. Revertir este cambio solo después de retirar las pruebas dependientes.
