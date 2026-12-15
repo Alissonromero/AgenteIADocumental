@@ -5,6 +5,7 @@
 
 /* Sin capa durante la migración para preservar la prioridad de los estilos actuales. */
 @import "./legacy/index.css";
+@import "./kds-bridge.css";
 
 /* Conservar las métricas y controles actuales hasta migrar cada componente. */
 @layer kron {

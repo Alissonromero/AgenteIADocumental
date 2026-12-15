@@ -40,3 +40,20 @@ Se movieron las ocho hojas reales, incluida dialogs.css, sin alterar reglas ni o
 Se activaron core.css y brands/krondocs.css en html.kron con data-brand=krondocs. Las hojas anteriores conservan prioridad fuera de capas. Chromium resolvió --kron-bg en #fff y #0d0d0d y --kron-brand-base en #2563eb. La importación inicial modificó las 72 capturas al heredar peso 450. Se preservan temporalmente métricas, ajuste de palabras, color de controles, código y enlaces con revert-layer. Retirar cada excepción al migrar su componente.
 
 Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador. Con el perfil de T001, 72 PNG idénticos a la referencia. CSS inicial gzip de 11,38 a 13,26 kB (+1,88 de 4 kB permitidos). JS inicial gzip sin cambios en 73,88 kB. Para desactivar KDS revertir este commit antes de revertir T001. Se comprobó la aplicación inversa del parche de HTML y CSS con git apply --reverse --check.
+
+## 2026-12-15 · KDS-E01-C03-T002
+
+La interfaz usa Inter, salvo la identidad en Sora y las familias editorial y de código. El azul de marca identifica acciones principales y la navegación global usa tonos neutros. Se conservaron las superficies existentes. El acento mezcla el color de marca para texto con un 22 % del color de texto KDS para conservar legibilidad. Valores sRGB redondeados.
+
+| Par | Colores | Contraste |
+| --- | --- | --- |
+| Principal | #ffffff sobre #2563eb | 5,17:1 |
+| Principal con puntero | #ffffff sobre #1f53c5 | 6,77:1 |
+| Acento y foco claro | #214fb5 sobre #ffffff y #e2e9f6 | 7,37 y 6,04:1 |
+| Acento y foco oscuro | #7ea2f1 sobre #182338 y #21304c | 6,23 y 5,23:1 |
+| Nuevo chat claro | #ffffff sobre #171717 | 17,93:1 |
+| Nuevo chat oscuro | #0d0d0d sobre #f5f5f5 | 17,83:1 |
+
+Formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador con controles axe. Se regeneraron 72 capturas locales sintéticas en ambos temas y tres anchos. Las 72 cambiaron frente a C02. Revertir el commit del puente para restaurar la identidad anterior.
+
+Axe detectó 4,19:1 en la descripción de plantilla activa de Studio. Se limitó la opacidad reducida a plantillas sin seleccionar. La descripción seleccionada obtuvo 5,17:1 en ambos temas.

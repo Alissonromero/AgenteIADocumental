@@ -513,7 +513,7 @@
   padding: 12px 14px;
 }
 
-.ui-template-btn small {
+.ui-template-btn:not(.ui-button--primary) small {
   opacity: 0.85;
 }
 
