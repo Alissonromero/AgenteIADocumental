@@ -8,6 +8,8 @@ La separación `app → pages → widgets/features → entities/shared` mantiene
 
 ## Convenciones
 
+- Sigue la [guía de adaptadores React de KDS](../src/shared/ui/kds/README.md) para controles nuevos.
+
 - `app/`: configuración, proveedores y navegación (`useAppRouter` valida las 15 rutas con títulos exhaustivos `Record<AppRoute, string>` y preserva query strings como `/studio?artifact=<id>`); `pages/`: composición de pantallas envueltas en `ErrorBoundary` con `resetKey={route}`.
 - `features/`: API, controladores, hooks y UI del dominio; `entities/`: modelos compartidos.
 - `shared/`: primitivas visuales, layout, HTTP, almacenamiento y tokens. No importa páginas ni funcionalidades (blindado automáticamente en `eslint.config.js` con `@typescript-eslint/no-restricted-imports`).

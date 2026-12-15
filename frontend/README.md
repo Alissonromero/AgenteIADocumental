@@ -24,4 +24,5 @@ npm run dev
 - [Arquitectura de código y convenciones](docs/DEVELOPMENT.md#convenciones).
 - [Sistema de diseño y accesibilidad](docs/DEVELOPMENT.md#design-system).
 - [Pruebas y compilación](docs/DEVELOPMENT.md#verificación).
+- [Adaptadores React de KDS](src/shared/ui/kds/README.md).
 - [Instrucciones del frontend](AGENTS.md) y [skill del frontend](../.agents/skills/documental-frontend/SKILL.md).

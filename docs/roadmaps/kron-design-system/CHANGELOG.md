@@ -117,3 +117,7 @@ Prerrequisito de C07-T002. Se reutilizaron los contratos sintéticos del script 
 ## 2026-12-15 · KDS-E01-C07-T002
 
 Se fijó el orden de capas e imports de index.css y se verificaron en Chromium cinco testigos de la [matriz](COMPATIBILITY_MATRIX.md) en ambos temas. Se miden fondo de body, altura de #root, fondo de .sidebar, opacidad y cursor de .k-button deshabilitado, relleno y separación de foco de .k-input. Invertir core.css y brands/krondocs.css en una copia Linux hizo fallar la prueba de orden. Al restaurar el orden pasaron las tres pruebas de kds-cascade.spec.js. La comprobación explícita cubre inversiones que la especificidad podría ocultar. Para reproducir, ejecutar `npx playwright test kds-cascade.spec.js` desde frontend tras el build. Pasaron formato, lint, tipos, verificación de formato, 164 pruebas unitarias, build y 143 pruebas de navegador en Windows con axe en ambos temas. Las 216 comparaciones Linux se registran en C09-T001. Los informes locales están en .release-reports (invert7.log, pass7.log, stable7.log, negative7.log, restore7.log y kds-c7-test-browser.log). Revertir este commit retira la protección sin modificar el CSS.
+
+## 2026-12-15 · KDS-E01-C08-T001
+
+Se añadió [KdsButton](../../../frontend/src/shared/ui/kds/README.md) como plantilla tipada con referencia al botón nativo. Tres pruebas de react-dom/server verifican las variantes, la clase, el tipo y los atributos ARIA. No se migraron consumidores. La interacción del adaptador en pantalla se probará al adoptarlo.
