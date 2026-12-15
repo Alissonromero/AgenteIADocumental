@@ -197,7 +197,7 @@ test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, 
       expect(properties).not.toContain(property);
     }
   }
-  // Allow 180ms theme color transitions to settle before axe-core contrast scan.
+  // Allow theme color transitions to settle before axe-core contrast scan.
   await page.waitForTimeout(260);
 
   const axe = await new AxeBuilder({ page })
@@ -439,3 +439,43 @@ for (const theme of ["light", "dark"]) {
     },
   );
 }
+
+test("KDS preserves spacing and respects reduced motion", async ({ page }) => {
+  await setupKronDocsMocks(page, { theme: "dark" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const metrics = await page.evaluate(() => {
+    const root = document.documentElement;
+    const style = getComputedStyle(root);
+    const probe = document.createElement("div");
+    root.append(probe);
+    try {
+      const spacing = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((step) => {
+        probe.style.width = "var(--space-" + step + ")";
+        return probe.getBoundingClientRect().width;
+      });
+      const radii = ["xs", "sm", "md", "lg", "xl"].map((size) =>
+        style.getPropertyValue("--radius-" + size).trim(),
+      );
+      return { spacing, radii };
+    } finally {
+      probe.remove();
+    }
+  });
+  expect(metrics.spacing).toEqual([4, 8, 12, 16, 20, 24, 32, 40, 48, 64]);
+  expect(metrics.radii).toEqual(Array(5).fill("8px"));
+  // CSS minifiers may serialize 160ms as .16s. Compare the durations in milliseconds.
+  const durations = () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return ["--duration", "--duration-fast", "--duration-slow"].map(
+        (name) =>
+          CSSNumericValue.parse(style.getPropertyValue(name).trim()).to("ms")
+            .value,
+      );
+    });
+  expect(await durations()).toEqual([160, 160, 160]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(durations).toEqual([0, 0, 0]);
+});

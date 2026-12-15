@@ -83,3 +83,9 @@ Los estados comunes se derivan de KDS y las extensiones FB-04 usan series-b para
 | Pendiente | 7,04 | 5,31 | 4,73 | 4,19 |
 
 Cambiaron 60 de las 72 capturas respecto a T001. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 59 de Chromium.
+
+## 2026-12-15 · KDS-E01-C04-T003
+
+Los pasos 1, 2, 3, 4, 6 y 8 usan directamente KDS. Para FB-05, 20 px se obtienen con 16 + 4 y 48 px con 2 × 24. Las otras excepciones son 40 px (32 + 8), 64 px (2 × 32) y la silueta de cápsula de insignias y algunos controles de chat. Los radios xs a xl usan 8 px y las duraciones usan 160 ms con ease-out o cero con movimiento reducido. La primera prueba comparaba cadenas y falló al serializar 160ms como .16s. Ahora verifica los tres tiempos en milisegundos.
+
+Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 60 de Chromium. El CSS inicial gzip pesa 13,59 kB frente a 13,61 en C03, y el JS inicial 73,87 kB. Se compararon los PNG de 12 flujos sintéticos en claro y oscuro, a 390, 768 y 1280 px, con el mismo perfil de Chromium de C02. Cambiaron los 72 por los radios comunes. Revisión visual puntual de Documentos y chat en móvil y Studio en tablet. Se conservan las pestañas de Documentos con desplazamiento horizontal y la barra lateral expandida en tablet (PRE-02). Las capturas quedan bajo .release-reports/kds-c02/ en las carpetas final03, c41, c42 y c43. Para revertir, deshacer T003, T002 y T001 en ese orden. Se verificó la aplicación inversa del diff de estilos contra fb44921 con git apply --reverse --check.

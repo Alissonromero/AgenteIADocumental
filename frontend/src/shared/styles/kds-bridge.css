@@ -76,3 +76,39 @@ html.kron {
   --semantic-verified: var(--verified-source);
   --semantic-pending: var(--pending);
 }
+
+/* FB-05 · 20 y 48 px no existen en la escala de KDS.
+   Los pasos de 40 y 64 px también se calculan para los consumidores existentes. */
+html.kron {
+  --space-1: var(--kron-space-1);
+  --space-2: var(--kron-space-2);
+  --space-3: var(--kron-space-3);
+  --space-4: var(--kron-space-4);
+  --space-5: calc(var(--kron-space-4) + var(--kron-space-1));
+  --space-6: var(--kron-space-6);
+  --space-8: var(--kron-space-8);
+  --space-10: calc(var(--kron-space-8) + var(--kron-space-2));
+  --space-12: calc(2 * var(--kron-space-6));
+  --space-16: calc(2 * var(--kron-space-8));
+
+  --radius-xs: var(--kron-radius);
+  --radius-sm: var(--kron-radius);
+  --radius-md: var(--kron-radius);
+  --radius-lg: var(--kron-radius);
+  --radius-xl: var(--kron-radius);
+  /* Excepción de forma para insignias y controles de chat. */
+  --radius-pill: 9999px;
+
+  --duration-fast: var(--kron-motion);
+  --duration: var(--kron-motion);
+  --duration-slow: var(--kron-motion);
+  --ease-standard: var(--kron-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.kron {
+    --duration: 0ms;
+    --duration-fast: var(--duration);
+    --duration-slow: var(--duration);
+  }
+}
