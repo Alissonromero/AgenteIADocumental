@@ -92,15 +92,6 @@
   --brand-purple: #3b82f6;
   --brand-deep: #0b1020;
 
-  /* Semantic Primitives */
-  --semantic-success: #22c55e;
-  --semantic-warning: #f59e0b;
-  --semantic-error: #ef4444;
-  --semantic-info: #38bdf8;
-  --semantic-ai: #a78bfa;
-  --semantic-verified: #14b8a6;
-  --semantic-pending: #64748b;
-
   /* Typography */
   --font-display:
     "Sora", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
@@ -119,21 +110,6 @@
   --primary: #699bff;
   --primary-hover: #82adff;
   --primary-foreground: #0b1020;
-
-  --danger: #f87171;
-  --danger-subtle: rgba(239, 68, 68, 0.16);
-  --success: #4ade80;
-  --success-subtle: rgba(34, 197, 94, 0.16);
-  --warning: #fbbf24;
-  --warning-subtle: rgba(245, 158, 11, 0.16);
-  --info: #38bdf8;
-  --info-subtle: rgba(56, 189, 248, 0.16);
-  --ai-generated: #c4b5fd;
-  --ai-generated-subtle: rgba(167, 139, 250, 0.16);
-  --verified-source: #2dd4bf;
-  --verified-source-subtle: rgba(20, 184, 166, 0.16);
-  --pending: #94a3b8;
-  --pending-subtle: rgba(100, 116, 139, 0.2);
 
   --focus: #38bdf8;
 
@@ -209,21 +185,6 @@
   --primary: #1d4ed8;
   --primary-hover: #1e40af;
   --primary-foreground: #ffffff;
-
-  --danger: #b91c1c;
-  --danger-subtle: #fef2f2;
-  --success: #15803d;
-  --success-subtle: #f0fdf4;
-  --warning: #b45309;
-  --warning-subtle: #fffbeb;
-  --info: #0369a1;
-  --info-subtle: #f0f9ff;
-  --ai-generated: #6d28d9;
-  --ai-generated-subtle: #f5f3ff;
-  --verified-source: #0f766e;
-  --verified-source-subtle: #f0fdfa;
-  --pending: #475569;
-  --pending-subtle: #f1f5f9;
 
   --focus: #1d4ed8;
 

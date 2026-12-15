@@ -386,3 +386,56 @@ test("KDS loads Latin fonts once and keeps extended glyphs local", async ({
   expect(fonts).toContain("/fonts/inter-variable.woff2");
   expect(fonts).toContain("/fonts/jetbrains-mono-latin-ext.woff2");
 });
+
+for (const theme of ["light", "dark"]) {
+  test(
+    "KDS semantic text and borders meet contrast thresholds in " + theme,
+    async ({ page }) => {
+      await setupKronDocsMocks(page, { theme });
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const roles = [
+        "success",
+        "danger",
+        "warning",
+        "info",
+        "ai-generated",
+        "verified-source",
+        "pending",
+      ];
+      const pairs = roles.flatMap((role) => [
+        [role, role + "-subtle"],
+        [role, "surface"],
+        [role + "-border", role + "-subtle"],
+      ]);
+      const ratios = await page.evaluate((roles) => {
+        const c = document.createElement("canvas").getContext("2d");
+        function lum(role) {
+          const val = getComputedStyle(document.documentElement)
+            .getPropertyValue("--" + role)
+            .trim();
+          if (!val || !CSS.supports("color", val)) throw Error(role);
+          c.fillStyle = val;
+          c.fillRect(0, 0, 1, 1);
+          const rgb = c.getImageData(0, 0, 1, 1).data;
+          return [0.2126, 0.7152, 0.0722].reduce((v, k, i) => {
+            const x = rgb[i] / 255;
+            return (
+              v + k * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+            );
+          }, 0.05);
+        }
+        return roles.map(([fg, bg]) => {
+          const a = lum(fg),
+            b = lum(bg);
+          return Math.max(a / b, b / a);
+        });
+      }, pairs);
+      for (const [index, ratio] of ratios.entries()) {
+        expect(ratio, pairs[index].join(" on ")).toBeGreaterThanOrEqual(
+          index % 3 === 2 ? 3 : 4.5,
+        );
+      }
+    },
+  );
+}

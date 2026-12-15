@@ -53,3 +53,26 @@ html.kron {
   --border: var(--kron-divider);
   --border-strong: var(--kron-control);
 }
+
+/* Estados compartidos y compatibilidad con los nombres anteriores. */
+html.kron {
+  --success: var(--kron-success);
+  --success-subtle: color-mix(in srgb, var(--success) 7%, var(--surface));
+  --success-border: color-mix(in srgb, var(--success) 85%, var(--surface));
+  --danger: var(--kron-error);
+  --danger-subtle: color-mix(in srgb, var(--danger) 7%, var(--surface));
+  --danger-border: color-mix(in srgb, var(--danger) 85%, var(--surface));
+  --warning: var(--kron-warning);
+  --warning-subtle: color-mix(in srgb, var(--warning) 7%, var(--surface));
+  --warning-border: color-mix(in srgb, var(--warning) 85%, var(--surface));
+  --info: var(--kron-info);
+  --info-subtle: color-mix(in srgb, var(--info) 7%, var(--surface));
+  --info-border: color-mix(in srgb, var(--info) 85%, var(--surface));
+  --semantic-success: var(--success);
+  --semantic-warning: var(--warning);
+  --semantic-error: var(--danger);
+  --semantic-info: var(--info);
+  --semantic-ai: var(--ai-generated);
+  --semantic-verified: var(--verified-source);
+  --semantic-pending: var(--pending);
+}

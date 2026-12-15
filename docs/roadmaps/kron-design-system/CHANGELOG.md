@@ -67,3 +67,19 @@ A 16 px y peso 400, «Información, acción y diseño» pasó de 215,66 a 217,92
 ## 2026-12-15 · KDS-E01-C04-T001
 
 Se trasladaron diez roles neutros del archivo legado a kds-bridge.css. El lienzo, navegación y paneles adoptan canvas, surface y raised. Se ajustaron hover y los dos niveles de texto auxiliar. Se mantienen los tratamientos de vidrio de la aplicación. Chromium midió texto normal, secundario y terciario sobre fondo, navegación, superficie y hover. Mínimos de 5,90:1 en claro y 6,26:1 en oscuro. Borde de control desde 4,48:1. Las 72 capturas de 12 flujos en ambos temas a 390, 768 y 1280 cambiaron respecto de C03. Revisión puntual del chat móvil oscuro. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 57 de navegador con axe.
+
+## 2026-12-15 · KDS-E01-C04-T002
+
+Los estados comunes se derivan de KDS y las extensiones FB-04 usan series-b para IA, series-a para fuente verificada y secondary para pendiente. Los fondos se mezclan al 7 % y los bordes al 85 % con la superficie. Las dos nuevas pruebas de Chromium leen los colores calculados y comprueban contraste de texto sobre fondo sutil y superficie, y del borde sobre fondo sutil. La tabla muestra las relaciones sobre el fondo sutil. Los componentes con mezclas de borde propias conservan sus reglas hasta su migración.
+
+| Estado | Texto claro | Texto oscuro | Borde claro | Borde oscuro |
+| --- | ---: | ---: | ---: | ---: |
+| Éxito | 6,41 | 9,10 | 4,52 | 6,92 |
+| Error | 5,75 | 6,92 | 4,54 | 5,36 |
+| Advertencia | 6,38 | 8,88 | 4,55 | 6,75 |
+| Información | 7,78 | 7,25 | 5,35 | 5,59 |
+| IA | 7,72 | 7,09 | 5,50 | 5,50 |
+| Fuente verificada | 6,81 | 8,68 | 4,73 | 6,63 |
+| Pendiente | 7,04 | 5,31 | 4,73 | 4,19 |
+
+Cambiaron 60 de las 72 capturas respecto a T001. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 59 de Chromium.

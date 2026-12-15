@@ -5,7 +5,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | Etapa | Tareas completadas | Puntos completados | % puntos |
 |---|---:|---:|---:|
 | E00 Investigación y diagnóstico | 12/16 | 29/38 | 76 % |
-| E01 Fundamentos e integración técnica | 6/22 | 15/54 | 28 % |
+| E01 Fundamentos e integración técnica | 7/22 | 17/54 | 31 % |
 | E02 Componentes fundamentales | 0/21 | 0/54 | 0 % |
 | E03 Landing pública e identidad comercial | 0/15 | 0/25 | 0 % |
 | E04 Layout y navegación de la aplicación | 0/17 | 0/47 | 0 % |
@@ -27,6 +27,7 @@ Resumen derivado de [BACKLOG](BACKLOG.md). Si hay discrepancia, prevalece BACKLO
 | 2026-12-15 | KDS-E01-C03-T002 | Identidad y contraste | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C03-T001 | Fuentes locales y cobertura extendida | [Validación](CHANGELOG.md) |
 | 2026-12-15 | KDS-E01-C04-T001 | Superficies y texto | [Validación](CHANGELOG.md) |
+| 2026-12-15 | KDS-E01-C04-T002 | Estados y extensiones | [Validación](CHANGELOG.md) |
 
 ## Autorizaciones
 
