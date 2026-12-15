@@ -10,6 +10,8 @@ La separación `app → pages → widgets/features → entities/shared` mantiene
 
 - Sigue la [guía de adaptadores React de KDS](../src/shared/ui/kds/README.md) para controles nuevos.
 - ESLint reserva los literales de clases `k-*` de TS y TSX a `src/shared/ui/kds/`. Incluye cadenas y partes estáticas de plantillas. Evita construir clases KDS por concatenación dinámica, que el análisis estático no puede resolver.
+- `npm run lint:css` verifica exclusivamente `src/shared/styles/extensions/**/*.css`. Usa variables semánticas y mezclas de tokens. Stylelint rechaza hexadecimales, nombres y funciones de color literales, propiedades desconocidas y `!important`.
+- En extensiones se reservan los selectores antiguos `.ui-button`, `.ui-input`, `.ui-card`, `.ui-badge` y sus modificadores de doble guion. Amplía `selector-disallowed-list` en `.stylelintrc.json` y las pruebas de `tests/kds-css.test.js` al retirar otras primitivas. El CSS de `legacy/` permanece fuera de esta comprobación.
 
 - `app/`: configuración, proveedores y navegación (`useAppRouter` valida las 15 rutas con títulos exhaustivos `Record<AppRoute, string>` y preserva query strings como `/studio?artifact=<id>`); `pages/`: composición de pantallas envueltas en `ErrorBoundary` con `resetKey={route}`.
 - `features/`: API, controladores, hooks y UI del dominio; `entities/`: modelos compartidos.
@@ -27,6 +29,7 @@ La separación `app → pages → widgets/features → entities/shared` mantiene
 npm ci
 npm run audit:dependencies
 npm run lint
+npm run lint:css
 npm run typecheck
 npm run format:check
 npm test

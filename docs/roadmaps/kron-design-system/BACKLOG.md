@@ -2,7 +2,7 @@
 
 Este archivo es la **única fuente de verdad** del estado de las tareas. Estados válidos: `Pendiente`, `En curso`, `En revisión`, `Completada`, `Bloqueada`, `Descartada`. Cambia el estado en la misma rama de la tarea.
 
-Total: **166 tareas · 418 puntos**. Completadas: 28 (70 pts).
+Total: **166 tareas · 418 puntos**. Completadas: 29 (72 pts).
 
 | ID | Etapa | Ciclo | Título | Prio | Pts | Depende de | Estado |
 |---|---|---|---|---|---:|---|---|
@@ -37,7 +37,7 @@ Total: **166 tareas · 418 puntos**. Completadas: 28 (70 pts).
 | [KDS-E01-C07-T002](stages/E01.md#kds-e01-c07-t002--prueba-de-no-regresión-del-orden-de-cascada) | E01 | C07 | Prueba de no-regresión del orden de cascada | P1 | 2 | KDS-E01-C07-T001, KDS-E01-C09-T001 | Completada |
 | [KDS-E01-C08-T001](stages/E01.md#kds-e01-c08-t001--estructura-shareduikds-y-contrato-de-adaptador) | E01 | C08 | Estructura `shared/ui/kds` y contrato de adaptador | P0 | 3 | KDS-E01-C02-T002 | Completada |
 | [KDS-E01-C08-T002](stages/E01.md#kds-e01-c08-t002--reglas-eslint-k--solo-en-adaptadores) | E01 | C08 | Reglas ESLint: `k-*` solo en adaptadores | P1 | 2 | KDS-E01-C08-T001 | Completada |
-| [KDS-E01-C08-T003](stages/E01.md#kds-e01-c08-t003--stylelint-para-css-nuevo-y-selectores-legados-prohibidos-en-módulos-migrados) | E01 | C08 | Stylelint para CSS nuevo y selectores legados prohibidos en módulos migrados | P1 | 2 | KDS-E01-C08-T002 | Pendiente |
+| [KDS-E01-C08-T003](stages/E01.md#kds-e01-c08-t003--stylelint-para-css-nuevo-y-selectores-legados-prohibidos-en-módulos-migrados) | E01 | C08 | Stylelint para CSS nuevo y selectores legados prohibidos en módulos migrados | P1 | 2 | KDS-E01-C08-T002 | Completada |
 | [KDS-E01-C09-T001](stages/E01.md#kds-e01-c09-t001--arnés-de-regresión-visual-con-tohavescreenshot) | E01 | C09 | Arnés de regresión visual con `toHaveScreenshot` | P0 | 5 | KDS-E01-C02-T001 | Completada |
 | [KDS-E01-C09-T002](stages/E01.md#kds-e01-c09-t002--integrar-regresión-visual-en-ci-con-artefactos-de-diff) | E01 | C09 | Integrar regresión visual en CI con artefactos de diff | P1 | 3 | KDS-E01-C09-T001 | Pendiente |
 | [KDS-E01-C10-T001](stages/E01.md#kds-e01-c10-t001--validar-build-docker-y-presupuestos-con-kds) | E01 | C10 | Validar build Docker y presupuestos con KDS | P0 | 2 | KDS-E01-C02-T002 | Pendiente |

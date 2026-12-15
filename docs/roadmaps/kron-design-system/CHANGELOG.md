@@ -125,3 +125,7 @@ Se añadió [KdsButton](../../../frontend/src/shared/ui/kds/README.md) como plan
 ## 2026-12-15 · KDS-E01-C08-T002
 
 ESLint reserva las clases k-* a shared/ui/kds. La prueba de línea de comandos con `<button className="k-button" />` en src/features/probe.tsx devolvió 1 por no-restricted-syntax. Las pruebas comprueban además plantillas, clases compuestas, la excepción de adaptadores y los tokens fantasma. El lint del código real pasó.
+
+## 2026-12-15 · KDS-E01-C08-T003
+
+Stylelint 18.2.0 se añadió como dependencia de desarrollo para extensions y se integró npm run lint:css en CI Rápido. La prueba con `.ui-button { color: #abc; }` devolvió 2 con ambos diagnósticos. La lista preventiva de primitivas en [la guía](../../../frontend/docs/DEVELOPMENT.md) se ampliará por módulo. Las hojas legadas conservan su alcance. Validación conjunta de C08 con formato, ESLint, Stylelint, tipos, verificación de formato, 169 pruebas unitarias, build, 143 pruebas de navegador con axe y 72 comparaciones en Linux sin actualizar las referencias. npm audit sin vulnerabilidades. Evidencia local en .release-reports/kds-c8-*.log y kds08-visual.log. Para revertir el ciclo, revertir los tres commits en orden inverso y ejecutar npm ci.
