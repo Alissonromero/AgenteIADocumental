@@ -9,6 +9,7 @@ La separación `app → pages → widgets/features → entities/shared` mantiene
 ## Convenciones
 
 - Sigue la [guía de adaptadores React de KDS](../src/shared/ui/kds/README.md) para controles nuevos.
+- ESLint reserva los literales de clases `k-*` de TS y TSX a `src/shared/ui/kds/`. Incluye cadenas y partes estáticas de plantillas. Evita construir clases KDS por concatenación dinámica, que el análisis estático no puede resolver.
 
 - `app/`: configuración, proveedores y navegación (`useAppRouter` valida las 15 rutas con títulos exhaustivos `Record<AppRoute, string>` y preserva query strings como `/studio?artifact=<id>`); `pages/`: composición de pantallas envueltas en `ErrorBoundary` con `resetKey={route}`.
 - `features/`: API, controladores, hooks y UI del dominio; `entities/`: modelos compartidos.

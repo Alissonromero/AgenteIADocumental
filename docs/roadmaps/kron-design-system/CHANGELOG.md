@@ -121,3 +121,7 @@ Se fijó el orden de capas e imports de index.css y se verificaron en Chromium c
 ## 2026-12-15 · KDS-E01-C08-T001
 
 Se añadió [KdsButton](../../../frontend/src/shared/ui/kds/README.md) como plantilla tipada con referencia al botón nativo. Tres pruebas de react-dom/server verifican las variantes, la clase, el tipo y los atributos ARIA. No se migraron consumidores. La interacción del adaptador en pantalla se probará al adoptarlo.
+
+## 2026-12-15 · KDS-E01-C08-T002
+
+ESLint reserva las clases k-* a shared/ui/kds. La prueba de línea de comandos con `<button className="k-button" />` en src/features/probe.tsx devolvió 1 por no-restricted-syntax. Las pruebas comprueban además plantillas, clases compuestas, la excepción de adaptadores y los tokens fantasma. El lint del código real pasó.
