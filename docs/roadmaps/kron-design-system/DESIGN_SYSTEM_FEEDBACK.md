@@ -4,13 +4,13 @@ Propuestas detectadas al planificar la adopción en KronDocs. **No se han creado
 
 Clasificación: **CMP** componente reutilizable, **TOK** nuevo token, **VAR** nueva variante, **A11Y** accesibilidad, **DOC** documentación, **INT** integración React, **BUG** corrección y **PERF** rendimiento.
 
-| ID | Tipo | Propuesta | Prioridad | Requisitos | Criterios de aceptación | Bloquea en KronDocs |
+| ID | Tipo | Propuesta | Prioridad | Requisitos | Criterios de aceptación | Aplicación pendiente |
 |---|---|---|---|---|---|---|
 | FB-01 | CMP | Notificación o toast y estado vacío (`k-empty`) | P1 | `role=status`, sin mover foco, acción opcional, cierre con teclado | Ficha en catálogo, axe en ambos temas y prueba de teclado | E02-C07, E02-C14 |
 | FB-02 | VAR | `k-button` `data-variant="danger"` y variante cuadrada solo-icono | P1 | Contraste ≥ 4.5 y objetivo ≥ 24 px (recomendado 40) | Fichas con nombre accesible obligatorio y prueba de 3 densidades | E02-C02 |
 | FB-03 | VAR | Hover de botón sin subrayado para botones con icono o de toolbar | P2 | Mantener un indicador no cromático | Decisión documentada y captura en ambos temas | E02-C02 |
-| FB-04 | TOK | Roles semánticos `ai`, `verified` y `pending` (texto, fondo y borde) | P1 | Contraste validado por `scripts/tokens.mjs` | Tokens en `themes.json` y prueba de contraste | E01-C04, E06-C05 |
-| FB-05 | TOK | Pasos de espaciado 20 y 48 px | P2 | Sin romper alias existentes | Escala ampliada y lint | E01-C04 |
+| FB-04 | TOK | Roles semánticos `ai`, `verified` y `pending` (texto, fondo y borde) | P1 | Contraste validado por `scripts/tokens.mjs` | Tokens en `themes.json` y prueba de contraste | E06-C05 |
+| FB-05 | TOK | Pasos de espaciado 20 y 48 px | P2 | Sin romper alias existentes | Escala ampliada y lint | Propuesta para KDS |
 | FB-06 | TOK | Elevación para overlays (menús, popovers y toasts) | P1 | Visible en oscuro; respeta `forced-colors` | Token `--kron-shadow-overlay` y ficha de menú | E02-C09 |
 | FB-07 | CMP | Cabecera de página (`k-page-header`) con eyebrow, título, descripción y acciones | P1 | Orden de lectura correcto y reflujo a 320 px | Ficha y plantilla actualizada | E04-C02 |
 | FB-08 | BUG | `.k-icon` con `filter: invert(1)` no sirve para SVG inline `currentColor` | P1 | Iconos que hereden `color` | Ficha de icono inline y documentación de uso con `lucide` | E02-C01 |
@@ -25,11 +25,11 @@ Clasificación: **CMP** componente reutilizable, **TOK** nuevo token, **VAR** nu
 | FB-17 | CMP | Zona de carga de archivos | P2 | Input nativo accesible; arrastrar es opcional | Ficha y prueba de teclado | E05-C03 |
 | FB-18 | CMP | Burbujas de conversación (usuario y asistente) | P2 | Lectura secuencial y región `log` | Ficha derivada de la plantilla "Conversación" | E06-C01 |
 | FB-19 | CMP | Prosa (`k-prose`) para Markdown: títulos, listas, tablas, código y citas | P1 | Medida de lectura y contraste | Ficha con contenido largo | E06-C04 |
-| FB-20 | INT | Paquete o guía oficial de adaptadores React tipados | P1 | Sin estado propio, `forwardRef`, tipos exportados | Fixture React ampliado; decisión de gobernanza registrada | E01-C08 |
+| FB-20 | INT | Paquete o guía oficial de adaptadores React tipados | P1 | Sin estado propio, `forwardRef`, tipos exportados | Fixture React ampliado; decisión de gobernanza registrada | Propuesta para KDS |
 | FB-21 | DOC | Incluir la documentación en el paquete npm o usar enlaces absolutos en el README de npm | P2 | Sin enlaces rotos en npmjs.com | Comprobación de enlaces del TGZ | — |
-| FB-22 | DOC | Recomendar `--save-exact` también en el README de npm y no etiquetar alfas como `latest` | P1 | `latest` reservado a estables | `npm view` muestra `latest` sin prerelease | E01-C01 |
-| FB-23 | TOK | Tokens tipográficos opcionales `display` y `serif` (lectura larga) | P3 | Fuentes OFL autohospedadas opcionales | Hoja opcional sin cargar por defecto | E01-C03 |
-| FB-24 | DOC | Documentar la convivencia con CSS legado sin capa y la estrategia `@layer` del consumidor | P2 | Ejemplo con capa legado | Guía en INTEGRATION | E01-C07 |
+| FB-22 | DOC | Recomendar `--save-exact` también en el README de npm y no etiquetar alfas como `latest` | P1 | `latest` reservado a estables | `npm view` muestra `latest` sin prerelease | Propuesta para KDS |
+| FB-23 | TOK | Tokens tipográficos opcionales `display` y `serif` (lectura larga) | P3 | Fuentes OFL autohospedadas opcionales | Hoja opcional sin cargar por defecto | Propuesta para KDS |
+| FB-24 | DOC | Documentar la convivencia con CSS legado sin capa y la estrategia `@layer` del consumidor | P2 | Ejemplo con capa legado | Guía en INTEGRATION | Propuesta para KDS |
 
 ## Clasificación por destino
 

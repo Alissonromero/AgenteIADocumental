@@ -4,33 +4,7 @@ Estados: **CD** compatible directamente, **CA** compatible mediante adaptación 
 
 Alcance: **G** genérico del ecosistema KRON y **D** exclusivo del dominio documental.
 
-## 1. Fundamentos y tokens
-
-| Elemento KronDocs | Elemento KDS | Estado | Alcance | Nota |
-|---|---|---|---|---|
-| `[data-theme]` en `<html>` | `.kron[data-theme]` | CA | G | Colocar `.kron` y los atributos en `<html>` desde `ThemeProvider`. KDS no resuelve `system` |
-| `ThemeProvider` (`dark` por defecto, `system`) | Host decide | CA | G | Conservar la lógica; decidir el tema predeterminado (D-05) |
-| Escala `--space-1…12` (4–48 px) | `--kron-space-1…8` (4–32 px) | CA | G | Faltan 20 y 48 px en KDS. Alias temporales y propuesta FB-05 |
-| Radios 8/12/16/24/pill | `--kron-radius` 8 px | EX | G | Reducir a 8 px según la dirección minimalista; el pill se conserva para badges |
-| Elevación y glass | `--kron-shadow: none` | EX | G | Retirar glass (D-01). Elevación solo en overlays: propuesta FB-06 |
-| Movimiento 150/180/240 ms | `--kron-motion` 160 ms | CD | G | |
-| `prefers-reduced-motion` | Soportado | CD | G | |
-| `prefers-reduced-transparency`, `prefers-contrast` | No soportado | EX | G | Conservar reglas locales hasta que KDS las incorpore (FB-11) |
-| `forced-colors` | Foco con `Highlight` | CA | G | |
-| Foco 3 px `--focus` | `outline 3px var(--kron-brand-focus)` | CD | G | |
-| Colores neutros y superficies | `--kron-bg`, `canvas`, `surface`, `raised`, `divider` y `text*` | CA | G | Alias `--background → --kron-canvas`, etc. (E01-C04) |
-| Primaria azul | `--kron-button-bg` negro + marca para acentos | INV | G | Decisión D-03 |
-| Knowledge Blue `#699BFF` / `#1D4ED8` | Marca `krondocs` `#2563EB` (`#245fe2` / `#5c8af0`) | INV | G | Decisión D-02; requiere contraste verificado |
-| Semánticos `success`, `warning`, `error` e `info` | `--kron-success`… | CA | G | Tonos distintos; verificar contraste |
-| Semánticos `ai`, `verified-source` y `pending` | — | EX → KDS | G | Propuesta FB-04 (roles de procedencia e IA) |
-| Inter y JetBrains Mono locales | Incluidas en `foundations.css` | CA | G | Evitar declaración doble de `@font-face` (INTEGRATION_STRATEGY §4) |
-| Sora (display) | — | INV | G | Decisión D-04 |
-| Source Serif 4 (lectura) | — | EX | D | Se conserva como extensión editorial |
-| Iconos `lucide-react` inline | `.k-icon` con `<img>` e `invert` en oscuro | EX | G | No usar `.k-icon` con SVG inline. Propuesta FB-08 |
-| Densidad | `data-density` 36/44/52 | CD | G | Nueva capacidad |
-| Puntos de corte (9 valores) | `--kron-breakpoint` 48 rem | CA | G | Unificar a 48 rem más uno móvil (E04-C12) |
-
-## 2. Componentes
+## Componentes por migrar
 
 | KronDocs | KDS | Estado | Alcance | Nota |
 |---|---|---|---|---|
@@ -71,27 +45,7 @@ Alcance: **G** genérico del ecosistema KRON y **D** exclusivo del dominio docum
 | `Brand` | — | NA | D | Logo propio del producto |
 | `ErrorBoundary` | — | NA | G | Lógica |
 
-## 3. Conflictos de estilo previstos
-
-| Conflicto | Causa | Mitigación |
-|---|---|---|
-| El CSS legado sin capa gana a KDS | KDS vive en `@layer kron` | Esperado y útil para convivir. Para migrar una pieza, retirar su regla legada en la misma tarea |
-| Selectores globales legados (`button`, `input`, `h1…`) | `global.css` y `primitives.css` | Inventariar en E01-C07; encapsular el legado en `@layer krondocs-legacy` **por debajo** de `kron` solo tras validar |
-| Doble `@font-face` Inter | KDS `foundations.css` + `tokens.css` legado | Ver INTEGRATION_STRATEGY §4 |
-| `--kron-*` frente a `--*` legado con nombres distintos | Dos vocabularios | Puente de alias en un único archivo (`kds-bridge.css`) |
-| `.k-icon` invierte color en oscuro | `filter: invert(1)` | No aplicar a `lucide-react` |
-| Hover subrayado en `.k-button` | Decisión KDS | Aceptar o proponer cambio (D-06 y FB-03) |
-
-## 4. Dependencias que podrían eliminarse después
-
-- Ninguna dependencia npm de runtime: `lucide-react` se conserva porque KDS solo trae 15 SVG estáticos.
-- Fuentes locales duplicadas (Inter y JetBrains Mono de `public/fonts`) si se adoptan las de KDS. Sora, si D-04 la retira.
-- `blandskron:theme` (clave legada), cuando ya no haya consumidores (E09).
-- Hojas globales `primitives.css`, `navigation.css`, `documents.css`, `integrations.css` y `dialogs.css`, de forma progresiva (E09-C01).
-
-## Inventario de cascada · E01-C07-T001 · 15 de diciembre de 2026
-
-Referencia de partida de06162. Se revisaron las hojas de [legacy/index.css](../../../frontend/src/shared/styles/legacy/index.css) frente a [core.css de KDS](https://blandskron.github.io/KronDesignSystem/dist/core.css) de la versión fijada en package-lock.json. Las reglas normales sin capa ganan a las de kron incluso con menor especificidad. Son conflictos potenciales al incorporar las clases indicadas. La tabla agrupa selectores por efecto y asigna la migración que debe preceder a su retirada.
+## Selectores compartidos que requieren revisión
 
 | Origen y selectores | Testigo KDS y efecto | Migración que debe resolverlo |
 | --- | --- | --- |
@@ -106,4 +60,4 @@ Referencia de partida de06162. Se revisaron las hojas de [legacy/index.css](../.
 | [tokens.css](../../../frontend/src/shared/styles/legacy/tokens.css), :root, data-theme y html.kron | Esquema de color, fuentes y excepciones de alto contraste compartidas por todos los controles. | E09-C01-T001, conservar las excepciones accesibles |
 | [chat.css](../../../frontend/src/shared/styles/legacy/chat.css), button.citation-chip:hover | Solo coincide al combinar citation-chip con .k-button. Revisar hover y foco al migrar el botón. | E02-C02-T002 |
 
-Los descendientes con clases propias se revisan al migrar cada componente. E09-C01-T002 retira las hojas sin consumidores después de comprobar el orden y las capturas. Esta tarea conserva las reglas actuales.
+Los descendientes con clases propias se revisan al migrar cada componente. E09-C01-T002 retira las hojas sin consumidores después de comprobar el orden y las capturas.
