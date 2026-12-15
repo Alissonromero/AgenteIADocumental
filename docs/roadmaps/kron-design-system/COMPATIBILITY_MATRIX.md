@@ -88,3 +88,22 @@ Alcance: **G** genérico del ecosistema KRON y **D** exclusivo del dominio docum
 - Fuentes locales duplicadas (Inter y JetBrains Mono de `public/fonts`) si se adoptan las de KDS. Sora, si D-04 la retira.
 - `blandskron:theme` (clave legada), cuando ya no haya consumidores (E09).
 - Hojas globales `primitives.css`, `navigation.css`, `documents.css`, `integrations.css` y `dialogs.css`, de forma progresiva (E09-C01).
+
+## Inventario de cascada · E01-C07-T001 · 15 de diciembre de 2026
+
+Referencia de partida de06162. Se revisaron las hojas de [legacy/index.css](../../../frontend/src/shared/styles/legacy/index.css) frente a [core.css de KDS](https://blandskron.github.io/KronDesignSystem/dist/core.css) de la versión fijada en package-lock.json. Las reglas normales sin capa ganan a las de kron incluso con menor especificidad. Son conflictos potenciales al incorporar las clases indicadas. La tabla agrupa selectores por efecto y asigna la migración que debe preceder a su retirada.
+
+| Origen y selectores | Testigo KDS y efecto | Migración que debe resolverlo |
+| --- | --- | --- |
+| [global.css](../../../frontend/src/shared/styles/legacy/global.css) líneas 1–19, universal, body y #root | El tamaño de caja coincide. El lienzo, altura, scroll y fuente se heredan del shell. | E09-C01-T001, limitar el reset al shell antes de cambiar capas |
+| global.css 21–42, button, input, textarea, select y button:disabled | .k-button y .k-input heredan fuente, transición y cursor. La opacidad deshabilitada del botón es 0,55 frente a 0,65 de KDS. | E02-C02-T001 y E02-C03-T001 |
+| global.css 43–56, controles, a, summary y :where(...):focus-visible | Foco de .k-button y .k-input con separación de 2 px frente a 3 px. Revisar también tap-highlight. | E02-C02-T001 y E02-C04-T001 |
+| global.css 57–80, input excepto checkbox y radio, textarea, select y ::placeholder | .k-input conserva borde, fondo y relleno locales. Los controles nativos heredan el acento. | E02-C03-T001 y E02-C04-T001 |
+| global.css 81–100, a, code, pre y kbd | El enlace puede ganar al color de a.k-button. El puente revierte reglas de enlaces y código en la capa kron. | E02-C01-T001 y E02-C02-T001 |
+| global.css desde 101, svg, img, h1–h4, p y ::selection | Iconos, títulos y contenido de .k-card heredan límites de tamaño, tipografía, ajuste y selección. | E02-C01-T001 y E02-C01-T002 |
+| global.css, medios de movimiento reducido y colores forzados, universal y pseudoelementos, button, input, select, textarea y dialog | Mantener la protección de accesibilidad para .k-button, .k-input y .k-dialog hasta verificar equivalencia. | E09-C01-T001 |
+| [dialogs.css](../../../frontend/src/shared/styles/legacy/dialogs.css) 1–17, dialog, dialog::backdrop y dialog button | .k-dialog hereda fondo, límite y sombra. El color de .k-button dentro del diálogo requiere revisión al adoptar el adaptador. | E02-C10-T001 y E02-C10-T002 |
+| [tokens.css](../../../frontend/src/shared/styles/legacy/tokens.css), :root, data-theme y html.kron | Esquema de color, fuentes y excepciones de alto contraste compartidas por todos los controles. | E09-C01-T001, conservar las excepciones accesibles |
+| [chat.css](../../../frontend/src/shared/styles/legacy/chat.css), button.citation-chip:hover | Solo coincide al combinar citation-chip con .k-button. Revisar hover y foco al migrar el botón. | E02-C02-T002 |
+
+Los descendientes con clases propias se revisan al migrar cada componente. E09-C01-T002 retira las hojas sin consumidores después de comprobar el orden y las capturas. Esta tarea conserva las reglas actuales.

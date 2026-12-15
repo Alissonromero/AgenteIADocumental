@@ -105,3 +105,7 @@ Se retiraron el lienzo decorativo, los degradados y el desenfoque en todas las h
 El arranque y ThemeProvider aplican la densidad guardada antes del pintado y mantienen su persistencia independiente del tema. Se validaron los tres modos, los valores ausentes o incorrectos y el arranque sin almacenamiento. El selector corresponde a E04-C10.
 
 Pasaron formato, lint, tipos, build, 164 pruebas unitarias y 68 pruebas de Chromium con axe. Las pruebas de recarga verificaron data-density y --kron-size (36, 44 y 52 px), incluido el retorno a 44 px ante un valor no admitido. Coincidieron los 72 PNG de C05 y C06 en densidad predeterminada, con 12 recorridos sintéticos en ambos temas a 390, 768 y 1280 px. Evidencia local en .release-reports/kds-c02/c61. Revertir el commit para desactivar la preferencia. C05 ignora la clave adicional.
+
+## 2026-12-15 · KDS-E01-C07-T001
+
+Inventario de selectores globales, efectos sobre clases KDS y tareas de retiro en [la matriz](COMPATIBILITY_MATRIX.md). Se conservaron las reglas. El segundo paso necesita E01-C09-T001, que se adelanta como dependencia.

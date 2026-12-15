@@ -2,7 +2,7 @@
 
 Este archivo es la **única fuente de verdad** del estado de las tareas. Estados válidos: `Pendiente`, `En curso`, `En revisión`, `Completada`, `Bloqueada`, `Descartada`. Cambia el estado en la misma rama de la tarea.
 
-Total: **166 tareas · 418 puntos**. Completadas: 23 (56 pts).
+Total: **166 tareas · 418 puntos**. Completadas: 24 (58 pts).
 
 | ID | Etapa | Ciclo | Título | Prio | Pts | Depende de | Estado |
 |---|---|---|---|---|---:|---|---|
@@ -33,7 +33,7 @@ Total: **166 tareas · 418 puntos**. Completadas: 23 (56 pts).
 | [KDS-E01-C05-T001](stages/E01.md#kds-e01-c05-t001--themeprovider-emite-tema-marca-y-raíz-kron-antes-del-pintado) | E01 | C05 | ThemeProvider emite tema, marca y raíz `.kron` antes del pintado | P0 | 3 | KDS-E01-C02-T002 | Completada |
 | [KDS-E01-C05-T002](stages/E01.md#kds-e01-c05-t002--retirar-glassmorphism-y-grilla-decorativa-d-01) | E01 | C05 | Retirar glassmorphism y grilla decorativa (D-01) | P1 | 3 | KDS-E01-C04-T003, KDS-E00-C11-T002 | Completada |
 | [KDS-E01-C06-T001](stages/E01.md#kds-e01-c06-t001--densidad-configurable-data-density-con-persistencia) | E01 | C06 | Densidad configurable (`data-density`) con persistencia | P1 | 2 | KDS-E01-C05-T001 | Completada |
-| [KDS-E01-C07-T001](stages/E01.md#kds-e01-c07-t001--inventariar-selectores-globales-legados-y-conflictos-con-k-) | E01 | C07 | Inventariar selectores globales legados y conflictos con `.k-*` | P0 | 2 | KDS-E01-C02-T002 | Pendiente |
+| [KDS-E01-C07-T001](stages/E01.md#kds-e01-c07-t001--inventariar-selectores-globales-legados-y-conflictos-con-k-) | E01 | C07 | Inventariar selectores globales legados y conflictos con `.k-*` | P0 | 2 | KDS-E01-C02-T002 | Completada |
 | [KDS-E01-C07-T002](stages/E01.md#kds-e01-c07-t002--prueba-de-no-regresión-del-orden-de-cascada) | E01 | C07 | Prueba de no-regresión del orden de cascada | P1 | 2 | KDS-E01-C07-T001, KDS-E01-C09-T001 | Pendiente |
 | [KDS-E01-C08-T001](stages/E01.md#kds-e01-c08-t001--estructura-shareduikds-y-contrato-de-adaptador) | E01 | C08 | Estructura `shared/ui/kds` y contrato de adaptador | P0 | 3 | KDS-E01-C02-T002 | Pendiente |
 | [KDS-E01-C08-T002](stages/E01.md#kds-e01-c08-t002--reglas-eslint-k--solo-en-adaptadores) | E01 | C08 | Reglas ESLint: `k-*` solo en adaptadores | P1 | 2 | KDS-E01-C08-T001 | Pendiente |
