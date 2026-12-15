@@ -30,3 +30,7 @@ Detalle en [GAP_ANALYSIS](GAP_ANALYSIS.md).
 - Formato, ESLint, tipos, comprobación de formato y build correctos. Pasaron 150 pruebas unitarias y 56 de Chromium con contratos sintéticos.
 - Sin importación de CSS ni rutas afectadas. Los 30 archivos de dist/assets coincidieron en nombre y SHA-256 antes y después. No se generaron capturas nuevas.
 - npm ci --ignore-scripts en un directorio aislado instaló la versión esperada. La aplicación inversa del diff de ambos manifiestos recuperó los hashes originales de Git. Para deshacer en develop, revertir el commit de instalación y ejecutar npm ci en frontend.
+
+## 2026-12-15 · KDS-E01-C02-T001
+
+Se movieron las ocho hojas reales, incluida dialogs.css, sin alterar reglas ni orden. Pasaron formato, lint, tipos, build, 150 pruebas unitarias y 56 de navegador. Los 30 recursos compilados conservaron sus hashes. La primera comparación mostró diferencias de rasterización en 18 capturas. Al reconstruir con las hojas de ca8fadf y repetir ambos lados en Chromium con GPU y rasterización parcial desactivadas y un hilo de rasterización, coincidieron 72 de 72 PNG (12 flujos sintéticos, dos temas y anchos de 390, 768 y 1280). Para revertir, restaurar el árbol de estilos anterior mediante git revert del commit.

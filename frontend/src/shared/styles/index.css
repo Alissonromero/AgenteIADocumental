@@ -1,8 +1,1 @@
-@import "./tokens.css";
-@import "./global.css";
-@import "./primitives.css";
-@import "./navigation.css";
-@import "./chat.css";
-@import "./documents.css";
-@import "./integrations.css";
-@import "./dialogs.css";
+@import "./legacy/index.css";

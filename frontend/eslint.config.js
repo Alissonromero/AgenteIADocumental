@@ -36,7 +36,7 @@ export default tseslint.config(
         {
           selector: `Literal[value=/${PHANTOM_TOKEN_REGEX}/]`,
           message:
-            "Usa exclusivamente variables definidas en src/shared/styles/tokens.css.",
+            "Usa exclusivamente variables definidas en src/shared/styles/legacy/tokens.css.",
         },
       ],
     },
