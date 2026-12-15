@@ -18,6 +18,31 @@
 
 Los presupuestos se revisan al terminar E00-C07. Un fallo que ya existiera antes de una tarea se registra en [PROGRESS](PROGRESS.md#incidencias-preexistentes) y **no** se atribuye a KDS.
 
+### E01-C10 · Imagen del frontend del 15-12-2026
+
+Desde la raíz, con Docker y el archivo de ejemplo, ejecutar los dos comandos.
+La compilación necesita acceso a los registros de paquetes. La comprobación
+sin red externa se aplica al navegador durante la ejecución.
+
+```sh
+docker compose -p bd-final-check --env-file .env.example -f docker/docker-compose.yml config --quiet
+docker compose -p bd-final-check --env-file .env.example -f docker/docker-compose.yml build blandskron-frontend
+```
+
+| Recurso | Vite, kB | Vite gzip, kB | Límite gzip, kB | Resultado |
+|---|---:|---:|---:|---|
+| CSS inicial | 68,93 | 12,95 | 15,40 | Cumple |
+| JS inicial | 233,88 | 73,88 | 76,90 | Cumple |
+| JS total (24 archivos) | 495,72 | 162,19 | 169,155 | Cumple |
+
+Se comparan las filas `index-*.css` e `index-*.js` y la suma de las filas
+JS de Vite, redondeadas individualmente. El total JS sin comprimir también
+cumple el límite de 520,38 kB. Como control independiente se extrajeron
+los archivos de `/usr/share/nginx/html/assets` de la imagen y se comprimió
+cada uno con `node:zlib.gzipSync` en Node 24. Se obtuvieron 12.917, 73.109
+y 161.158 bytes respectivamente. Las cifras de compresión dependen del
+compresor. Se conserva Vite como referencia para la comparación.
+
 ## 2. Puerta de tarea (obligatoria)
 
 | # | Control | Evidencia |
