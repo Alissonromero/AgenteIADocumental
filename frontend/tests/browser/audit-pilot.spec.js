@@ -67,7 +67,7 @@ test("auditoría pagina, filtra desde cero, exporta la página y permite reinten
   await page.goto("/admin/audit");
   const button = (name) => page.getByRole("button", { name });
   await button("Siguiente").click();
-  await expect(page.locator("tbody td:nth-child(2)")).toHaveText("evento_50");
+  await expect(page.locator("tbody td:nth-child(2)")).toHaveText(["evento_50"]);
   await expect(button("Siguiente")).toBeDisabled();
   const filter = page.getByRole("textbox", { name: "Filtrar acción" });
   await filter.fill("cambio");
