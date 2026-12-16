@@ -25,3 +25,9 @@ Esta plantilla no cambia los consumidores actuales. La matriz de compatibilidad 
 - `KdsTable` conserva el marcado nativo. Dale un nombre, usa th con scope y sitúa la tabla en una región etiquetada con foco visible cuando necesite desplazamiento. Comprueba la flecha derecha y la salida con Mayús + Tab.
 - Mantén las extensiones específicas bajo selectores del consumidor. Antes de eliminar CSS compartido, busca usos en otras rutas y en contenido generado, como las tablas Markdown del chat.
 - Prueba los estados de carga, datos, vacío y error. Evita exportar filas anteriores cuando la consulta actual haya fallado. Verifica la descarga con datos sintéticos.
+
+## Tipografía
+
+La [escala común](../../styles/extensions/typography.css) usa Inter para la interfaz y JetBrains Mono para código. Con raíz de 16 px, el cuerpo mide 16 px y el texto pequeño 14 px. Los títulos h1 se adaptan entre 24 y 32 px. Los niveles h2, h3 y h4 usan 22, 18 y 16 px. Usa el nivel semántico que corresponda sin repetir tamaños en cada pantalla.
+
+La bienvenida de chat conserva un título destacado. La lectura editorial mantiene Source Serif 4 a 15,5 px con interlineado 1,78. Al cambiar la escala, revisa los 12 recorridos en ambos temas a 390, 768 y 1280 px y comprueba las métricas en [las pruebas de cascada](../../../../tests/browser/kds-cascade.spec.js).

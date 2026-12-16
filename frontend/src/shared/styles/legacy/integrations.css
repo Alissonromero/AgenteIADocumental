@@ -115,7 +115,6 @@
 
 .application-info-panel h2,
 .application-import-panel h2 {
-  font-size: 16.5px;
   margin-top: 0;
 }
 
@@ -234,7 +233,6 @@
 
 .settings-ai-header h1 {
   margin: 0 0 0.25rem;
-  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
 }
 
 .settings-ai-header p {
@@ -314,7 +312,6 @@
 
 .settings-ai-card-title h2 {
   margin: 0;
-  font-size: 1.04rem;
 }
 
 .settings-ai-form {

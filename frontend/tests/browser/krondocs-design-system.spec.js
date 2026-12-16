@@ -178,7 +178,11 @@ test("KronDocs follows a dark system by default, loads SVG brand isotipo, switch
   await expect(editorialBtn).toBeVisible();
   await editorialBtn.click();
   await expect(editorialBtn).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".message-text.reading-mode-serif")).toBeVisible();
+  const reading = page.locator(".message-text.reading-mode-serif");
+  await expect(reading).toBeVisible();
+  await expect(reading).toHaveCSS("font-family", /Source Serif 4/);
+  await expect(reading).toHaveCSS("font-size", "15.5px");
+  await expect(reading).toHaveCSS("line-height", "27.59px");
 
   await page.getByRole("button", { name: "Claro", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

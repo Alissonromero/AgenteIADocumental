@@ -18,6 +18,7 @@ test("orden de capas e imports del shell", () => {
     '@import "./legacy/index.css";',
     '@import "./kds-bridge.css";',
     '@import "./extensions/tokens.css" layer(krondocs-extensions);',
+    '@import "./extensions/typography.css" layer(krondocs-extensions);',
   ]);
 });
 
@@ -56,5 +57,44 @@ for (const theme of ["light", "dark"]) {
       disabled: ["0.55", "not-allowed"],
       input: ["10px 12px", "2px"],
     });
+  });
+}
+
+for (const theme of ["light", "dark"]) {
+  test(`escala KDS en ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await attachApiMocks(page, { theme });
+    await page.goto("/documents");
+    const title = page
+      .getByRole("heading", { name: "Documentos", exact: true })
+      .first();
+    await expect(title).toHaveCSS("font-size", "32px");
+    await expect(title).toHaveCSS("font-weight", "650");
+    await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
+    await expect(page.locator("body")).toHaveCSS("font-size", "16px");
+    const sizes = await page.evaluate(() => {
+      const section = document.createElement("section");
+      document.body.append(section);
+      const result = ["h1", "h2", "h3", "h4", "small", "code"].map((tag) => {
+        const element = document.createElement(tag);
+        section.append(element);
+        const style = getComputedStyle(element);
+        return tag === "code"
+          ? style.fontFamily.split(",")[0].replaceAll('"', "")
+          : style.fontSize;
+      });
+      section.remove();
+      return result;
+    });
+    expect(sizes).toEqual([
+      "32px",
+      "22px",
+      "18px",
+      "16px",
+      "14px",
+      "JetBrains Mono",
+    ]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(title).toHaveCSS("font-size", "24px");
   });
 }

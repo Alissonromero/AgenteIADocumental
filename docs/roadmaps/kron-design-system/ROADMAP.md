@@ -1,13 +1,13 @@
 # Plan de adopción de Kron Design System
 
-**Pendiente de revisión de Blandskron.** Antes de abrir E02, revisar el piloto de Auditoría en [escritorio claro](../../../frontend/tests/browser/visual.spec.js-snapshots/audit-logs-1280-light-linux.png) y [móvil oscuro](../../../frontend/tests/browser/visual.spec.js-snapshots/audit-logs-390-dark-linux.png), incluido el desplazamiento de la tabla por teclado. Tras la aprobación, la primera tarea P0 disponible es [KDS-E02-C02-T001](stages/E02.md#kds-e02-c02-t001).
+E02 en curso. La siguiente tarea del ciclo autorizado es [KDS-E02-C01-T002](stages/E02.md#kds-e02-c01-t002).
 
 ## Alcance pendiente
 
 | Etapa | Tareas | Puntos |
 |---|---:|---:|
 | [E00 · Investigación y diagnóstico](stages/E00.md) | 4 | 9 |
-| [E02 · Componentes fundamentales](stages/E02.md) | 21 | 54 |
+| [E02 · Componentes fundamentales](stages/E02.md) | 20 | 51 |
 | [E03 · Landing pública e identidad comercial](stages/E03.md) | 15 | 25 |
 | [E04 · Layout y navegación de la aplicación](stages/E04.md) | 17 | 47 |
 | [E05 · Migración de módulos documentales](stages/E05.md) | 13 | 37 |
@@ -15,9 +15,9 @@
 | [E07 · Administración y gestión empresarial](stages/E07.md) | 13 | 35 |
 | [E08 · Calidad, accesibilidad y rendimiento](stages/E08.md) | 17 | 43 |
 | [E09 · Consolidación y Production Readiness](stages/E09.md) | 16 | 39 |
-| **Total pendiente** | **132** | **335** |
+| **Total pendiente** | **131** | **332** |
 
-El [backlog](BACKLOG.md) es el índice de trabajo abierto. La revisión de E01 es una decisión de etapa, sin puntos adicionales. Las estimaciones usan 1, 2, 3 o 5 puntos por tarea. Recalibrar con más pantallas antes de fijar fechas.
+El [backlog](BACKLOG.md) es el índice de trabajo abierto. Las estimaciones usan 1, 2, 3 o 5 puntos por tarea. Recalibrar con más pantallas antes de fijar fechas.
 
 ## Decisiones que siguen vigentes
 

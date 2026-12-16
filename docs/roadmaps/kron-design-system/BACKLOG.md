@@ -10,14 +10,13 @@ Solo aparecen tareas abiertas. La última columna indica qué otras tareas abier
 | [KDS-E00-C06-T002](stages/E00.md#kds-e00-c06-t002) | Protocolo manual de accesibilidad de línea base (teclado, NVDA, zoom 400 %) | P1 | 3 | — |
 | [KDS-E00-C07-T001](stages/E00.md#kds-e00-c07-t001) | Analizar la composición del bundle JS y CSS | P2 | 2 | — |
 | [KDS-E00-C07-T002](stages/E00.md#kds-e00-c07-t002) | Medir Lighthouse local de landing y app autenticada | P1 | 2 | — |
-| [KDS-E02-C01-T001](stages/E02.md#kds-e02-c01-t001) | Escala tipográfica sobre tokens KDS | P1 | 3 | — |
-| [KDS-E02-C01-T002](stages/E02.md#kds-e02-c01-t002) | Adaptador `Icon` para `lucide-react` con tamaños tokenizados | P2 | 2 | KDS-E02-C01-T001 |
+| [KDS-E02-C01-T002](stages/E02.md#kds-e02-c01-t002) | Adaptador `Icon` para `lucide-react` con tamaños tokenizados | P2 | 2 | — |
 | [KDS-E02-C02-T001](stages/E02.md#kds-e02-c02-t001) | Adaptadores `Button` e `IconButton` sobre `.k-button` | P0 | 3 | — |
 | [KDS-E02-C02-T002](stages/E02.md#kds-e02-c02-t002) | Migrar botones directos de `widgets/` y `shared/` | P1 | 3 | KDS-E02-C02-T001 |
 | [KDS-E02-C03-T001](stages/E02.md#kds-e02-c03-t001) | Adaptadores `Field`, `TextInput` y `Textarea` con error accesible | P0 | 3 | KDS-E02-C02-T001 |
 | [KDS-E02-C03-T002](stages/E02.md#kds-e02-c03-t002) | Patrón `FormSection` y guía de formularios | P2 | 2 | KDS-E02-C03-T001 |
 | [KDS-E02-C04-T001](stages/E02.md#kds-e02-c04-t001) | Adaptadores `Select`, `Checkbox`, `Radio` y `Switch` | P1 | 3 | KDS-E02-C03-T001 |
-| [KDS-E02-C05-T001](stages/E02.md#kds-e02-c05-t001) | Adaptador `Card` y retiro de tarjetas genéricas legadas | P1 | 2 | KDS-E02-C01-T001 |
+| [KDS-E02-C05-T001](stages/E02.md#kds-e02-c05-t001) | Adaptador `Card` y retiro de tarjetas genéricas legadas | P1 | 2 | — |
 | [KDS-E02-C06-T001](stages/E02.md#kds-e02-c06-t001) | Adaptador `Badge` con `data-status` y tonos de extensión | P1 | 2 | — |
 | [KDS-E02-C07-T001](stages/E02.md#kds-e02-c07-t001) | Adaptador `InlineAlert` sobre `.k-alert` | P1 | 2 | KDS-E02-C06-T001 |
 | [KDS-E02-C07-T002](stages/E02.md#kds-e02-c07-t002) | Notificaciones globales (toast) como extensión FB-01 | P2 | 3 | KDS-E02-C07-T001 |
@@ -79,7 +78,7 @@ Solo aparecen tareas abiertas. La última columna indica qué otras tareas abier
 | [KDS-E06-C01-T001](stages/E06.md#kds-e06-c01-t001) | Layout del chat, estado inicial y selector de modos | P1 | 5 | KDS-E04-C09-T001 |
 | [KDS-E06-C02-T001](stages/E06.md#kds-e06-c02-t001) | Burbujas de mensaje y composer (FB-18) | P1 | 3 | KDS-E06-C01-T001 |
 | [KDS-E06-C03-T001](stages/E06.md#kds-e06-c03-t001) | Historial de conversaciones en la barra lateral | P2 | 2 | KDS-E04-C03-T001 |
-| [KDS-E06-C04-T001](stages/E06.md#kds-e06-c04-t001) | Prosa Markdown y lectura editorial (FB-19) | P1 | 3 | KDS-E02-C01-T001 |
+| [KDS-E06-C04-T001](stages/E06.md#kds-e06-c04-t001) | Prosa Markdown y lectura editorial (FB-19) | P1 | 3 | — |
 | [KDS-E06-C05-T001](stages/E06.md#kds-e06-c05-t001) | Citas `[Fuente N]` y panel de fuentes verificadas | P1 | 3 | KDS-E06-C04-T001 |
 | [KDS-E06-C06-T001](stages/E06.md#kds-e06-c06-t001) | Indicadores de streaming y operaciones largas | P1 | 2 | KDS-E06-C02-T001 |
 | [KDS-E06-C07-T001](stages/E06.md#kds-e06-c07-t001) | `AgentRunPanel` y línea de tiempo del agente | P1 | 5 | KDS-E06-C01-T001 |

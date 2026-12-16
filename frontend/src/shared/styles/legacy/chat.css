@@ -62,8 +62,11 @@
 }
 
 .blandskron-home-grid h1 {
-  font-family: var(--font-display);
-  font-size: clamp(27px, 4vw, 48px);
+  font-size: clamp(
+    calc(var(--kron-title) * 0.875),
+    4vw,
+    calc(var(--kron-title) * 1.5)
+  );
   letter-spacing: -0.035em;
   line-height: 1.08;
   text-wrap: balance;
