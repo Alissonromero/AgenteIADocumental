@@ -61,7 +61,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 for (const theme of ["light", "dark"]) {
-  test(`escala KDS en ${theme}`, async ({ page }) => {
+  test(`escala KDS e iconos compartidos en ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await attachApiMocks(page, { theme });
     await page.goto("/documents");
@@ -72,6 +72,12 @@ for (const theme of ["light", "dark"]) {
     await expect(title).toHaveCSS("font-weight", "650");
     await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
     await expect(page.locator("body")).toHaveCSS("font-size", "16px");
+    const icon = page
+      .getByRole("group", { name: "Preferencia de tema" })
+      .locator("svg")
+      .first();
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+    await expect(icon).toHaveCSS("width", "14px");
     const sizes = await page.evaluate(() => {
       const section = document.createElement("section");
       document.body.append(section);
@@ -84,6 +90,7 @@ for (const theme of ["light", "dark"]) {
           : style.fontSize;
       });
       section.remove();
+      document.body.style.setProperty("--kron-icon", "30px");
       return result;
     });
     expect(sizes).toEqual([
@@ -94,6 +101,7 @@ for (const theme of ["light", "dark"]) {
       "14px",
       "JetBrains Mono",
     ]);
+    await expect(icon).toHaveCSS("width", "21px");
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(title).toHaveCSS("font-size", "24px");
   });

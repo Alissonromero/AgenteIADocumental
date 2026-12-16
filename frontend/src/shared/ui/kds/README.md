@@ -1,6 +1,6 @@
 # Adaptadores React de Kron Design System
 
-La plantilla ejecutable es [KdsButton](index.ts). Para añadir un control, parte del elemento HTML que aporta su semántica y conserva sus atributos, eventos y referencia DOM con `ComponentPropsWithoutRef` y `forwardRef`. Exporta el adaptador y sus tipos desde este índice.
+La plantilla ejecutable es [KdsButton](index.ts). Para añadir un control, parte del elemento HTML que aporta su semántica y conserva sus atributos, eventos y referencia DOM con `ComponentPropsWithoutRef` y `forwardRef`. Los controles nativos se exportan desde el índice. Los adaptadores JSX se importan desde su módulo.
 
 ```tsx
 import { KdsButton } from "@/shared/ui/kds";
@@ -31,3 +31,17 @@ Esta plantilla no cambia los consumidores actuales. La matriz de compatibilidad 
 La [escala común](../../styles/extensions/typography.css) usa Inter para la interfaz y JetBrains Mono para código. Con raíz de 16 px, el cuerpo mide 16 px y el texto pequeño 14 px. Los títulos h1 se adaptan entre 24 y 32 px. Los niveles h2, h3 y h4 usan 22, 18 y 16 px. Usa el nivel semántico que corresponda sin repetir tamaños en cada pantalla.
 
 La bienvenida de chat conserva un título destacado. La lectura editorial mantiene Source Serif 4 a 15,5 px con interlineado 1,78. Al cambiar la escala, revisa los 12 recorridos en ambos temas a 390, 768 y 1280 px y comprueba las métricas en [las pruebas de cascada](../../../../tests/browser/kds-cascade.spec.js).
+
+## Iconos de Lucide
+
+Usa [Icon](Icon.tsx) para los SVG compartidos. Hereda el color del texto y evita el filtro de inversión de las imágenes externas. Los tamaños compact, default y large equivalen a 0,7, 1 y 1,4 veces el token --kron-icon. El tamaño del icono es independiente del área interactiva del control.
+
+```tsx
+import { Download, CircleCheck } from "lucide-react";
+import { Icon } from "@/shared/ui/kds/Icon.tsx";
+
+<Icon icon={Download} size="compact" />
+<Icon icon={CircleCheck} label="Completado" />
+```
+
+Omite label cuando el texto adyacente ya expresa el significado. Si el icono identifica por sí solo un estado, indica un nombre y se expondrá como imagen. En un botón de solo icono, asigna el nombre al botón y deja el SVG decorativo.

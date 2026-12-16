@@ -54,7 +54,6 @@ Alcance: **G** genérico del ecosistema KRON y **D** exclusivo del dominio docum
 | global.css, controles, a, summary y :where(...):focus-visible | Foco de .k-button y .k-input con separación de 2 px frente a 3 px. Revisar también tap-highlight. | E02-C02-T001 y E02-C04-T001 |
 | global.css, input excepto checkbox y radio, textarea, select y ::placeholder | .k-input conserva borde, fondo y relleno locales. Los controles nativos heredan el acento. | E02-C03-T001 y E02-C04-T001 |
 | global.css, a | El enlace puede ganar al color de a.k-button. Comprobar el enlace dentro de la capa kron. | E02-C02-T001 |
-| global.css, svg e img | Comprobar el tamaño de los SVG en controles compartidos. | E02-C01-T002 |
 | global.css, medios de movimiento reducido y colores forzados, universal y pseudoelementos, button, input, select, textarea y dialog | Mantener la protección de accesibilidad para .k-button, .k-input y .k-dialog hasta verificar equivalencia. | E09-C01-T001 |
 | [dialogs.css](../../../frontend/src/shared/styles/legacy/dialogs.css) 1–17, dialog, dialog::backdrop y dialog button | .k-dialog hereda fondo, límite y sombra. El color de .k-button dentro del diálogo requiere revisión al adoptar el adaptador. | E02-C10-T001 y E02-C10-T002 |
 | [tokens.css](../../../frontend/src/shared/styles/legacy/tokens.css), :root, data-theme y html.kron | Esquema de color, fuentes y excepciones de alto contraste compartidas por todos los controles. | E09-C01-T001, conservar las excepciones accesibles |

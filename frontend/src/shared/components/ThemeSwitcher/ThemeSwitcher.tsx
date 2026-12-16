@@ -1,3 +1,4 @@
+import { Icon } from "@/shared/ui/kds/Icon.tsx";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 import type { ThemePreference } from "@/app/providers/ThemeProvider.tsx";
@@ -42,11 +43,7 @@ export function ThemeSwitcher({
         }
         type="button"
       >
-        {resolvedTheme === "dark" ? (
-          <Sun size={16} aria-hidden="true" />
-        ) : (
-          <Moon size={16} aria-hidden="true" />
-        )}
+        {resolvedTheme === "dark" ? <Icon icon={Sun} /> : <Icon icon={Moon} />}
         <span>{resolvedTheme === "dark" ? "Modo claro" : "Modo oscuro"}</span>
       </button>
     );
@@ -59,7 +56,6 @@ export function ThemeSwitcher({
       aria-label="Preferencia de tema"
     >
       {THEME_OPTIONS.map((option) => {
-        const Icon = option.icon;
         const active = preference === option.id;
         return (
           <button
@@ -70,7 +66,7 @@ export function ThemeSwitcher({
             onClick={() => onChange(option.id)}
             title={`Tema: ${option.label}`}
           >
-            <Icon size={14} aria-hidden="true" />
+            <Icon icon={option.icon} size="compact" />
             <span>{option.label}</span>
           </button>
         );

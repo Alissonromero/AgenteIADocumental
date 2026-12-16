@@ -10,7 +10,6 @@ Solo aparecen tareas abiertas. La última columna indica qué otras tareas abier
 | [KDS-E00-C06-T002](stages/E00.md#kds-e00-c06-t002) | Protocolo manual de accesibilidad de línea base (teclado, NVDA, zoom 400 %) | P1 | 3 | — |
 | [KDS-E00-C07-T001](stages/E00.md#kds-e00-c07-t001) | Analizar la composición del bundle JS y CSS | P2 | 2 | — |
 | [KDS-E00-C07-T002](stages/E00.md#kds-e00-c07-t002) | Medir Lighthouse local de landing y app autenticada | P1 | 2 | — |
-| [KDS-E02-C01-T002](stages/E02.md#kds-e02-c01-t002) | Adaptador `Icon` para `lucide-react` con tamaños tokenizados | P2 | 2 | — |
 | [KDS-E02-C02-T001](stages/E02.md#kds-e02-c02-t001) | Adaptadores `Button` e `IconButton` sobre `.k-button` | P0 | 3 | — |
 | [KDS-E02-C02-T002](stages/E02.md#kds-e02-c02-t002) | Migrar botones directos de `widgets/` y `shared/` | P1 | 3 | KDS-E02-C02-T001 |
 | [KDS-E02-C03-T001](stages/E02.md#kds-e02-c03-t001) | Adaptadores `Field`, `TextInput` y `Textarea` con error accesible | P0 | 3 | KDS-E02-C02-T001 |

@@ -13,7 +13,7 @@ Clasificación: **CMP** componente reutilizable, **TOK** nuevo token, **VAR** nu
 | FB-05 | TOK | Pasos de espaciado 20 y 48 px | P2 | Sin romper alias existentes | Escala ampliada y lint | Propuesta para KDS |
 | FB-06 | TOK | Elevación para overlays (menús, popovers y toasts) | P1 | Visible en oscuro; respeta `forced-colors` | Token `--kron-shadow-overlay` y ficha de menú | E02-C09 |
 | FB-07 | CMP | Cabecera de página (`k-page-header`) con eyebrow, título, descripción y acciones | P1 | Orden de lectura correcto y reflujo a 320 px | Ficha y plantilla actualizada | E04-C02 |
-| FB-08 | BUG | `.k-icon` con `filter: invert(1)` no sirve para SVG inline `currentColor` | P1 | Iconos que hereden `color` | Ficha de icono inline y documentación de uso con `lucide` | E02-C01 |
+| FB-08 | BUG | `.k-icon` con `filter: invert(1)` no sirve para SVG inline `currentColor` | P1 | Iconos que hereden `color` | Ficha de icono inline y documentación de uso con `lucide` | Propuesta para KDS |
 | FB-09 | CMP | Control segmentado (`k-segmented`) para tema y modos | P1 | `radiogroup` o botones `aria-pressed`, flechas | Ficha y prueba de teclado | E04-C09, E06-C01 |
 | FB-10 | CMP | Shell con barra lateral colapsable y drawer móvil | P0 | `<dialog>` para el drawer, retorno de foco y `inert` del fondo | Plantilla, E2E a 320, 768 y 1280 px | E04-C01, E04-C03 |
 | FB-11 | A11Y | Soporte `prefers-reduced-transparency` y `prefers-contrast: more` | P2 | Superficies sólidas y bordes reforzados | Prueba con emulación de medios | E08-C04 |
