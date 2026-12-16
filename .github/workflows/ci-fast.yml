@@ -6,6 +6,11 @@ on:
   push:
     branches: [develop]
   workflow_dispatch:
+    inputs:
+      verify_visual_diff:
+        description: "Verificar la publicación de un diff sintético de Playwright"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -338,11 +343,46 @@ jobs:
       - run: npm ci
       - run: npm run audit:dependencies
       - run: npm run lint
+      - run: npm run lint:css
       - run: npm run typecheck
       - run: npm run format:check
       - run: npm test
       - run: npm run build
-      - run: npm run test:browser
+      - name: Playwright (funcional, accesibilidad y 72 comparaciones visuales)
+        id: browser
+        run: npm run test:browser
+      - name: Comprobar el artefacto con una diferencia sintética
+        id: probe
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_visual_diff
+        run: |
+          set -eu
+          refs=tests/browser/visual.spec.js-snapshots
+          target="$refs/login-390-light-linux.png"
+          backup=$(mktemp)
+          cp "$target" "$backup"
+          trap 'mv "$backup" "$target"' EXIT
+          cp "$refs/login-390-dark-linux.png" "$target"
+          if npm run test:browser -- visual.spec.js -g 'light 390 login' --update-snapshots=none; then
+            echo "La comparación debía detectar el cambio de tema"
+            exit 1
+          fi
+          for kind in expected actual diff; do
+            test -s "test-results/visual-light-390-login/login-390-light-$kind.png"
+          done
+      - name: Guardar diferencias visuales de Chromium
+        if: >-
+          !cancelled() &&
+          (steps.browser.outcome == 'failure' || steps.probe.outcome == 'success') &&
+          hashFiles('frontend/test-results/visual-*/**/*-diff.png') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kds-visual-diff-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            frontend/test-results/visual-*/**/*-expected.png
+            frontend/test-results/visual-*/**/*-actual.png
+            frontend/test-results/visual-*/**/*-diff.png
+          if-no-files-found: error
+          retention-days: 14
     
   web-gateway:
     name: Gateway web (nginx, modo cookie)

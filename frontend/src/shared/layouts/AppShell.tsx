@@ -1,3 +1,4 @@
+import { Icon } from "@/shared/ui/kds/Icon.tsx";
 import { IconButton } from "@/shared/components/IconButton/IconButton.tsx";
 import { ModalDialog } from "@/shared/components/ModalDialog.tsx";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery.ts";
@@ -34,7 +35,7 @@ export function AppShell({
             aria-controls={sidebarOpen ? "mobile-navigation" : undefined}
             onClick={() => onSidebarChange(true)}
           >
-            <Menu size={20} />
+            <Icon icon={Menu} />
           </IconButton>
           {sidebarOpen && (
             <ModalDialog

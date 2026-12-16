@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch",
+      "color"
+    ],
+    "property-no-unknown": true,
+    "declaration-no-important": true,
+    "selector-disallowed-list": [
+      "/\\.ui-(button|badge|card|input)(?![\\w-])/",
+      "/\\.ui-(button|badge|card|input)--/"
+    ]
+  }
+}

@@ -12,8 +12,8 @@
   width: min(420px, 100%);
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: var(--glass-strong);
-  box-shadow: var(--glass-shadow);
+  background: var(--surface);
+  box-shadow: var(--overlay-shadow);
   padding: 32px;
   color: var(--text, #f4f4f5);
 }

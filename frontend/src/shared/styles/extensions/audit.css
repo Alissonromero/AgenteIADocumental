@@ -1,0 +1,106 @@
+@layer krondocs-extensions {
+  .audit-controls,
+  .audit-actions,
+  .audit-pagination,
+  .audit-summary,
+  .audit-empty {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .audit-controls {
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .audit-filter {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 18rem;
+    max-width: 30rem;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .audit-filter input {
+    width: 100%;
+    min-width: 0;
+  }
+  .audit-actions {
+    flex: 0 1 auto;
+  }
+  .audit-actions button {
+    white-space: nowrap;
+  }
+  .audit-results {
+    flex: none;
+    border: 1px solid var(--kron-divider);
+    border-radius: var(--kron-radius);
+    background: var(--kron-raised);
+    color: var(--kron-text);
+    overflow: clip;
+  }
+  .audit-summary,
+  .audit-empty,
+  .audit-pagination {
+    padding: 14px 16px;
+  }
+  .audit-summary span {
+    background: var(--kron-surface);
+    padding: 2px 9px;
+    border-radius: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .audit-scroll {
+    overflow-x: auto;
+  }
+  .audit-scroll:focus-visible {
+    outline: 2px solid var(--kron-text);
+    outline-offset: -2px;
+  }
+  .audit-scroll table {
+    min-width: 49rem;
+  }
+  .audit-scroll :is(th, td) {
+    padding: 12px 16px;
+    vertical-align: top;
+  }
+  .audit-scroll td:first-child {
+    width: 9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .audit-scroll td {
+    overflow-wrap: anywhere;
+  }
+  .audit-scroll td:nth-child(2) {
+    width: 25%;
+  }
+  .audit-scroll td:last-child {
+    width: 28%;
+  }
+  .audit-scroll tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .audit-scroll tbody tr:hover {
+    background: var(--kron-surface);
+  }
+  .audit-pagination {
+    justify-content: space-between;
+    border-top: 1px solid var(--kron-divider);
+  }
+  @media (max-width: 600px) {
+    .audit-actions {
+      width: 100%;
+      gap: 6px;
+    }
+    .audit-actions button {
+      flex: 1;
+      padding-inline: 6px;
+    }
+    .audit-pagination span {
+      order: -1;
+      flex-basis: 100%;
+      text-align: center;
+    }
+  }
+}

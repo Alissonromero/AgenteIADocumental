@@ -13,9 +13,11 @@
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write src",
-    "format:check": "prettier --check src"
+    "format:check": "prettier --check src",
+    "lint:css": "stylelint \"src/shared/styles/extensions/**/*.css\" --max-warnings 0"
   },
   "dependencies": {
+    "@blandskron/design-system": "0.1.0-alpha.1",
     "lucide-react": "1.70.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -31,6 +33,7 @@
     "eslint": "^10.14.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.9.10",
+    "stylelint": "18.2.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite": "8.3.7"

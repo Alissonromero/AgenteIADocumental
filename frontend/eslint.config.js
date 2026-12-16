@@ -31,16 +31,29 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  ...[true, false].map((adapter) => ({
+    files: [adapter ? "src/shared/ui/kds/**/*.{ts,tsx}" : "src/**/*.{ts,tsx}"],
+    ignores: adapter ? [] : ["src/shared/ui/kds/**"],
+    rules: {
       "no-restricted-syntax": [
         "error",
         {
           selector: `Literal[value=/${PHANTOM_TOKEN_REGEX}/]`,
           message:
-            "Usa exclusivamente variables definidas en src/shared/styles/tokens.css.",
+            "Usa exclusivamente variables definidas en src/shared/styles/legacy/tokens.css.",
         },
+        ...(adapter
+          ? []
+          : ["Literal[value", "TemplateElement[value.cooked"].map((node) => ({
+              selector: `${node}=/(^|\\s)k-[a-zA-Z0-9_-]/]`,
+              message:
+                "Usa un adaptador de shared/ui/kds en lugar de clases k-*.",
+            }))),
       ],
     },
-  },
+  })),
   {
     files: ["src/shared/**/*.{ts,tsx}"],
     rules: {

@@ -1,3 +1,4 @@
+import { Icon } from "@/shared/ui/kds/Icon.tsx";
 import type { Transfer } from "@/features/transfers/api/transfers.api.ts";
 import { Download, UploadCloud, X } from "lucide-react";
 import { ModalDialog } from "../ModalDialog.tsx";
@@ -42,10 +43,10 @@ export function TransferModal({
         aria-label="Cerrar cargas"
         type="button"
       >
-        <X size={20} />
+        <Icon icon={X} />
       </button>
       <h3>
-        <UploadCloud size={22} />
+        <Icon icon={UploadCloud} />
         Cargas y descargas
       </h3>
 
@@ -56,7 +57,8 @@ export function TransferModal({
       )}
 
       {visibleTransfers.map((transfer) => {
-        const Icon = transfer.direction === "DOWNLOAD" ? Download : UploadCloud;
+        const Direction =
+          transfer.direction === "DOWNLOAD" ? Download : UploadCloud;
         const isActive = transfer.status === "RUNNING";
 
         return (
@@ -65,7 +67,7 @@ export function TransferModal({
             key={transfer.transferId}
           >
             <div className="transfer-item">
-              <Icon size={18} />
+              <Icon icon={Direction} />
               <div>
                 <strong>{transfer.filename}</strong>
                 <span>

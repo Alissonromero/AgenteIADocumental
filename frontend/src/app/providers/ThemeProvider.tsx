@@ -1,6 +1,14 @@
 import type { PropsWithChildren } from "react";
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 
+export type Density = "compact" | "default" | "comfortable";
 export type Theme = "light" | "dark";
 export type ThemePreference = Theme | "system";
 
@@ -8,6 +16,8 @@ const THEME_STORAGE_KEY = "krondocs:theme";
 const LEGACY_THEME_STORAGE_KEY = "blandskron:theme";
 
 const ThemeContext = createContext<{
+  density: Density;
+  setDensity: (density: Density) => void;
   theme: Theme;
   preference: ThemePreference;
   setPreference: (preference: ThemePreference) => void;
@@ -27,22 +37,25 @@ function getSystemTheme(): Theme {
 }
 
 function initialPreference(): ThemePreference {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark" || stored === "system") {
-      return stored;
-    }
-    const legacy = localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
-    if (legacy === "light" || legacy === "dark") {
-      return legacy;
-    }
-  } catch {
-    /* Storage can be unavailable in private contexts. */
-  }
-  return "dark";
+  const stored = document.documentElement.dataset.themePreference;
+  return stored === "dark" || stored === "light" ? stored : "system";
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {
+  const [density, setDensity] = useState<Density>(() => {
+    const saved = document.documentElement.dataset.density;
+    return saved === "compact" || saved === "comfortable" ? saved : "default";
+  });
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.density = density;
+    try {
+      localStorage.setItem("krondocs:density", density);
+    } catch {
+      // Keep the current density in memory when storage is blocked.
+    }
+  }, [density]);
+
   const [preference, setPreference] =
     useState<ThemePreference>(initialPreference);
   const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
@@ -63,10 +76,12 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const theme: Theme = preference === "system" ? systemTheme : preference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.themePreference = preference;
-    document.documentElement.style.colorScheme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#0d0d0d" : "#ffffff");
     try {
       localStorage.setItem(THEME_STORAGE_KEY, preference);
       localStorage.setItem(LEGACY_THEME_STORAGE_KEY, theme);
@@ -77,6 +92,8 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const value = useMemo(
     () => ({
+      density,
+      setDensity,
       theme,
       preference,
       setPreference,
@@ -86,7 +103,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
           return resolved === "dark" ? "light" : "dark";
         }),
     }),
-    [theme, preference, systemTheme],
+    [density, theme, preference, systemTheme],
   );
 
   return (

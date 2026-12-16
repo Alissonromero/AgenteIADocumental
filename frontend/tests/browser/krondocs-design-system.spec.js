@@ -155,16 +155,17 @@ async function setupKronDocsMocks(page, { theme = null } = {}) {
   return errors;
 }
 
-test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, and supports editorial reading mode", async ({
+test("KronDocs follows a dark system by default, loads SVG brand isotipo, switches themes, and supports editorial reading mode", async ({
   page,
 }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
   const errors = await setupKronDocsMocks(page, { theme: null });
   await page.goto("/");
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("html")).toHaveAttribute(
     "data-theme-preference",
-    "dark",
+    "system",
   );
   await expect(page).toHaveTitle(/KronDocs$/);
 
@@ -177,7 +178,11 @@ test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, 
   await expect(editorialBtn).toBeVisible();
   await editorialBtn.click();
   await expect(editorialBtn).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".message-text.reading-mode-serif")).toBeVisible();
+  const reading = page.locator(".message-text.reading-mode-serif");
+  await expect(reading).toBeVisible();
+  await expect(reading).toHaveCSS("font-family", /Source Serif 4/);
+  await expect(reading).toHaveCSS("font-size", "15.5px");
+  await expect(reading).toHaveCSS("line-height", "27.59px");
 
   await page.getByRole("button", { name: "Claro", exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -197,7 +202,7 @@ test("KronDocs defaults to dark mode, loads SVG brand isotipo, switches themes, 
       expect(properties).not.toContain(property);
     }
   }
-  // Allow 180ms theme color transitions to settle before axe-core contrast scan.
+  // Allow theme color transitions to settle before axe-core contrast scan.
   await page.waitForTimeout(260);
 
   const axe = await new AxeBuilder({ page })
@@ -345,3 +350,211 @@ test("library folders retry without an incorrect empty message", async ({ page }
   await expect(empty).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("KDS loads Latin fonts once and keeps extended glyphs local", async ({
+  page,
+}) => {
+  await setupKronDocsMocks(page, { theme: "light" });
+  const fonts = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "font" && response.ok())
+      fonts.push(new URL(response.url()).pathname);
+  });
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  async function loadSample(sample) {
+    return page.evaluate(async (text) => {
+      const families = await Promise.all(
+        ["Inter", "JetBrains Mono"].map(async (family) => {
+          const faces = await document.fonts.load(
+            '400 16px "' + family + '"',
+            text,
+          );
+          return faces.some(
+            (face) =>
+              face.family.replaceAll('"', "") === family &&
+              face.status === "loaded",
+          );
+        }),
+      );
+      await document.fonts.ready;
+      return families;
+    }, sample);
+  }
+  expect(await loadSample("Diseño y documentación")).toEqual([true, true]);
+  for (const family of ["inter", "jetbrains-mono"]) {
+    expect(
+      fonts.filter((path) => path.startsWith("/assets/" + family + "-")),
+    ).toHaveLength(1);
+  }
+  expect(await loadSample("ŁąŽŠĐŞİŐčř")).toEqual([true, true]);
+  expect(fonts).toContain("/fonts/inter-variable.woff2");
+  expect(fonts).toContain("/fonts/jetbrains-mono-latin-ext.woff2");
+});
+
+for (const theme of ["light", "dark"]) {
+  test(
+    "KDS semantic text and borders meet contrast thresholds in " + theme,
+    async ({ page }) => {
+      await setupKronDocsMocks(page, { theme });
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const roles = [
+        "success",
+        "danger",
+        "warning",
+        "info",
+        "ai-generated",
+        "verified-source",
+        "pending",
+      ];
+      const pairs = roles.flatMap((role) => [
+        [role, role + "-subtle"],
+        [role, "surface"],
+        [role + "-border", role + "-subtle"],
+      ]);
+      const ratios = await page.evaluate((roles) => {
+        const c = document.createElement("canvas").getContext("2d");
+        function lum(role) {
+          const val = getComputedStyle(document.documentElement)
+            .getPropertyValue("--" + role)
+            .trim();
+          if (!val || !CSS.supports("color", val)) throw Error(role);
+          c.fillStyle = val;
+          c.fillRect(0, 0, 1, 1);
+          const rgb = c.getImageData(0, 0, 1, 1).data;
+          return [0.2126, 0.7152, 0.0722].reduce((v, k, i) => {
+            const x = rgb[i] / 255;
+            return (
+              v + k * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+            );
+          }, 0.05);
+        }
+        return roles.map(([fg, bg]) => {
+          const a = lum(fg),
+            b = lum(bg);
+          return Math.max(a / b, b / a);
+        });
+      }, pairs);
+      for (const [index, ratio] of ratios.entries()) {
+        expect(ratio, pairs[index].join(" on ")).toBeGreaterThanOrEqual(
+          index % 3 === 2 ? 3 : 4.5,
+        );
+      }
+    },
+  );
+}
+
+test("KDS preserves spacing and respects reduced motion", async ({ page }) => {
+  await setupKronDocsMocks(page, { theme: "dark" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const metrics = await page.evaluate(() => {
+    const root = document.documentElement;
+    const style = getComputedStyle(root);
+    const probe = document.createElement("div");
+    root.append(probe);
+    try {
+      const spacing = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map((step) => {
+        probe.style.width = "var(--space-" + step + ")";
+        return probe.getBoundingClientRect().width;
+      });
+      const radii = ["xs", "sm", "md", "lg", "xl"].map((size) =>
+        style.getPropertyValue("--radius-" + size).trim(),
+      );
+      return { spacing, radii };
+    } finally {
+      probe.remove();
+    }
+  });
+  expect(metrics.spacing).toEqual([4, 8, 12, 16, 20, 24, 32, 40, 48, 64]);
+  expect(metrics.radii).toEqual(Array(5).fill("8px"));
+  // CSS minifiers may serialize 160ms as .16s. Compare the durations in milliseconds.
+  const durations = () =>
+    page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return ["--duration", "--duration-fast", "--duration-slow"].map(
+        (name) =>
+          CSSNumericValue.parse(style.getPropertyValue(name).trim()).to("ms")
+            .value,
+      );
+    });
+  expect(await durations()).toEqual([160, 160, 160]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(durations).toEqual([0, 0, 0]);
+});
+
+test("saved dark palette is present before React loads on reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await setupKronDocsMocks(page, { theme: "dark" });
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  await page.route("**/assets/*.js", (route) => route.abort());
+  await page.reload();
+  await expect(page.locator("#root")).toBeEmpty();
+  const root = page.locator("html.kron[data-brand=krondocs]");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await expect(root).toHaveCSS("background-color", "rgb(13, 13, 13)");
+});
+
+test("system preference follows live palette changes", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await setupKronDocsMocks(page);
+  await page.goto("/");
+  await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  await expect(root).toHaveAttribute("data-theme-preference", "system");
+});
+
+for (const theme of ["light", "dark"]) {
+  test("KDS uses neutral surfaces and primary actions in " + theme, async ({ page }) => {
+    await setupKronDocsMocks(page, { theme });
+    await page.goto("/");
+    const white = "rgb(255, 255, 255)";
+    const black = "rgb(0, 0, 0)";
+    for (const selector of [".sidebar-new-chat", ".send-button"]) {
+      const button = page.locator(selector);
+      await expect(button).toBeVisible();
+      await expect(button).toHaveCSS("background-color", theme === "light" ? black : white);
+      await expect(button).toHaveCSS("color", theme === "light" ? white : black);
+    }
+    for (const selector of ["body", ".sidebar", ".app-shell > main", ".composer-box"]) {
+      const el = page.locator(selector);
+      await expect(el).toHaveCSS("backdrop-filter", "none");
+      await expect(el).toHaveCSS("background-image", "none");
+      const channels = await el.evaluate(node => getComputedStyle(node).backgroundColor.match(/\d+/g));
+      expect(channels).toHaveLength(3);
+      expect(new Set(channels).size).toBe(1);
+    }
+  });
+}
+
+for (const [stored, density, size] of [
+  ["compact", "compact", "36px"],
+  ["default", "default", "44px"],
+  ["comfortable", "comfortable", "52px"],
+  ["unsupported", "default", "44px"],
+]) {
+  test("KDS density survives a theme change and reload from " + stored, async ({ page }) => {
+    await setupKronDocsMocks(page);
+    await page.goto("/");
+    const root = page.locator("html");
+    await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+    await page.evaluate(value => localStorage.setItem("krondocs:density", value), stored);
+    await page.reload();
+    await expect(page.locator(".sidebar .brand-symbol-img")).toBeVisible();
+    await expect(root).toHaveAttribute("data-density", density);
+    await expect(root).toHaveCSS("--kron-size", size);
+    await page.getByRole("button", { name: "Oscuro", exact: true }).click();
+    await expect(root).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("krondocs:density"))).toBe(density);
+    await page.reload();
+    await expect(root).toHaveAttribute("data-density", density);
+    await expect(root).toHaveCSS("--kron-size", size);
+  });
+}
