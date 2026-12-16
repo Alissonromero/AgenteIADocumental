@@ -1,43 +1,29 @@
-.PHONY: install run-chat run-embedding run-search run-access test lint process-pending docker-build docker-up docker-up-infra docker-up-documents
+# Blandskron Documental — Atajos operativos locales (EVO-013)
+.PHONY: up up-ollama up-studio up-agents up-full down backup eval-rag check-compose
 
-install:
-	pip install -r backend/RagDocumentEmbeddingServices/requirements.txt
-	pip install -r backend/RagDocumentChatServices/requirements.txt
-	pip install -r backend/DocumentSearchServices/requirements.txt
-	pip install -r backend/DocumentAccessServices/requirements.txt
+up:
+	docker compose up -d --build
 
-run-chat:
-	cd backend/RagDocumentChatServices && uvicorn app.main:app --reload --host 0.0.0.0 --port 8002
+up-ollama:
+	docker compose -f compose.yaml -f docker/compose/ollama.yml --profile local-llm up -d --build
 
-run-embedding:
-	cd backend/RagDocumentEmbeddingServices && uvicorn app.main:app --reload --host 0.0.0.0 --port 8003
+up-studio:
+	STUDIO_ENABLED=true docker compose -f compose.yaml -f docker/compose/studio.yml --profile studio up -d --build
 
-run-search:
-	cd backend/DocumentSearchServices && uvicorn app.main:app --reload --host 0.0.0.0 --port 8004
+up-agents:
+	AGENTS_ENABLED=true STUDIO_ENABLED=true docker compose -f compose.yaml -f docker/compose/studio.yml -f docker/compose/agents.yml --profile studio --profile agents up -d --build
 
-run-access:
-	cd backend/DocumentAccessServices && uvicorn app.main:app --reload --host 0.0.0.0 --port 8005
+up-full:
+	AGENTS_ENABLED=true CODE_MODE_ENABLED=true STUDIO_ENABLED=true docker compose -f compose.yaml -f docker/compose/ollama.yml -f docker/compose/studio.yml -f docker/compose/agents.yml -f docker/compose/code-mode.yml --profile local-llm --profile studio --profile agents --profile code-mode up -d --build
 
-test:
-	pytest
+down:
+	docker compose down
 
-lint:
-	ruff check backend/RagDocumentChatServices/app backend/RagDocumentEmbeddingServices/app backend/DocumentSearchServices/app backend/DocumentAccessServices/app scripts
+backup:
+	sh scripts/database/tools/backup_postgres16.sh
 
-process-pending:
-	python scripts/process_pending_documents.py
+eval-rag:
+	python3 scripts/eval/run_eval_real.py
 
-docker-build:
-	docker build -f backend/RagDocumentChatServices/Dockerfile -t rag-document-chat-service backend/RagDocumentChatServices
-	docker build -f backend/RagDocumentEmbeddingServices/Dockerfile -t rag-document-embedding-service backend/RagDocumentEmbeddingServices
-	docker build -f backend/DocumentSearchServices/Dockerfile -t document-search-service backend/DocumentSearchServices
-	docker build -f backend/DocumentAccessServices/Dockerfile -t document-access-service backend/DocumentAccessServices
-
-docker-up:
-	docker compose -f docker/docker-compose.yml up --build
-
-docker-up-infra:
-	cd docker && docker compose -f compose/infra.yml -f compose/auth.yml up --build
-
-docker-up-documents:
-	cd docker && docker compose -f compose/infra.yml -f compose/auth.yml -f compose/documents.yml up --build
+check-compose:
+	docker compose --env-file .env.example -f docker/docker-compose.yml config --quiet

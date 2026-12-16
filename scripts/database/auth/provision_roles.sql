@@ -35,8 +35,9 @@ $$;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
     public.tenants, public.tenant_areas, public.tenant_memberships, public.tenant_groups,
-    public.tenant_group_permissions, public.tenant_user_groups
+    public.tenant_group_permissions, public.tenant_user_groups, public.tenant_integrations
 TO auth_runtime;
+GRANT SELECT, INSERT ON TABLE public.audit_logs TO auth_runtime;
 
 -- Transfer only Django-owned tables from an existing installation.
 SELECT format('ALTER TABLE public.%I OWNER TO auth_migrate', tablename)
@@ -45,7 +46,8 @@ WHERE schemaname = 'public' AND tableowner <> 'auth_migrate' AND tablename IN (
     'auth_group', 'auth_group_permissions', 'auth_permission', 'auth_user',
     'auth_user_groups', 'auth_user_user_permissions', 'django_admin_log',
     'django_content_type', 'django_migrations', 'django_session',
-    'token_blacklist_blacklistedtoken', 'token_blacklist_outstandingtoken', 'users_loginattemptbudget'
+    'token_blacklist_blacklistedtoken', 'token_blacklist_outstandingtoken', 'users_loginattemptbudget',
+    'users_googleidentity'
 )
 \gexec
 

@@ -7,8 +7,8 @@ __pycache__/
 .ruff_cache/
 /documents/
 /uploads/
-backend/AuthServices/*.pem
-backend/AuthServices/keys/*.pem
+backend/Auth/*.pem
+backend/Auth/keys/*.pem
 frontend/node_modules/
 frontend/dist/
 /.release-reports/
@@ -226,3 +226,10 @@ __marimo__/
 /reviewed-avatar-manifests/
 /frontend/test-results/
 /frontend/playwright-report/
+
+# Agent scratch/brain directories must never be committed.
+brain/
+**/brain/
+
+# Local PostgreSQL backups must never be committed.
+/backups/

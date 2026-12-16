@@ -1,0 +1,28 @@
+/* FB-04 · Roles documentales sin equivalente directo en KDS. */
+html.kron {
+  --ai-generated: var(--kron-series-b);
+  --ai-generated-subtle: color-mix(
+    in srgb,
+    var(--ai-generated) 7%,
+    var(--surface)
+  );
+  --ai-generated-border: color-mix(
+    in srgb,
+    var(--ai-generated) 85%,
+    var(--surface)
+  );
+  --verified-source: var(--kron-series-a);
+  --verified-source-subtle: color-mix(
+    in srgb,
+    var(--verified-source) 7%,
+    var(--surface)
+  );
+  --verified-source-border: color-mix(
+    in srgb,
+    var(--verified-source) 85%,
+    var(--surface)
+  );
+  --pending: var(--kron-secondary);
+  --pending-subtle: color-mix(in srgb, var(--pending) 7%, var(--surface));
+  --pending-border: color-mix(in srgb, var(--pending) 85%, var(--surface));
+}

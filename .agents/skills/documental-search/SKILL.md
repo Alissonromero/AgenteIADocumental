@@ -1,11 +1,11 @@
 ---
 name: documental-search
-description: "Mantener DocumentSearchServices al cambiar su API, persistencia o integración. Expone búsqueda, detalle y selección de documentos visibles para la identidad vigente."
+description: "Mantener DocSearch al cambiar su API, persistencia o integración. Expone búsqueda, detalle y selección de documentos visibles para la identidad vigente."
 ---
 
 # documental-search
 
-Lee las [instrucciones del ámbito](../../../backend/DocumentSearchServices/AGENTS.md) y abre desde el [README](../../../backend/DocumentSearchServices/README.md) la guía del contrato o de operación relevante.
+Lee las [instrucciones del ámbito](../../../backend/DocSearch/AGENTS.md) y abre desde el [README](../../../backend/DocSearch/README.md) la guía del contrato o de operación relevante.
 
 1. Mantén el filtro de visibilidad en listado, detalle y selección.
 2. Compara la semántica de acceso con Chat, Access y Library cuando cambies reglas o metadata.

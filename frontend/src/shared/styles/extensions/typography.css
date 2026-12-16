@@ -1,0 +1,39 @@
+/* Los tamaños intermedios se derivan de la escala de KDS. */
+body {
+  font-family: var(--kron-sans);
+  font-size: var(--kron-body);
+  line-height: var(--kron-line);
+}
+
+:where(h1, h2, h3, h4) {
+  font-family: var(--kron-sans);
+  font-weight: var(--kron-bold);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  font-size: clamp(calc(var(--kron-title) * 0.75), 2.5vw, var(--kron-title));
+}
+
+h2 {
+  font-size: calc(var(--kron-body) * 1.375);
+}
+
+h3 {
+  font-size: calc(var(--kron-body) * 1.125);
+}
+
+h4 {
+  font-size: var(--kron-body);
+}
+
+small {
+  font-size: var(--kron-small);
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--kron-mono);
+}

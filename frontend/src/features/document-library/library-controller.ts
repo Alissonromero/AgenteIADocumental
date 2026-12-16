@@ -265,7 +265,8 @@ export function createLibraryController(apiClient: MaybeClient) {
       });
       busy.clear();
     },
-    loadMore: (key: PageKey) => load(key, true),
+    loadMore: (key: PageKey) =>
+      load(key, !(state[key].error && state[key].nextOffset === 0)),
     refreshLibrary,
     refreshMarkers,
     openFolder,

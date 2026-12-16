@@ -8,7 +8,7 @@ const access = (id) => `synthetic.${Buffer.from(JSON.stringify({ ...identity, jt
 const initial = () => ({ profile_id: "synthetic-profile", user_id: "123", version: 1, email: "contact@example.com",
   phone_number: null, profile_picture_url: null, additional_info: { full_name: "Nombre guardado" }, groups: [], permissions: [] });
 
-async function prepare(page, respond) {
+async function prepare(page, respond, beforeReady) {
   await page.addInitScript(({ token, user }) => {
     window.__BLANDSKRON_CONFIG__ = Object.fromEntries(["AUTH", "PROFILE", "RAG_CHAT", "RAG_DOCUMENT", "DOCUMENT_SEARCH",
       "DOCUMENT_ACCESS", "DOCUMENT_LIBRARY", "DOCUMENT_TRANSFER", "DOCUMENT_EXPORT", "GOOGLE_DRIVE_IMPORT", "CONVERSATION"]
@@ -29,6 +29,7 @@ async function prepare(page, respond) {
     throw new Error(`Unexpected fixture request: ${path}`);
   });
   await page.goto("/profile");
+  if (beforeReady) await beforeReady();
   await expect(page.getByLabel("Nombre Completo")).toHaveValue("Nombre guardado");
   return errors;
 }
@@ -105,5 +106,55 @@ test("permissions reflect only the active tenant; invalid uploads remain local",
   await expect(panel).toContainText("Tenant sintético"); await expect(panel).toContainText("use_chat");
   await expect(panel).not.toContainText("TENANT_ADMIN"); await expect(panel).not.toContainText("Oculto");
   await expect(page.getByRole("button", { name: "Permisos y Accesos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(errors).toEqual([]);
+});
+
+test("profile read recovers after an outage on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  let available = false;
+  const errors = await prepare(page, async (_, path, json) => {
+    if (!path.endsWith("/api/v1/profile")) return false;
+    await (available ? json(initial()) : json({ detail: "Unavailable" }, 503));
+    return true;
+  }, async () => {
+    const retry = page.getByRole("button", { name: "Volver a cargar perfil" });
+    await expect(retry).toBeVisible();
+    available = true;
+    await retry.focus();
+    await page.keyboard.press("Enter");
+  });
+  expect(errors).toEqual([]);
+});
+
+test("removing the private avatar keeps unsaved contact changes", async ({ page }) => {
+  const jpeg = await page.screenshot({ type: "jpeg", clip: { x: 0, y: 0, width: 8, height: 8 } });
+  let profile = { ...initial(), profile_picture_url: "/api/v1/profile/avatar?version=1" };
+  let deleted = 0;
+  const errors = await prepare(page, async (route, path, json) => {
+    if (path.endsWith("/api/v1/profile")) { await json(profile); return true; }
+    if (!path.endsWith("/api/v1/profile/avatar")) return false;
+    if (route.request().method() === "GET") {
+      expect(new URL(route.request().url()).search).toBe("?version=1");
+      await route.fulfill({ contentType: "image/jpeg", body: jpeg });
+    } else {
+      expect(route.request().method()).toBe("DELETE");
+      expect(route.request().postDataJSON()).toEqual({ expected_version: 1 });
+      deleted++;
+      profile = { ...profile, profile_picture_url: null, version: 2 };
+      await json(profile);
+    }
+    return true;
+  });
+  const image = page.getByAltText("Foto de perfil");
+  await expect(image).toBeVisible();
+  const name = page.getByLabel("Nombre Completo");
+  await name.fill("Borrador local");
+  const button = page.getByRole("button", { name: "Quitar foto" });
+  await button.click();
+  await expect(image).toHaveCount(0);
+  await expect(button).toBeDisabled();
+  await expect(name).toHaveValue("Borrador local");
+  expect(deleted).toBe(1);
   expect(errors).toEqual([]);
 });

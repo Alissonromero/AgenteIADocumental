@@ -10,7 +10,7 @@ const imageArg = args[args.indexOf("--image") + 1], outArg = args[args.indexOf("
 if (!args.includes("--image") || !args.includes("--out") || !imageArg || !outArg) throw new Error("--image and --out required");
 const out = path.resolve(outArg), root = fileURLToPath(new URL("../../", import.meta.url));
 const scanner = "aquasec/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb";
-const base = "backend/GoogleDriveImportServices";
+const base = "backend/GoogleDriveImport";
 function docker(argv, input) {
   const result = spawnSync("docker", argv, { input, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, shell: false });
   if (result.status !== 0 || result.error) throw new Error(`Docker audit step failed: ${argv[0]} (${result.status}): ${(result.stderr || result.error?.message || "").slice(-4000)}`);
